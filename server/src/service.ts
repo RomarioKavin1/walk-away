@@ -74,7 +74,8 @@ export class Service {
         this.timer = null
         return
       }
-      await this.refresh(this.tick++ % ORDERS_EVERY === 0)
+      // Never race the commit's own refreshes (review N3).
+      if (!this.committing) await this.refresh(this.tick++ % ORDERS_EVERY === 0)
       this.timer = setTimeout(loop, TICK_MS)
     }
     this.timer = setTimeout(loop, 0)
@@ -157,7 +158,8 @@ export class Service {
     const failed: string[] = []
     for (const r of todo) {
       if (this.clock() - fresh.fetchedAt > REFETCH_BETWEEN_ORDERS_MS) {
-        const again = await this.refresh(false)
+        // Orders too: the snapshot's age is the older of positions and orders (review N2).
+        const again = await this.refresh(true)
         if (!again) {
           failed.push(`${r.pos.coin} no data`)
           continue
@@ -172,7 +174,7 @@ export class Service {
         })) as { response?: { data?: { statuses?: unknown[] } } }
         const st = res?.response?.data?.statuses?.[0]
         if (accepted(st)) placed.push(`${r.pos.coin} ${price(r.planned!.triggerPx)}`)
-        else failed.push(`${r.pos.coin} ${typeof st === 'object' && st && 'error' in st ? shortError((st as { error: string }).error) : 'unconfirmed'}`)
+        else failed.push(`${r.pos.coin} ${typeof st === 'object' && st && 'error' in st ? shortError((st as { error: string }).error) : 'unconfirmed'}`.slice(0, 30))
       } catch (e) {
         failed.push(`${r.pos.coin} ${e instanceof GateRefusal ? `refused ${e.rule}` : shortError(e)}`.slice(0, 30))
       }

@@ -31,17 +31,23 @@ describe('buildStop', () => {
 describe('coverage (review B1)', () => {
   const o = (over: Partial<OpenOrder>): OpenOrder => ({ oid: 1, coin: 'ETH', side: 'A', sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: 1600, ...over })
   it('a full-size reduce-only sell stop between liq and mark covers a long', () => {
-    expect(coverage(eth, [o({})])).toEqual({ covered: true, stopPx: 1600 })
+    expect(coverage(eth, [o({})])).toMatchObject({ covered: true, stopPx: 1600 })
   })
   it('a take-profit is not cover', () => expect(hasStop(eth, [o({ triggerPx: 1800 })])).toBe(false))
   it('a non-reduce-only trigger is not cover', () => expect(hasStop(eth, [o({ reduceOnly: false })])).toBe(false))
   it('a partial stop is not cover, but its price is reported', () => {
-    expect(coverage(eth, [o({ sz: 0.1, triggerPx: 1660 })])).toEqual({ covered: false, stopPx: 1660 })
+    expect(coverage(eth, [o({ sz: 0.1, triggerPx: 1660 })])).toMatchObject({ covered: false, stopPx: 1660 })
   })
   it('partial stops that add up to the full size do cover', () => {
     expect(hasStop(eth, [o({ sz: 1.2 }), o({ oid: 2, sz: 1.2, triggerPx: 1620 })])).toBe(true)
   })
   it('a wrong-side (buy) trigger on a long is not cover', () => expect(hasStop(eth, [o({ side: 'B', triggerPx: 1500 })])).toBe(false))
+  it('split-price cover is valued tranche by tranche, nearest first (review N1)', () => {
+    const c = coverage(eth, [o({ sz: 0.1, triggerPx: 1660 }), o({ oid: 2, sz: 2.4, triggerPx: 1600 })])
+    expect(c.covered).toBe(true)
+    expect(c.stopPx).toBe(1600)
+    expect(c.lossToStops).toBeCloseTo(0.1 * (1676.8 - 1660) + 2.3 * (1676.8 - 1600), 6)
+  })
   it('a stop beyond liquidation is not cover', () => expect(hasStop(eth, [o({ triggerPx: 1400 })])).toBe(false))
   it('a position TP/SL covers whatever its size field says', () => expect(hasStop(eth, [o({ sz: 0, isPositionTpsl: true })])).toBe(true))
   it('shorts need a buy stop above mark', () => {

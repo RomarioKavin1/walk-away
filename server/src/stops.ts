@@ -36,8 +36,10 @@ export function buildStop(p: Position, stopPct: number): { order: WireOrder; tri
 
 export interface Coverage {
   covered: boolean
-  /** Nearest qualifying stop to mark (fires first), or null. */
+  /** Price of the last stop needed to cover the full size (nearest-first), or the farthest one if partial. */
   stopPx: number | null
+  /** Loss from mark if every needed stop fills at its trigger, filling nearest-first up to the position size. */
+  lossToStops: number
 }
 
 /**
@@ -57,11 +59,21 @@ export function coverage(p: Position, orders: OpenOrder[]): Coverage {
       (long ? o.triggerPx < p.markPx : o.triggerPx > p.markPx) &&
       (p.liquidationPx === null || (long ? o.triggerPx > p.liquidationPx : o.triggerPx < p.liquidationPx)),
   )
-  if (qualifying.length === 0) return { covered: false, stopPx: null }
-  const size = qualifying.reduce((s, o) => s + o.sz, 0)
-  const full = qualifying.some(o => o.isPositionTpsl) || size >= Math.abs(p.szi) - 1e-9
-  const pxs = qualifying.map(o => o.triggerPx as number)
-  return { covered: full, stopPx: long ? Math.max(...pxs) : Math.min(...pxs) }
+  if (qualifying.length === 0) return { covered: false, stopPx: null, lossToStops: 0 }
+  // Nearest to mark fires first. A position TP/SL counts as the full size (review N1: split-price cover).
+  const nearestFirst = [...qualifying].sort((a, b) => (long ? b.triggerPx! - a.triggerPx! : a.triggerPx! - b.triggerPx!))
+  const total = Math.abs(p.szi)
+  let filled = 0
+  let loss = 0
+  let lastPx: number | null = null
+  for (const o of nearestFirst) {
+    if (filled >= total - 1e-9) break
+    const take = o.isPositionTpsl ? total - filled : Math.min(o.sz, total - filled)
+    loss += take * Math.abs(p.markPx - o.triggerPx!)
+    filled += take
+    lastPx = o.triggerPx!
+  }
+  return { covered: filled >= total - 1e-9, stopPx: lastPx, lossToStops: loss }
 }
 
 export function hasStop(p: Position, orders: OpenOrder[]): boolean {

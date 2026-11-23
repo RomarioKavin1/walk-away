@@ -56,7 +56,7 @@ export function assess(state: VenueState, stopPct = DEFAULT_STOP_PCT): Assessmen
       const cov = coverage(pos, state.openOrders)
       const liqDist = pos.liquidationPx === null ? null : Math.abs(pos.markPx - pos.liquidationPx) / pos.markPx
       if (cov.covered && cov.stopPx !== null) {
-        const l = lossTo(pos, cov.stopPx)
+        const l = cov.lossToStops
         return { pos, covered: true, stopPx: cov.stopPx, liqDist, lossNow: l, lossNowIsCeiling: false, lossAfter: l, planned: null }
       }
       // Uncovered (or only partly covered): risk runs to liquidation, or to the full notional without one.

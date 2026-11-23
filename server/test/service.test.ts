@@ -135,4 +135,28 @@ describe('service: hold → stops', () => {
     expect(last!.lines[0]).toMatch(/too many holds/)
     expect(sent).toHaveLength(6)
   })
+  it('adapter-style timestamps: a slow venue still places every stop (review N2)', async () => {
+    const many: Position[] = Array.from({ length: 5 }, (_, i) => ({ ...eth, coin: `C${i}`, asset: 20 + i }))
+    let ordersAt = clock.now
+    const sent: unknown[] = []
+    const venue: VenuePort = {
+      canSign: true,
+      // Like the real adapter: fetchedAt is the older of positions (now) and orders (only refreshed when asked).
+      fetchState: async (opts = {}) => {
+        if (opts.orders !== false) ordersAt = clock.now
+        return { ...state({ positions: many, openOrders: [] }), fetchedAt: Math.min(clock.now, ordersAt) }
+      },
+      sender: async a => {
+        clock.now += 1100
+        sent.push(a)
+        return { response: { data: { statuses: [{ resting: { oid: 1 } }] } } }
+      },
+    }
+    const svc = new Service(venue, () => clock.now)
+    const { intentId } = svc.prepare('lens', { kind: 'protect' })
+    clock.now += 1500
+    const r = await svc.commit('lens', intentId)
+    expect(r.lines[0]).toMatch(/^PLACED 5 STOPS/)
+    expect(sent).toHaveLength(5)
+  })
 })

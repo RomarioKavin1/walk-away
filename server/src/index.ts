@@ -10,6 +10,7 @@ if (process.env.WALKAWAY_FIXTURE === '1') {
   const { FixtureVenue } = await import('./venue/fixture.ts')
   venue = new FixtureVenue()
   banner = 'FIXTURE venue (in-memory, dev only)'
+  if (process.env.HL_AGENT_KEY) console.warn('WARNING: WALKAWAY_FIXTURE=1 overrides HL_AGENT_KEY; nothing goes to Hyperliquid')
 } else {
   const { loadConfig } = await import('./config.ts')
   const { Hyperliquid } = await import('./venue/hyperliquid.ts')

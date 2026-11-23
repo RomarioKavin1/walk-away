@@ -9,7 +9,8 @@ import { api, type Receipt, type ViewResponse } from './api.ts'
 import { Lens, ROWS, type LensRow } from './lens.ts'
 
 const POLL_MS = 1_000
-const STALE_MS = 5_000
+/** Orders refresh every 3 s, so normal age runs to ~4 s; STALE means something is actually wrong (review N4). */
+const STALE_MS = 8_000
 const HOLD_MS = 1_500
 /** The server refuses a commit sooner than 1.2 s after prepare; keep a margin from the prepare ack. */
 const MIN_SINCE_PREPARE_MS = 1_300
@@ -43,7 +44,8 @@ function header(): LensRow {
   const age = ageMs()
   if (age === null) return { text: base, level: 1 }
   const t = last?.res.venueTime ? clock(last.res.venueTime) : '--:--:--'
-  if (age > STALE_MS) return { text: `${base} · ${t} · STALE ${Math.round(age / 1000)}s`, level: 4 }
+  // No clock when stale, so the header fits at any age (review N7).
+  if (age > STALE_MS) return { text: `${base} · STALE ${Math.min(999, Math.round(age / 1000))}s`, level: 4 }
   return { text: `${base} · ${t} · live ${Math.max(1, Math.round(age / 1000))}s`, level: 1 }
 }
 
@@ -81,8 +83,11 @@ async function poll() {
 
 /** Chained, never overlapping: a late response can't replace a newer one. */
 async function pollLoop() {
-  await poll()
-  setTimeout(() => void pollLoop(), POLL_MS)
+  try {
+    await poll()
+  } finally {
+    setTimeout(() => void pollLoop(), POLL_MS) // a draw error must not stop polling (review N10)
+  }
 }
 
 // ── hold to sign ────────────────────────────────────────────────────────────
@@ -120,7 +125,10 @@ function startHold() {
     .catch(() => null)
   pin({ [barRow]: { text: bar(0), level: 4 }, [barRow + 1]: { text: offer.summary, level: 3 } })
   const timer = setInterval(() => {
-    const p = Math.min(1, (Date.now() - start) / HOLD_MS)
+    const elapsed = Date.now() - start
+    // Timer starved past the hold and no release seen: we can't know the finger is still down (review N5).
+    if (elapsed > HOLD_MS + 1_000) return cancelHold('stalled timer')
+    const p = Math.min(1, elapsed / HOLD_MS)
     pin({ [barRow]: { text: bar(p), level: 4 }, [barRow + 1]: { text: offer.summary, level: 3 } })
     if (p >= 1) void complete()
   }, 150)
@@ -188,6 +196,7 @@ bridge.onEvenHubEvent(event => {
 })
 
 setInterval(() => {
+  if (hold || committing) return // no extra BLE writes mid-hold (review N9)
   lens.invalidate()
   redraw()
 }, REPAINT_MS)
