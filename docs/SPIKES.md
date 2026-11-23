@@ -18,3 +18,8 @@
 - **Tap then hold.** In the simulator, a long press reached the app at every gap tested after a tap (229 ms, 526 ms, 1,032 ms, 2,033 ms). The simulator does **not** model the OS tap-then-hold menu window, so this stays unverified on hardware. Keep the tap-only `ARMED · CONFIRM` path.
 - **`context_menu`.** It opens a system panel over the left side of the app. Nothing in the automation API closes it (the app reloads behind it), so don't trigger it during the demo recording.
 - **Swipe.** `up` arrives as `SCROLL_TOP_EVENT` via `textEvent`.
+
+## Simulator quirks found in Task 1 (2026-11-24)
+- **Timers stall during a held press.** While an automated `long_press` is held, `setInterval` ticks stopped for about 1 s (906 → 1,896 ms) and resumed on release. The client therefore also completes a hold when `LONG_PRESS_RELEASE` arrives after ≥1.5 s. Check the bar animation on hardware.
+- **A tap can arrive with no event type.** It comes as `{"sysEvent":{"eventSource":1}}`, so treat a missing `eventType` as a tap (CLICK = 0 is omitted by protobuf).
+- **Font: `.` and `,` look nearly identical,** so prices have no thousands separators.

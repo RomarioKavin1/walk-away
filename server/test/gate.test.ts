@@ -110,7 +110,7 @@ describe('gate: refusals', () => {
   it('rule 9: state older than 3 s', () => {
     refusedBy('9-stale', () => check(orderAction(stop()), ctx({ state: state({ fetchedAt: NOW - 3_001 }) })))
   })
-  it('rule 12: a seventh action inside a minute', () => {
+  it('rule 12: the limiter refuses a seventh hold inside a minute', () => {
     const rl = new RateLimiter()
     for (let i = 0; i < 6; i++) rl.take('dev1', NOW + i)
     refusedBy('12-rate', () => rl.take('dev1', NOW + 10))
@@ -123,10 +123,24 @@ describe('gate: sender', () => {
   it('never calls the sender when the check fails', async () => {
     let sent = 0
     const gate = new Gate(async () => { sent++ })
-    await expect(gate.submit('d', orderAction(stop({ r: false })), ctx())).rejects.toBeInstanceOf(GateRefusal)
+    const t = gate.hold('d', NOW)
+    await expect(gate.submit(t, orderAction(stop({ r: false })), ctx())).rejects.toBeInstanceOf(GateRefusal)
     expect(sent).toBe(0)
-    await gate.submit('d', orderAction(stop()), ctx())
+    await gate.submit(t, orderAction(stop()), ctx())
     expect(sent).toBe(1)
+  })
+  it('counts holds, not orders: one hold may place many stops', async () => {
+    const gate = new Gate(async () => {})
+    const t = gate.hold('d', NOW)
+    for (let i = 0; i < 8; i++) await gate.submit(t, orderAction(stop({ s: '0.1' })), ctx())
+  })
+  it('refuses a seventh hold in a minute, forged tickets, and expired tickets', async () => {
+    const gate = new Gate(async () => {})
+    for (let i = 0; i < 6; i++) gate.hold('d', NOW + i)
+    refusedBy('12-rate', () => gate.hold('d', NOW + 10))
+    await expect(gate.submit({ device: 'd', issuedAt: NOW }, orderAction(stop()), ctx())).rejects.toMatchObject({ rule: '12-ticket' })
+    const t = new Gate(async () => {}).hold('d', NOW - 31_000)
+    await expect(new Gate(async () => {}).submit(t, orderAction(stop()), ctx())).rejects.toMatchObject({ rule: '12-ticket' })
   })
 })
 

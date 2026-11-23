@@ -1,7 +1,7 @@
 // Builds the reduce-only stop for one position. Pure, so it can be unit-tested.
 
 import { formatPrice, formatSize } from './rounding.ts'
-import type { Position, WireOrder } from './types.ts'
+import type { OpenOrder, Position, WireOrder } from './types.ts'
 
 /** Stop-market worst acceptable price: 10% past the trigger (the venue's stop-market slippage). */
 const STOP_SLIPPAGE = 0.1
@@ -34,10 +34,36 @@ export function buildStop(p: Position, stopPct: number): { order: WireOrder; tri
   }
 }
 
-/** True when a reduce-only stop on the loss side already covers this position. */
-export function hasStop(p: Position, orders: { coin: string; reduceOnly: boolean; isTrigger: boolean; triggerPx?: number }[]): boolean {
+export interface Coverage {
+  covered: boolean
+  /** Nearest qualifying stop to mark (fires first), or null. */
+  stopPx: number | null
+}
+
+/**
+ * A position is covered only when qualifying stops cover its FULL size (review B1).
+ * Qualifying = same coin, reduce-only trigger, opposite side to the position, trigger on the loss side of mark
+ * and before liquidation. A position TP/SL (isPositionTpsl) covers the whole position whatever its size field says.
+ */
+export function coverage(p: Position, orders: OpenOrder[]): Coverage {
   const long = p.szi > 0
-  return orders.some(
-    o => o.coin === p.coin && o.reduceOnly && o.isTrigger && o.triggerPx !== undefined && (long ? o.triggerPx < p.markPx : o.triggerPx > p.markPx),
+  const qualifying = orders.filter(
+    o =>
+      o.coin === p.coin &&
+      o.reduceOnly &&
+      o.isTrigger &&
+      o.triggerPx !== undefined &&
+      o.side === (long ? 'A' : 'B') &&
+      (long ? o.triggerPx < p.markPx : o.triggerPx > p.markPx) &&
+      (p.liquidationPx === null || (long ? o.triggerPx > p.liquidationPx : o.triggerPx < p.liquidationPx)),
   )
+  if (qualifying.length === 0) return { covered: false, stopPx: null }
+  const size = qualifying.reduce((s, o) => s + o.sz, 0)
+  const full = qualifying.some(o => o.isPositionTpsl) || size >= Math.abs(p.szi) - 1e-9
+  const pxs = qualifying.map(o => o.triggerPx as number)
+  return { covered: full, stopPx: long ? Math.max(...pxs) : Math.min(...pxs) }
+}
+
+export function hasStop(p: Position, orders: OpenOrder[]): boolean {
+  return coverage(p, orders).covered
 }

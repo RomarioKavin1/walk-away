@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { assess } from '../src/risk.ts'
-import { checkView, money, type View } from '../src/view.ts'
+import { checkView, money, pack, price, type View } from '../src/view.ts'
 import type { Position } from '../src/types.ts'
 import { btc, eth, sol, state } from './fixtures.ts'
 
@@ -20,7 +20,7 @@ describe('checkView', () => {
     const v = checkView(assess(state()))
     lint(v)
     expect(v.screen).toBe('check-uncovered')
-    expect(v.rows.map(r => r.text).join('\n')).toMatch(/If you leave now\s+-\$[\d,]+\nAfter one hold\s+-\$[\d,]+\nHOLD = place 2 stops/)
+    expect(v.rows.map(r => r.text).join('\n')).toMatch(/If you leave now\s+(up to )?-\$[\d,]+\nAfter one hold\s+≈ -\$[\d,]+\nHOLD = place 2 stops/)
     expect(v.hold?.barRow).toBe(5)
     expect(v.rows[5]!.text).toMatch(/^HOLD/)
   })
@@ -55,6 +55,40 @@ describe('checkView', () => {
     const v = checkView(assess(state({ positions: [bad], openOrders: [] })))
     lint(v)
     expect(v.hold).toBeUndefined()
+  })
+  it('covered rows with 4-digit risk and long coin names still fit (review S7)', () => {
+    const fat: Position = { ...eth, coin: 'FARTCOIN', szi: 900, markPx: 1.3, liquidationPx: 0.5, szDecimals: 1 }
+    const orders = [
+      { oid: 1, coin: 'FARTCOIN', side: 'A' as const, sz: 900, reduceOnly: true, isTrigger: true, triggerPx: 0.03 + 0.5 },
+      { oid: 2, coin: 'BTC', side: 'A' as const, sz: 0.05, reduceOnly: true, isTrigger: true, triggerPx: 40000 },
+    ]
+    const v = checkView(assess(state({ positions: [fat, { ...btc, liquidationPx: 30000 }], openOrders: orders, accountValue: 1e9 })))
+    expect(v.screen).toBe('check-covered')
+    lint(v)
+  })
+  it('read-only never offers a hold', () => {
+    const v = checkView(assess(state()), { readOnly: true })
+    lint(v)
+    expect(v.hold).toBeUndefined()
+    expect(v.rows.some(r => r.text.startsWith('READ-ONLY'))).toBe(true)
+  })
+  it('"up to" marks a ceiling; a level has no qualifier', () => {
+    expect(checkView(assess(state({ positions: [btc], openOrders: [] }))).rows.find(r => r.text.startsWith('If you leave'))!.text).toMatch(/up to/)
+    expect(checkView(assess(state({ positions: [eth], openOrders: [] }))).rows.find(r => r.text.startsWith('If you leave'))!.text).not.toMatch(/up to/)
+  })
+  it('hold summary fits', () => {
+    const v = checkView(assess(state()))
+    expect(v.hold!.summary.length).toBeLessThanOrEqual(42)
+  })
+  it('pack never cuts an item (review S4)', () => {
+    const line = pack('PLACED 3 STOPS · ', ['kPEPE 0.01210', 'BTC 60148', 'ETH 1643.3'])
+    expect(line.length).toBeLessThanOrEqual(42)
+    expect(line).toMatch(/(BTC 60148|\+\d more)$/)
+    expect(line).not.toMatch(/6014$/)
+    expect(pack('PLACED 1 STOP · ', ['ETH 1643.3'])).toBe('PLACED 1 STOP · ETH 1643.3')
+  })
+  it('prices have no thousands separator (font: . and , look alike)', () => {
+    expect([price(60148.2), price(1643.51), price(71.003), price(0.012345)]).toEqual(['60148', '1643.5', '71', '0.01235'])
   })
   it('formats money', () => {
     expect(money(-1240.4)).toBe('-$1,240')

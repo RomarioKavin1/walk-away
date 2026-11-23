@@ -18,7 +18,7 @@ const effectiveGrouping = args.includes('--grouping') ? grouping : 'na'
 
 const cfg = loadConfig()
 const hl = new Hyperliquid(cfg)
-console.log(`venue ${cfg.venueUrl} · master ${cfg.masterAddress} · agent ${hl.agentAddress}`)
+console.log(`venue ${cfg.venueUrl} · master ${cfg.masterAddress} · agent ${hl.agentAddress ?? 'NONE (read-only)'}`)
 
 const rl = await hl.info.userRateLimit({ user: cfg.masterAddress })
 console.log('userRateLimit', rl)
@@ -40,13 +40,15 @@ console.log(`stop for ${target.coin}: trigger ${triggerPx} (${(pct * 100).toFixe
 check(action, { state, now: Date.now(), ownCancellable: new Set() })
 console.log('gate: OK')
 
-if (!SEND) {
+if (!SEND || !hl.canSign) {
+  if (SEND) console.log('No HL_AGENT_KEY in .env: cannot send.')
   console.log('dry run, nothing sent. Rerun with --send.')
   process.exit(0)
 }
 
 const gate = new Gate(hl.sender)
-const res = (await gate.submit('spike', action, { state, now: Date.now(), ownCancellable: new Set() })) as {
+const ticket = gate.hold('spike', Date.now())
+const res = (await gate.submit(ticket, action, { state, now: Date.now(), ownCancellable: new Set() })) as {
   response: { data: { statuses: ({ resting: { oid: number } } | { filled: unknown } | { error: string })[] } }
 }
 const status = res.response.data.statuses[0]
@@ -62,6 +64,6 @@ const seen = after.openOrders.find(o => o.oid === oid)
 console.log('read back', seen ? JSON.stringify(seen) : 'NOT FOUND')
 
 const cancel = { type: 'cancel' as const, cancels: [{ a: target.asset, o: oid }] }
-const cres = await gate.submit('spike', cancel, { state: after, now: Date.now(), ownCancellable: new Set([oid]) })
+const cres = await gate.submit(ticket, cancel, { state: after, now: Date.now(), ownCancellable: new Set([oid]) })
 console.log('cancel', JSON.stringify(cres))
 console.log(seen ? 'S1 PASS' : 'S1 FAIL: order not visible in frontendOpenOrders')

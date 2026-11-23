@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { buildStop, hasStop } from '../src/stops.ts'
+import { buildStop, coverage, hasStop } from '../src/stops.ts'
 import { check } from '../src/gate.ts'
-import type { Position } from '../src/types.ts'
+import type { OpenOrder, Position } from '../src/types.ts'
 
 const eth: Position = { coin: 'ETH', asset: 4, szi: 2.4, entryPx: 1690, markPx: 1676.8, liquidationPx: 1572.8, szDecimals: 4 }
 const sol: Position = { coin: 'SOL', asset: 0, szi: -30, entryPx: 70, markPx: 69.6, liquidationPx: 80, szDecimals: 2 }
@@ -28,10 +28,24 @@ describe('buildStop', () => {
   })
 })
 
-describe('hasStop', () => {
-  it('only counts reduce-only triggers on the loss side', () => {
-    expect(hasStop(eth, [{ coin: 'ETH', reduceOnly: true, isTrigger: true, triggerPx: 1600 }])).toBe(true)
-    expect(hasStop(eth, [{ coin: 'ETH', reduceOnly: true, isTrigger: true, triggerPx: 1800 }])).toBe(false) // a TP
-    expect(hasStop(eth, [{ coin: 'ETH', reduceOnly: false, isTrigger: true, triggerPx: 1600 }])).toBe(false)
+describe('coverage (review B1)', () => {
+  const o = (over: Partial<OpenOrder>): OpenOrder => ({ oid: 1, coin: 'ETH', side: 'A', sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: 1600, ...over })
+  it('a full-size reduce-only sell stop between liq and mark covers a long', () => {
+    expect(coverage(eth, [o({})])).toEqual({ covered: true, stopPx: 1600 })
+  })
+  it('a take-profit is not cover', () => expect(hasStop(eth, [o({ triggerPx: 1800 })])).toBe(false))
+  it('a non-reduce-only trigger is not cover', () => expect(hasStop(eth, [o({ reduceOnly: false })])).toBe(false))
+  it('a partial stop is not cover, but its price is reported', () => {
+    expect(coverage(eth, [o({ sz: 0.1, triggerPx: 1660 })])).toEqual({ covered: false, stopPx: 1660 })
+  })
+  it('partial stops that add up to the full size do cover', () => {
+    expect(hasStop(eth, [o({ sz: 1.2 }), o({ oid: 2, sz: 1.2, triggerPx: 1620 })])).toBe(true)
+  })
+  it('a wrong-side (buy) trigger on a long is not cover', () => expect(hasStop(eth, [o({ side: 'B', triggerPx: 1500 })])).toBe(false))
+  it('a stop beyond liquidation is not cover', () => expect(hasStop(eth, [o({ triggerPx: 1400 })])).toBe(false))
+  it('a position TP/SL covers whatever its size field says', () => expect(hasStop(eth, [o({ sz: 0, isPositionTpsl: true })])).toBe(true))
+  it('shorts need a buy stop above mark', () => {
+    expect(hasStop(sol, [o({ coin: 'SOL', side: 'B', sz: 30, triggerPx: 72 })])).toBe(true)
+    expect(hasStop(sol, [o({ coin: 'SOL', side: 'A', sz: 30, triggerPx: 72 })])).toBe(false)
   })
 })

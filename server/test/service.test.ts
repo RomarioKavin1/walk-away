@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { Service, type VenuePort } from '../src/service.ts'
+import { accepted, Service, shortError, type VenuePort } from '../src/service.ts'
+import type { Position } from '../src/types.ts'
+import { eth } from './fixtures.ts'
 import type { GateAction, VenueState } from '../src/types.ts'
 import { NOW, state } from './fixtures.ts'
 
@@ -70,5 +72,67 @@ describe('service: hold → stops', () => {
     expect(r.lines[0]).toMatch(/PLACED 1 STOP /)
     expect(r.lines[1]).toMatch(/^FAILED/)
     expect(sent).toHaveLength(1)
+  })
+  it('counts documented accepted statuses only (review B3)', () => {
+    expect(accepted('waitingForTrigger')).toBe(true)
+    expect(accepted({ resting: { oid: 1 } })).toBe(true)
+    expect(accepted({ filled: { oid: 1, totalSz: '1', avgPx: '1' } })).toBe(true)
+    expect(accepted({ error: 'x' })).toBe(false)
+    expect(accepted(undefined)).toBe(false)
+    expect(accepted('somethingNew')).toBe(false)
+    expect(shortError(new Error('Order 0: Invalid TP/SL price'))).toBe('Invalid TP/SL price')
+  })
+  it('a "waitingForTrigger" status is reported as placed', async () => {
+    const { venue } = fakeVenue(() => state())
+    const v2: VenuePort = { ...venue, sender: async () => ({ response: { data: { statuses: ['waitingForTrigger'] } } }) }
+    const svc = new Service(v2, () => clock.now)
+    const { intentId } = svc.prepare('lens', { kind: 'protect' })
+    clock.now += 1500
+    expect((await svc.commit('lens', intentId)).lines[0]).toMatch(/^PLACED 2 STOPS/)
+  })
+  it('an unknown response shape is NOT reported as placed', async () => {
+    const { venue } = fakeVenue(() => state())
+    const v2: VenuePort = { ...venue, sender: async () => ({ weird: true }) }
+    const svc = new Service(v2, () => clock.now)
+    const { intentId } = svc.prepare('lens', { kind: 'protect' })
+    clock.now += 1500
+    const r = await svc.commit('lens', intentId)
+    expect(r.ok).toBe(false)
+    expect(r.lines[0]).toBe('NO STOPS PLACED')
+  })
+  it('a slow venue with many positions still places every stop (review S1)', async () => {
+    const many: Position[] = Array.from({ length: 6 }, (_, i) => ({ ...eth, coin: `C${i}`, asset: 20 + i }))
+    const { venue, sent } = fakeVenue(() => state({ positions: many, openOrders: [] }))
+    // Each order takes 1.1 s of server clock.
+    const v2: VenuePort = { ...venue, sender: async a => { clock.now += 1100; return venue.sender(a) } }
+    const svc = new Service(v2, () => clock.now)
+    const { intentId } = svc.prepare('lens', { kind: 'protect' })
+    clock.now += 1500
+    const r = await svc.commit('lens', intentId)
+    expect(r.ok).toBe(true)
+    expect(sent).toHaveLength(6)
+  })
+  it('one hold may place more than six stops, and repeat holds work (review S2)', async () => {
+    const many: Position[] = Array.from({ length: 8 }, (_, i) => ({ ...eth, coin: `C${i}`, asset: 20 + i }))
+    const { venue, sent } = fakeVenue(() => state({ positions: many, openOrders: [] }))
+    const svc = new Service(venue, () => clock.now)
+    for (let k = 0; k < 3; k++) {
+      const { intentId } = svc.prepare('lens', { kind: 'protect' })
+      clock.now += 1500
+      expect((await svc.commit('lens', intentId)).ok).toBe(true)
+    }
+    expect(sent).toHaveLength(24)
+  })
+  it('a seventh hold inside a minute sends nothing', async () => {
+    const { venue, sent } = fakeVenue(() => state({ positions: [eth], openOrders: [] }))
+    const svc = new Service(venue, () => clock.now)
+    let last
+    for (let k = 0; k < 7; k++) {
+      const { intentId } = svc.prepare('lens', { kind: 'protect' })
+      clock.now += 1300
+      last = await svc.commit('lens', intentId)
+    }
+    expect(last!.lines[0]).toMatch(/too many holds/)
+    expect(sent).toHaveLength(6)
   })
 })

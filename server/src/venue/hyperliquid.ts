@@ -20,6 +20,10 @@ export class Hyperliquid {
   private readonly exchange: ExchangeClient | null
   private metaByCoin = new Map<string, AssetMeta>()
   private lastOrders: OpenOrder[] | null = null
+  /** When the cached open orders were fetched, and when that fetch started (stale-response guard). */
+  private ordersFetchedAt = 0
+  private ordersStartedAt = 0
+  readonly label = 'testnet'
 
   constructor(private readonly cfg: Config) {
     assertTestnetUrl(cfg.venueUrl)
@@ -60,11 +64,15 @@ export class Hyperliquid {
     if (this.metaByCoin.size === 0) await this.loadMeta()
     const user = this.cfg.masterAddress
     const wantOrders = opts.orders !== false || this.lastOrders === null
+    const startedAt = Date.now()
     const [ch, orders] = await Promise.all([
       this.info.clearinghouseState({ user }),
       wantOrders ? this.info.frontendOpenOrders({ user }) : Promise.resolve(null),
     ])
     const fetchedAt = Date.now()
+
+    // A market listed after boot: reload meta once instead of failing every fetch.
+    if (ch.assetPositions.some(({ position }) => !this.metaByCoin.has(position.coin))) await this.loadMeta()
 
     const positions: Position[] = ch.assetPositions
       .map(({ position: p }) => {
@@ -84,7 +92,10 @@ export class Hyperliquid {
       })
       .filter(p => p.szi !== 0)
 
-    if (orders) {
+    // Only apply orders from a fetch that started after the one we hold (review S10).
+    if (orders && startedAt >= this.ordersStartedAt) {
+      this.ordersStartedAt = startedAt
+      this.ordersFetchedAt = fetchedAt
       this.lastOrders = orders.map(o => ({
         oid: o.oid,
         coin: o.coin,
@@ -93,11 +104,13 @@ export class Hyperliquid {
         reduceOnly: o.reduceOnly,
         isTrigger: o.isTrigger,
         triggerPx: o.isTrigger ? Number(o.triggerPx) : undefined,
+        isPositionTpsl: o.isPositionTpsl,
       }))
     }
 
     return {
-      fetchedAt,
+      // Age of the oldest data shown: coverage comes from the orders, so their age counts too.
+      fetchedAt: Math.min(fetchedAt, this.ordersFetchedAt || fetchedAt),
       venueTime: ch.time,
       positions,
       openOrders: this.lastOrders ?? [],

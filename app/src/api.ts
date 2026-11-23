@@ -28,10 +28,12 @@ export interface Receipt {
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? ''
 const TIMEOUT_MS = 4_000
+/** Commit refetches state and places one order per position in sequence: give it room (review B2). */
+const COMMIT_TIMEOUT_MS = 20_000
 
-async function call<T>(path: string, body?: unknown): Promise<T> {
+async function call<T>(path: string, body?: unknown, timeoutMs = TIMEOUT_MS): Promise<T> {
   const ctl = new AbortController()
-  const t = setTimeout(() => ctl.abort(), TIMEOUT_MS)
+  const t = setTimeout(() => ctl.abort(), timeoutMs)
   try {
     const res = await fetch(BASE + path, {
       method: body === undefined ? 'GET' : 'POST',
@@ -49,7 +51,6 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 export const api = {
   view: () => call<ViewResponse>('/api/view'),
   prepare: (action: string) => call<{ intentId: string }>('/api/prepare', { action }),
-  // Commit gets a longer budget: it refetches state and places one order per position.
-  commit: (intentId: string) => call<Receipt>('/api/commit', { intentId }),
+  commit: (intentId: string) => call<Receipt>('/api/commit', { intentId }, COMMIT_TIMEOUT_MS),
   abort: (intentId: string) => call<{ ok: boolean }>('/api/abort', { intentId }),
 }

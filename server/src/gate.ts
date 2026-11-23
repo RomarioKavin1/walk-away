@@ -5,7 +5,7 @@
 import type { GateAction, OpenOrder, Position, VenueState, WireOrder } from './types.ts'
 
 export const MAX_STATE_AGE_MS = 3_000
-export const MAX_ACTIONS_PER_MIN = 6
+export const MAX_HOLDS_PER_MIN = 6
 /** A reduce-only IOC close may not be priced worse than this fraction from mark. */
 export const MAX_CLOSE_SLIPPAGE = 0.05
 
@@ -119,13 +119,13 @@ function checkCancels(cancels: { a: number; o: number }[], ctx: GateContext): vo
   }
 }
 
-/** Rule 12: at most N signed actions per device per minute. */
+/** Rule 12: at most N holds per device per minute (counted per hold, not per order: review S2). */
 export class RateLimiter {
   private hits = new Map<string, number[]>()
-  constructor(private readonly max = MAX_ACTIONS_PER_MIN, private readonly windowMs = 60_000) {}
+  constructor(private readonly max = MAX_HOLDS_PER_MIN, private readonly windowMs = 60_000) {}
   take(device: string, now: number): void {
     const recent = (this.hits.get(device) ?? []).filter(t => now - t < this.windowMs)
-    if (recent.length >= this.max) refuse('12-rate', `device ${device} hit ${this.max} actions per minute`)
+    if (recent.length >= this.max) refuse('12-rate', `device ${device} hit ${this.max} holds per minute`)
     recent.push(now)
     this.hits.set(device, recent)
   }
@@ -133,14 +133,36 @@ export class RateLimiter {
 
 export type Sender = (action: GateAction) => Promise<unknown>
 
-/** The gate: check, rate-limit, then send. The Sender is the only thing holding the agent key. */
+/** Proof that one hold was counted against the rate limit. Valid for one commit's worth of orders. */
+export interface HoldTicket {
+  readonly device: string
+  readonly issuedAt: number
+}
+
+export const TICKET_TTL_MS = 30_000
+export const MAX_ORDERS_PER_TICKET = 20
+
+/** The gate: rate-limit per hold, check every action, then send. The Sender is the only thing holding the agent key. */
 export class Gate {
   private limiter = new RateLimiter()
+  private used = new WeakMap<HoldTicket, number>()
   constructor(private readonly send: Sender) {}
 
-  async submit(device: string, action: GateAction, ctx: GateContext): Promise<unknown> {
+  /** Call once per committed hold. Throws GateRefusal (12-rate) when the device is over budget. */
+  hold(device: string, now: number): HoldTicket {
+    this.limiter.take(device, now)
+    const t = { device, issuedAt: now }
+    this.used.set(t, 0)
+    return t
+  }
+
+  async submit(ticket: HoldTicket, action: GateAction, ctx: GateContext): Promise<unknown> {
+    const n = this.used.get(ticket)
+    if (n === undefined) refuse('12-ticket', 'ticket was not issued by this gate')
+    if (ctx.now - ticket.issuedAt > TICKET_TTL_MS) refuse('12-ticket', 'ticket expired')
+    if ((n as number) >= MAX_ORDERS_PER_TICKET) refuse('12-ticket', 'too many actions for one hold')
     check(action, ctx)
-    this.limiter.take(device, ctx.now)
+    this.used.set(ticket, (n as number) + 1)
     return this.send(action)
   }
 }

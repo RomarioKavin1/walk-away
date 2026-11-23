@@ -1,8 +1,10 @@
 // Server-rendered lens screens. The client draws rows verbatim; all wording lives here.
-// Canvas: 8 rows × ~42 chars. Row 0 is the header; the client appends the data age to it.
+// Canvas: 8 rows × ≤42 chars. Row 0 is the header; the client appends the data age to it.
 // Glyphs: only ━ █ ─ · — ≈ … (░ and ▸ render blank on G2).
 
 import type { Assessment, PositionRisk } from './risk.ts'
+
+export const MAX_COLS = 42
 
 export interface Row {
   text: string
@@ -18,40 +20,70 @@ export interface View {
   header: string
   /** Rows 1..7. */
   rows: Row[]
-  /** What a hold does on this screen, if anything. Index of the row that becomes the hold bar. */
+  /** What a hold does on this screen, if anything. `barRow` indexes `rows`; the row after it shows `summary`. */
   hold?: { action: HoldAction; barRow: number; summary: string }
 }
 
+export interface ViewOptions {
+  /** Venue label in the header: "testnet", or "FIXTURE" in dev mode. */
+  venue?: string
+  /** No agent key: never offer a hold. */
+  readOnly?: boolean
+  since?: string
+}
+
 const MAX_POSITION_ROWS = 3
+const LABEL_COLS = 14
 
 export function money(x: number): string {
   const r = Math.round(Math.abs(x))
   return `${x < 0 ? '-' : ''}$${r.toLocaleString('en-US')}`
 }
 
+/**
+ * Prices never use thousands separators: in the G2 font "." and "," look nearly identical,
+ * so "71.003" read as "71,003". With no grouping, any mark in a price is the decimal point.
+ */
 export function price(x: number): string {
-  if (x >= 10_000) return Math.round(x).toLocaleString('en-US')
-  if (x >= 100) return x.toLocaleString('en-US', { maximumFractionDigits: 1 })
-  if (x >= 1) return x.toLocaleString('en-US', { maximumFractionDigits: 3 })
-  return x.toPrecision(4)
+  const trim = (s: string) => (s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s)
+  if (x >= 10_000) return String(Math.round(x))
+  if (x >= 100) return trim(x.toFixed(1))
+  if (x >= 1) return trim(x.toFixed(2))
+  return trim(x.toPrecision(4))
 }
 
 const pct = (f: number) => `${f < 0.1 ? (f * 100).toFixed(1) : Math.round(f * 100)}%`
 
+/** `prefix` + as many whole items as fit, then "+N more". Never cuts a number in half (review S4). */
+export function pack(prefix: string, items: string[], max = MAX_COLS): string {
+  for (let k = items.length; k >= 0; k--) {
+    const rest = items.length - k
+    const shown = items.slice(0, k).join(' · ')
+    const line = prefix + shown + (rest ? `${k ? ' · ' : ''}+${rest} more` : '')
+    if (line.length <= max) return line
+  }
+  return prefix.slice(0, max)
+}
+
 function label(r: PositionRisk): string {
   const side = r.pos.szi > 0 ? 'long' : 'short'
   const lev = r.pos.leverage ? ` ${r.pos.leverage.value}x` : ''
-  return `${r.pos.coin} ${side}${lev}`
+  const full = `${r.pos.coin} ${side}${lev}`
+  if (full.length <= LABEL_COLS) return full.padEnd(LABEL_COLS)
+  const short = `${r.pos.coin} ${side}`
+  if (short.length <= LABEL_COLS) return short.padEnd(LABEL_COLS)
+  return `${r.pos.coin.slice(0, LABEL_COLS - side.length - 2)}… ${side}`
 }
 
 function positionRow(r: PositionRisk): Row {
   if (!r.covered) {
-    const liq = r.liqDist === null ? 'no liq' : r.liqDist >= 1 ? 'liq far' : `liq ${pct(r.liqDist)}`
-    // Brightness = urgency: closer to liquidation is brighter. NO STOP is never dimmer than 3.
+    const liq = r.liqDist === null ? 'no liq price' : r.liqDist >= 1 ? 'liq far' : `liq ${pct(r.liqDist)}`
+    const what = r.stopPx !== null ? 'PART STOP' : 'NO STOP'
+    // Brightness = urgency: within 10% of liquidation is brightest.
     const level = r.liqDist !== null && r.liqDist < 0.1 ? 4 : 3
-    return { text: `${label(r).padEnd(16)} NO STOP   ${liq}`, level }
+    return { text: `${label(r)} ${what.padEnd(9)} ${liq}`, level }
   }
-  return { text: `${label(r).padEnd(16)} stop ${price(r.stopPx!).padEnd(9)} risk ${money(r.lossNow)}`, level: 1 }
+  return { text: `${label(r)} stop ${price(r.stopPx!).padEnd(7)} risk ${money(r.lossNow)}`, level: 1 }
 }
 
 /** Up to 3 rows. With more positions: the 2 riskiest, then "+N more · U without stop". */
@@ -68,13 +100,10 @@ function positionRows(a: Assessment): Row[] {
 
 const pad = (rows: Row[], n: number) => [...rows, ...Array.from({ length: Math.max(0, n - rows.length) }, () => ({ text: '', level: 1 }))]
 
-export function checkView(a: Assessment, since?: string): View {
+export function checkView(a: Assessment, opts: ViewOptions = {}): View {
+  const header = `WALK-AWAY · ${opts.venue ?? 'testnet'}`
   if (a.positions.length === 0) {
-    return {
-      screen: 'flat',
-      header: 'WALK-AWAY · testnet',
-      rows: pad([{ text: 'FLAT · nothing to cover', level: 2 }, { text: '', level: 1 }, { text: 'double-tap exits', level: 1 }], 7),
-    }
+    return { screen: 'flat', header, rows: pad([{ text: 'FLAT · nothing to cover', level: 2 }, { text: '', level: 1 }, { text: 'double-tap exits', level: 1 }], 7) }
   }
 
   const posRows = positionRows(a)
@@ -82,13 +111,13 @@ export function checkView(a: Assessment, since?: string): View {
   if (a.uncovered === 0) {
     return {
       screen: 'check-covered',
-      header: 'WALK-AWAY · testnet',
+      header,
       rows: pad(
         [
           { text: 'ALL COVERED · safe to walk away', level: 3 },
           ...posRows,
-          { text: `Worst case to stops   ${money(-a.worstNow)}`, level: 2 },
-          { text: since ?? '', level: 1 },
+          { text: `Worst case to stops   ≈ ${money(-a.worstNow)}`, level: 2 },
+          { text: opts.since ?? '', level: 1 },
           { text: 'nothing to do · double-tap exits', level: 1 },
         ].slice(0, 7),
         7,
@@ -98,19 +127,23 @@ export function checkView(a: Assessment, since?: string): View {
 
   const n = a.plannable
   const stops = `${n} stop${n === 1 ? '' : 's'}`
+  // "up to" when the number is a ceiling (account cap, or no liquidation price) rather than a level (review S6).
+  const now = `${a.worstNowIsCeiling ? 'up to ' : ''}${money(-a.worstNow)}`
   const rows: Row[] = [
     ...posRows,
     ...Array.from({ length: MAX_POSITION_ROWS - posRows.length }, () => ({ text: '', level: 1 })),
-    { text: `If you leave now      ${money(-a.worstNow)}`, level: 4 },
-    { text: `After one hold        ${money(-a.worstAfter)}`, level: 3 },
-    n > 0 ? { text: `HOLD = place ${stops}`, level: 4 } : { text: "can't size a stop · use the exchange", level: 3 },
-    { text: n > 0 ? 'release early = nothing sent' : '', level: 1 },
+    { text: `If you leave now      ${now}`, level: 4 },
+    // "≈": a stop-market can fill past its trigger (up to the 10% limit) on a thin book.
+    { text: `After one hold        ≈ ${money(-a.worstAfter)}`, level: 3 },
   ]
-  if (n === 0) return { screen: 'check-uncovered', header: 'WALK-AWAY · testnet', rows }
-  return {
-    screen: 'check-uncovered',
-    header: 'WALK-AWAY · testnet',
-    rows,
-    hold: { action: { kind: 'protect' }, barRow: 5, summary: `PLACING ${stops.toUpperCase()}` },
+  if (opts.readOnly) {
+    rows.push({ text: 'READ-ONLY · no key to place stops', level: 3 }, { text: 'add stops on the exchange', level: 1 })
+    return { screen: 'check-uncovered', header, rows }
   }
+  if (n === 0) {
+    rows.push({ text: "can't size a stop · use the exchange", level: 3 }, { text: '', level: 1 })
+    return { screen: 'check-uncovered', header, rows }
+  }
+  rows.push({ text: `HOLD = place ${stops}`, level: 4 }, { text: 'release early = nothing sent', level: 1 })
+  return { screen: 'check-uncovered', header, rows, hold: { action: { kind: 'protect' }, barRow: 5, summary: `keep holding · ${stops} · release = cancel` } }
 }

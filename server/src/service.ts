@@ -1,24 +1,25 @@
 // Walk-Away service: live state cache, CHECK view, and the hold → stops flow.
 // Venue-agnostic: takes anything that can fetch state and send through the gate.
 
-import { Gate, GateRefusal, type Sender } from './gate.ts'
+import { Gate, GateRefusal, type HoldTicket, type Sender } from './gate.ts'
 import { IntentError, Intents } from './intents.ts'
 import { assess } from './risk.ts'
-import { price } from './view.ts'
-import { checkView, type HoldAction, type View } from './view.ts'
 import type { VenueState } from './types.ts'
+import { checkView, pack, price, type HoldAction, type View } from './view.ts'
 
 export interface VenuePort {
   fetchState(opts?: { orders?: boolean }): Promise<VenueState>
   readonly sender: Sender
   readonly canSign: boolean
+  /** Header label: "testnet", or "FIXTURE" for the dev fixture. */
+  readonly label?: string
 }
 
 export interface ViewResponse {
   serverNow: number
   /** Venue's own timestamp on the data shown (ms). */
   venueTime: number | null
-  /** Server clock when the data was fetched (ms). */
+  /** Server clock when the OLDEST part of the data was fetched (ms). */
   fetchedAt: number | null
   readOnly: boolean
   view: View | null
@@ -31,10 +32,21 @@ export interface Receipt {
   lines: string[]
 }
 
-/** Clearinghouse every tick (weight 2), open orders every ORDERS_EVERY ticks (weight 20): ~320 weight/min. */
+/** Clearinghouse every tick (weight 2), open orders every 2nd tick (weight 20): ~480 weight/min of 1,200. */
 const TICK_MS = 1_500
-const ORDERS_EVERY = 4
+const ORDERS_EVERY = 2
 const IDLE_STOP_MS = 30_000
+/** Refetch between orders when the snapshot is older than this; the gate refuses at 3 s (review S1). */
+const REFETCH_BETWEEN_ORDERS_MS = 2_000
+
+/** A stop counts as placed only on a status the venue documents as accepted (review B3). */
+export function accepted(status: unknown): boolean {
+  if (status === 'waitingForTrigger' || status === 'waitingForFill') return true
+  return typeof status === 'object' && status !== null && ('resting' in status || 'filled' in status)
+}
+
+/** SDK errors read "Order 0: Invalid TP/SL price…"; keep the useful part. */
+export const shortError = (e: unknown) => String(e instanceof Error ? e.message : e).replace(/^Order \d+:\s*/, '')
 
 export class Service {
   private state: VenueState | null = null
@@ -42,6 +54,10 @@ export class Service {
   private tick = 0
   private timer: ReturnType<typeof setTimeout> | null = null
   private lastViewRequest = 0
+  /** Monotonic refresh ids: a slow fetch that started earlier never overwrites a newer one (review S10). */
+  private refreshSeq = 0
+  private appliedSeq = 0
+  private committing = false
   private readonly gate: Gate
   readonly intents = new Intents()
 
@@ -64,12 +80,19 @@ export class Service {
     this.timer = setTimeout(loop, 0)
   }
 
-  async refresh(orders = true): Promise<void> {
+  async refresh(orders = true): Promise<VenueState | null> {
+    const seq = ++this.refreshSeq
     try {
-      this.state = await this.venue.fetchState({ orders })
-      this.lastError = undefined
+      const s = await this.venue.fetchState({ orders })
+      if (seq > this.appliedSeq) {
+        this.appliedSeq = seq
+        this.state = s
+        this.lastError = undefined
+      }
+      return s
     } catch (e) {
-      this.lastError = (e as Error).message
+      if (seq > this.appliedSeq) this.lastError = shortError(e)
+      return null
     }
   }
 
@@ -77,12 +100,13 @@ export class Service {
     this.ensurePolling()
     if (!this.state) await this.refresh(true)
     const s = this.state
+    const readOnly = !this.venue.canSign
     return {
       serverNow: this.clock(),
       venueTime: s?.venueTime ?? null,
       fetchedAt: s?.fetchedAt ?? null,
-      readOnly: !this.venue.canSign,
-      view: s ? checkView(assess(s)) : null,
+      readOnly,
+      view: s ? checkView(assess(s), { venue: this.venue.label ?? 'testnet', readOnly }) : null,
       ...(this.lastError ? { error: this.lastError } : {}),
     }
   }
@@ -97,25 +121,34 @@ export class Service {
 
   /** Commit a hold. Refetches venue state first (rule 9): nothing is sent on stale or missing data. */
   async commit(device: string, intentId: string): Promise<Receipt> {
+    let intent
     try {
-      const intent = this.intents.take(intentId, device, this.clock())
-      if (!this.venue.canSign) return { ok: false, lines: ['READ-ONLY · no agent key', 'nothing sent'] }
-      if (intent.action.kind !== 'protect') return { ok: false, lines: ['unknown action · nothing sent'] }
-      return await this.protect(device)
+      intent = this.intents.take(intentId, device, this.clock())
     } catch (e) {
-      if (e instanceof IntentError) return { ok: false, lines: ['not sent · ' + e.message.slice(0, 32)] }
+      if (e instanceof IntentError) return { ok: false, lines: ['not sent · hold again'] }
       throw e
+    }
+    if (!this.venue.canSign) return { ok: false, lines: ['READ-ONLY · no agent key', 'nothing sent'] }
+    if (intent.action.kind !== 'protect') return { ok: false, lines: ['unknown action · nothing sent'] }
+    if (this.committing) return { ok: false, lines: ['already placing stops', 'nothing extra sent'] }
+    let ticket: HoldTicket
+    try {
+      ticket = this.gate.hold(device, this.clock())
+    } catch (e) {
+      if (e instanceof GateRefusal) return { ok: false, lines: ['too many holds · wait a minute', 'nothing sent'] }
+      throw e
+    }
+    this.committing = true
+    try {
+      return await this.protect(ticket)
+    } finally {
+      this.committing = false
     }
   }
 
-  private async protect(device: string): Promise<Receipt> {
-    let fresh: VenueState
-    try {
-      fresh = await this.venue.fetchState({ orders: true })
-    } catch {
-      return { ok: false, lines: ["can't reach the exchange", 'nothing sent'] }
-    }
-    this.state = fresh
+  private async protect(ticket: HoldTicket): Promise<Receipt> {
+    let fresh = await this.refresh(true)
+    if (!fresh) return { ok: false, lines: ["can't reach the exchange", 'nothing sent'] }
     const todo = assess(fresh).positions.filter(r => !r.covered && r.planned)
     if (todo.length === 0) return { ok: true, lines: ['ALL COVERED · nothing to do'] }
 
@@ -123,24 +156,31 @@ export class Service {
     const placed: string[] = []
     const failed: string[] = []
     for (const r of todo) {
+      if (this.clock() - fresh.fetchedAt > REFETCH_BETWEEN_ORDERS_MS) {
+        const again = await this.refresh(false)
+        if (!again) {
+          failed.push(`${r.pos.coin} no data`)
+          continue
+        }
+        fresh = again
+      }
       try {
-        const res = (await this.gate.submit(device, { type: 'order', orders: [r.planned!.order], grouping: 'na' }, {
+        const res = (await this.gate.submit(ticket, { type: 'order', orders: [r.planned!.order], grouping: 'na' }, {
           state: fresh,
           now: this.clock(),
           ownCancellable: new Set(),
         })) as { response?: { data?: { statuses?: unknown[] } } }
-        const st = res?.response?.data?.statuses?.[0] as Record<string, unknown> | undefined
-        if (st && 'error' in st) failed.push(`${r.pos.coin}: ${String(st.error).slice(0, 24)}`)
-        else placed.push(`${r.pos.coin} ${price(r.planned!.triggerPx)}`)
+        const st = res?.response?.data?.statuses?.[0]
+        if (accepted(st)) placed.push(`${r.pos.coin} ${price(r.planned!.triggerPx)}`)
+        else failed.push(`${r.pos.coin} ${typeof st === 'object' && st && 'error' in st ? shortError((st as { error: string }).error) : 'unconfirmed'}`)
       } catch (e) {
-        const msg = e instanceof GateRefusal ? `refused (${e.rule})` : (e as Error).message.slice(0, 24)
-        failed.push(`${r.pos.coin}: ${msg}`)
+        failed.push(`${r.pos.coin} ${e instanceof GateRefusal ? `refused ${e.rule}` : shortError(e)}`.slice(0, 30))
       }
     }
     await this.refresh(true)
     const n = placed.length
-    const lines = [n ? `PLACED ${n} STOP${n === 1 ? '' : 'S'} · ${placed.join(' · ')}`.slice(0, 42) : 'NO STOPS PLACED']
-    if (failed.length) lines.push(`FAILED ${failed.join(' · ')}`.slice(0, 42))
+    const lines = [n ? pack(`PLACED ${n} STOP${n === 1 ? '' : 'S'} · `, placed) : 'NO STOPS PLACED']
+    if (failed.length) lines.push(pack('FAILED ', failed))
     return { ok: failed.length === 0, lines }
   }
 }

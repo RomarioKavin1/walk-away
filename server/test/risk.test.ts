@@ -37,5 +37,18 @@ describe('assess', () => {
   it('flat account', () => {
     expect(assess(state({ positions: [] }))).toMatchObject({ uncovered: 0, worstNow: 0, worstAfter: 0 })
   })
-  void sol
+  it('a short with no liquidation price is a ceiling', () => {
+    const a = assess(state({ positions: [{ ...sol, liquidationPx: null }], openOrders: [] }))
+    expect(a.worstNowIsCeiling).toBe(true)
+  })
+  it('a stop the gate would refuse is never offered (review S5)', () => {
+    // Coarse tick: mark 0.16 with 5 size decimals allows 1 price decimal, so a 2% stop rounds to 0.2 (above mark).
+    const coarse = { ...eth, coin: 'X', markPx: 0.16, liquidationPx: 0.1, szDecimals: 5 }
+    const r = assess(state({ positions: [coarse], openOrders: [] }))
+    expect(r.plannable).toBe(0)
+    expect(r.positions[0]!.planned).toBeNull()
+  })
+  it('the account cap also bounds the after number', () => {
+    expect(assess(state({ accountValue: 50 })).worstAfter).toBeLessThanOrEqual(50)
+  })
 })

@@ -52,10 +52,24 @@ export class Lens {
     const cur = this.current[i]!
     if (cur.text === r.text && cur.level === r.level) return
     this.current[i] = r
-    void this.bridge.textContainerUpgrade(
-      // An empty string can leave the old text on screen, so blank rows get a single space.
-      new TextContainerUpgrade({ containerID: i + 1, containerName: `r${i}`, content: r.text || ' ', textColor: r.level }),
-    )
+    // A failed BLE write forgets the row so the next frame resends it (review S8).
+    const forget = () => {
+      if (this.current[i] === r) this.current[i] = { text: '\u0000', level: -1 }
+    }
+    this.bridge
+      .textContainerUpgrade(
+        // An empty string can leave the old text on screen, so blank rows get a single space.
+        new TextContainerUpgrade({ containerID: i + 1, containerName: `r${i}`, content: r.text || ' ', textColor: r.level }),
+      )
+      .then(ok => {
+        if (ok === false) forget()
+      })
+      .catch(forget)
+  }
+
+  /** Forget everything drawn so the next frame repaints every row (periodic self-heal). */
+  invalidate(): void {
+    this.current = this.current.map(() => ({ text: '\u0000', level: -1 }))
   }
 
   private normalise(rows: LensRow[]): LensRow[] {

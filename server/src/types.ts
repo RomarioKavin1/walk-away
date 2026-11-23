@@ -23,6 +23,8 @@ export interface OpenOrder {
   reduceOnly: boolean
   isTrigger: boolean
   triggerPx?: number
+  /** Position-level TP/SL: covers the whole position (its size field may read 0). */
+  isPositionTpsl?: boolean
 }
 
 export interface VenueState {

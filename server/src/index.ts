@@ -1,14 +1,25 @@
 // HTTP API for the lens client. One device ("lens") until Telegram pairing lands.
+// WALKAWAY_FIXTURE=1 runs against an in-memory fake venue (dev only; the lens header says FIXTURE).
 
 import Fastify from 'fastify'
-import { loadConfig } from './config.ts'
-import { Service } from './service.ts'
-import { Hyperliquid } from './venue/hyperliquid.ts'
+import { Service, type VenuePort } from './service.ts'
 
-const cfg = loadConfig()
-const hl = new Hyperliquid(cfg)
-await hl.loadMeta()
-const svc = new Service(hl)
+let venue: VenuePort
+let banner: string
+if (process.env.WALKAWAY_FIXTURE === '1') {
+  const { FixtureVenue } = await import('./venue/fixture.ts')
+  venue = new FixtureVenue()
+  banner = 'FIXTURE venue (in-memory, dev only)'
+} else {
+  const { loadConfig } = await import('./config.ts')
+  const { Hyperliquid } = await import('./venue/hyperliquid.ts')
+  const cfg = loadConfig()
+  const hl = new Hyperliquid(cfg)
+  await hl.loadMeta()
+  venue = hl
+  banner = `venue ${cfg.venueUrl} · ${hl.canSign ? 'SIGNING ENABLED' : 'read-only (no agent key)'}`
+}
+const svc = new Service(venue)
 
 const app = Fastify({ logger: { level: 'info' } })
 const deviceOf = (h: Record<string, unknown>) => String(h['x-device'] ?? 'lens')
@@ -27,5 +38,6 @@ app.post<{ Body: { intentId?: string } }>('/api/abort', async req => {
   return { ok: true }
 })
 
-await app.listen({ port: cfg.port, host: '127.0.0.1' })
-console.log(`walk-away server on :${cfg.port} · venue ${cfg.venueUrl} · ${hl.canSign ? 'SIGNING ENABLED' : 'read-only (no agent key)'}`)
+const port = Number(process.env.PORT ?? 8787)
+await app.listen({ port, host: '127.0.0.1' })
+console.log(`walk-away server on :${port} · ${banner}`)

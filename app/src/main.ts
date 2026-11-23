@@ -1,24 +1,32 @@
 // Walk-Away lens client. Server picks the screen; the client draws it, shows data age, and runs the hold.
 // Gestures: hold 1.5 s = the one safer thing on screen · tap = nothing is ever sent · double-tap = exit.
+//
+// Drawing model: every frame = server rows + "pinned" overlay rows (hold bar, receipt). Polling never stops,
+// so the body stays live under a receipt (review S9).
 
 import { OsEventTypeList, waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
 import { api, type Receipt, type ViewResponse } from './api.ts'
-import { Lens, type LensRow } from './lens.ts'
+import { Lens, ROWS, type LensRow } from './lens.ts'
 
 const POLL_MS = 1_000
 const STALE_MS = 5_000
 const HOLD_MS = 1_500
+/** The server refuses a commit sooner than 1.2 s after prepare; keep a margin from the prepare ack. */
+const MIN_SINCE_PREPARE_MS = 1_300
 const BAR_CELLS = 14
 const RECEIPT_MS = 4_000
+const REPAINT_MS = 10_000
+
+const log = (m: string) => console.log(`[wa] ${m}`)
 
 const bridge = await waitForEvenAppBridge()
 const lens = new Lens(bridge)
-await lens.init([{ text: 'WALK-AWAY · testnet', level: 1 }, { text: 'checking your positions…', level: 2 }])
+await lens.init([{ text: 'WALK-AWAY', level: 1 }, { text: 'checking your positions…', level: 2 }])
 
 let last: { res: ViewResponse; receivedAt: number } | null = null
 let offlineSince: number | null = null
-/** While holding or showing a receipt, polling keeps data fresh but does not redraw. */
-let busy: 'idle' | 'holding' | 'receipt' = 'idle'
+const pinned = new Map<number, LensRow>()
+let pinTimer: ReturnType<typeof setTimeout> | null = null
 
 // ── data age ────────────────────────────────────────────────────────────────
 function ageMs(): number | null {
@@ -30,34 +38,34 @@ const clock = (ms: number) => new Date(ms).toTimeString().slice(0, 8)
 const mmss = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
 
 function header(): LensRow {
+  const base = last?.res.view?.header ?? 'WALK-AWAY'
   if (offlineSince !== null) return { text: `WALK-AWAY · OFFLINE ${mmss(Date.now() - offlineSince)}`, level: 4 }
   const age = ageMs()
+  if (age === null) return { text: base, level: 1 }
   const t = last?.res.venueTime ? clock(last.res.venueTime) : '--:--:--'
-  if (age === null) return { text: 'WALK-AWAY · testnet', level: 1 }
-  if (age > STALE_MS) return { text: `WALK-AWAY · ${t} · STALE ${Math.round(age / 1000)}s`, level: 4 }
-  return { text: `WALK-AWAY · ${t} · live ${Math.max(1, Math.round(age / 1000))}s`, level: 1 }
+  if (age > STALE_MS) return { text: `${base} · ${t} · STALE ${Math.round(age / 1000)}s`, level: 4 }
+  return { text: `${base} · ${t} · live ${Math.max(1, Math.round(age / 1000))}s`, level: 1 }
 }
 
 // ── frames ──────────────────────────────────────────────────────────────────
-function frame(): LensRow[] {
+function body(): LensRow[] {
   if (offlineSince !== null) {
     return [
-      header(),
       { text: "Can't reach the Walk-Away server.", level: 2 },
       { text: last?.res.venueTime ? `Last data ${clock(last.res.venueTime)}. Not live.` : 'No data yet.', level: 1 },
       { text: 'Stops already on the exchange still work.', level: 2 },
     ]
   }
   const v = last?.res.view
-  if (!v) return [header(), { text: last?.res.error ? 'exchange error · retrying' : 'checking your positions…', level: 2 }]
-  const stale = (ageMs() ?? 0) > STALE_MS
+  if (!v) return [{ text: last?.res.error ? 'exchange error · retrying' : 'checking your positions…', level: 2 }]
   // Stale numbers are dimmed so they can't be read as live.
-  return [header(), ...v.rows.map(r => (stale ? { ...r, level: 1 } : r))]
+  return (ageMs() ?? 0) > STALE_MS ? v.rows.map(r => ({ ...r, level: 1 })) : v.rows
 }
 
 function redraw() {
-  if (busy === 'idle') lens.draw(frame())
-  else lens.set(0, header())
+  const rows = [header(), ...body()]
+  const frame = Array.from({ length: ROWS }, (_, i) => pinned.get(i) ?? rows[i] ?? { text: '', level: 1 })
+  lens.draw(frame)
 }
 
 async function poll() {
@@ -71,29 +79,53 @@ async function poll() {
   redraw()
 }
 
-// ── hold to sign ────────────────────────────────────────────────────────────
-let hold: { start: number; timer: ReturnType<typeof setInterval>; intent: Promise<string | null>; barRow: number } | null = null
+/** Chained, never overlapping: a late response can't replace a newer one. */
+async function pollLoop() {
+  await poll()
+  setTimeout(() => void pollLoop(), POLL_MS)
+}
 
-function bar(p: number): string {
+// ── hold to sign ────────────────────────────────────────────────────────────
+interface Hold {
+  start: number
+  barRow: number
+  timer: ReturnType<typeof setInterval>
+  intent: Promise<{ id: string; ackAt: number } | null>
+}
+let hold: Hold | null = null
+let committing = false
+
+const bar = (p: number) => {
   const n = Math.round(p * BAR_CELLS)
-  return `HOLD ${'█'.repeat(n)}${'─'.repeat(BAR_CELLS - n)}  release = cancel`
+  return `HOLD ${'█'.repeat(n)}${'─'.repeat(BAR_CELLS - n)}`
+}
+
+function pin(rows: Record<number, LensRow>, ms?: number) {
+  if (pinTimer) clearTimeout(pinTimer)
+  pinTimer = null
+  pinned.clear()
+  for (const [k, v] of Object.entries(rows)) pinned.set(Number(k), v)
+  if (ms) pinTimer = setTimeout(() => (pinned.clear(), redraw()), ms)
+  redraw()
 }
 
 function startHold() {
   const offer = last?.res.view?.hold
-  if (busy !== 'idle' || !offer || offlineSince !== null) return
-  busy = 'holding'
-  const start = Date.now()
+  if (hold || committing || !offer || offlineSince !== null) return
   const barRow = offer.barRow + 1 // +1: view rows start under the header
-  const intent = api.prepare(offer.action.kind).then(r => r.intentId).catch(() => null)
-  lens.set(barRow, { text: bar(0), level: 4 })
-  lens.set(barRow + 1, { text: offer.summary, level: 3 })
+  const start = Date.now()
+  const intent = api
+    .prepare(offer.action.kind)
+    .then(r => ({ id: r.intentId, ackAt: Date.now() }))
+    .catch(() => null)
+  pin({ [barRow]: { text: bar(0), level: 4 }, [barRow + 1]: { text: offer.summary, level: 3 } })
   const timer = setInterval(() => {
     const p = Math.min(1, (Date.now() - start) / HOLD_MS)
-    lens.set(barRow, { text: bar(p), level: 4 })
+    pin({ [barRow]: { text: bar(p), level: 4 }, [barRow + 1]: { text: offer.summary, level: 3 } })
     if (p >= 1) void complete()
   }, 150)
-  hold = { start, timer, intent, barRow }
+  hold = { start, barRow, timer, intent }
+  log('hold start')
 }
 
 async function complete() {
@@ -101,41 +133,37 @@ async function complete() {
   const h = hold
   clearInterval(h.timer)
   hold = null
-  busy = 'receipt'
-  lens.set(h.barRow, { text: 'sending to the exchange…', level: 4 })
-  lens.set(h.barRow + 1, { text: '', level: 1 })
-  const id = await h.intent
+  committing = true
+  log(`hold complete after ${Date.now() - h.start}ms`)
+  pin({ [h.barRow]: { text: 'sending to the exchange…', level: 4 }, [h.barRow + 1]: { text: '', level: 1 } })
+  const intent = await h.intent
   let r: Receipt
-  if (!id) r = { ok: false, lines: ["can't reach the server", 'nothing sent'] }
+  if (!intent) r = { ok: false, lines: ["can't reach the server", 'nothing sent'] }
   else {
+    const wait = MIN_SINCE_PREPARE_MS - (Date.now() - intent.ackAt)
+    if (wait > 0) await new Promise(res => setTimeout(res, wait))
     try {
-      r = await api.commit(id)
+      r = await api.commit(intent.id)
     } catch {
       r = { ok: false, lines: ['no answer from the server', 'check the exchange before retrying'] }
     }
   }
-  showReceipt(h.barRow, r)
+  committing = false
+  pin({ [h.barRow]: { text: r.lines[0] ?? '', level: r.ok ? 4 : 3 }, [h.barRow + 1]: { text: r.lines[1] ?? '', level: 2 } }, RECEIPT_MS)
+  void poll() // the body updates under the receipt at once
 }
 
-function releaseHold() {
+/** Any interruption cancels: only a held press can commit (review S3). */
+function cancelHold(reason: string) {
   if (!hold) return
   const h = hold
+  log(`hold cancel (${reason}) after ${Date.now() - h.start}ms`)
   clearInterval(h.timer)
   hold = null
-  void h.intent.then(id => {
-    if (id) api.abort(id).catch(() => {})
+  void h.intent.then(i => {
+    if (i) api.abort(i.id).catch(() => {})
   })
-  busy = 'receipt'
-  showReceipt(h.barRow, { ok: false, lines: ['cancelled · nothing sent'] }, 1_500)
-}
-
-function showReceipt(row: number, r: Receipt, ms = RECEIPT_MS) {
-  lens.set(row, { text: r.lines[0] ?? '', level: r.ok ? 4 : 3 })
-  lens.set(row + 1, { text: r.lines[1] ?? '', level: 2 })
-  setTimeout(() => {
-    busy = 'idle'
-    void poll()
-  }, ms)
+  pin({ [h.barRow]: { text: 'cancelled · nothing sent', level: 3 } }, 1_500)
 }
 
 // ── events ──────────────────────────────────────────────────────────────────
@@ -147,15 +175,20 @@ function typeOf(envelope?: { eventType?: OsEventTypeList }): OsEventTypeList | n
 
 bridge.onEvenHubEvent(event => {
   const t = typeOf(event.sysEvent) ?? typeOf(event.textEvent)
-  if (t === OsEventTypeList.DOUBLE_CLICK_EVENT) {
-    bridge.shutDownPageContainer(1)
-    return
-  }
-  if (t === OsEventTypeList.LONG_PRESS_EVENT) startHold()
-  else if (t === OsEventTypeList.LONG_PRESS_RELEASE_EVENT) releaseHold()
+  if (t === null || t === OsEventTypeList.IMU_DATA_REPORT) return
+  if (t === OsEventTypeList.LONG_PRESS_EVENT) return startHold()
+  // A release after the full hold time completes it, even if the bar timer was starved (seen in the simulator:
+  // timer ticks can stall mid-hold while events still arrive).
+  if (hold && t === OsEventTypeList.LONG_PRESS_RELEASE_EVENT && Date.now() - hold.start >= HOLD_MS) return void complete()
+  // While holding, every other event (early release, tap, scroll, exit, background) cancels the hold first.
+  if (hold) cancelHold(OsEventTypeList[t] ?? String(t))
+  if (t === OsEventTypeList.DOUBLE_CLICK_EVENT) bridge.shutDownPageContainer(1)
   else if (t === OsEventTypeList.FOREGROUND_ENTER_EVENT) void poll()
   // CLICK: deliberately nothing. A tap never sends an order.
 })
 
-await poll()
-setInterval(() => void poll(), POLL_MS)
+setInterval(() => {
+  lens.invalidate()
+  redraw()
+}, REPAINT_MS)
+void pollLoop()
