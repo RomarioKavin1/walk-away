@@ -1,0 +1,26 @@
+{
+  "name": "walk-away-server",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "spike:s1": "node --env-file=.env --import tsx scripts/spike-s1.ts"
+  },
+  "type": "module",
+  "dependencies": {
+    "@nktkas/hyperliquid": "^0.33.3",
+    "fastify": "^5.12.8",
+    "viem": "^2.58.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.1"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  }
+}
