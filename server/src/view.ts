@@ -2,6 +2,7 @@
 // Canvas: 8 rows × ≤42 chars. Row 0 is the header; the client appends the data age to it.
 // Glyphs: only ━ █ ─ · — ≈ … (░ and ▸ render blank on G2).
 
+import type { EntryOffer } from './profit.ts'
 import type { Assessment, PositionRisk } from './risk.ts'
 
 export const MAX_COLS = 42
@@ -12,16 +13,18 @@ export interface Row {
   level: number
 }
 
-export type HoldAction = { kind: 'protect' }
+export type HoldAction = { kind: 'protect' } | { kind: 'move_to_entry'; coin: string }
 
 export interface View {
-  screen: 'check-uncovered' | 'check-covered' | 'flat' | 'pair'
+  screen: 'check-uncovered' | 'check-covered' | 'flat' | 'pair' | 'card'
   /** Header text; the client appends `· HH:MM:SS · live Ns`. */
   header: string
   /** Rows 1..7. */
   rows: Row[]
   /** What a hold does on this screen, if anything. `barRow` indexes `rows`; the row after it shows `summary`. */
   hold?: { action: HoldAction; barRow: number; summary: string }
+  /** What a tap does on this screen (never an order). */
+  tap?: { kind: 'dismiss'; coin: string }
 }
 
 export interface ViewOptions {
@@ -65,7 +68,7 @@ export function pack(prefix: string, items: string[], max = MAX_COLS): string {
   return prefix.slice(0, max)
 }
 
-function label(r: PositionRisk): string {
+function label(r: Pick<PositionRisk, 'pos'>): string {
   const side = r.pos.szi > 0 ? 'long' : 'short'
   const lev = r.pos.leverage ? ` ${r.pos.leverage.value}x` : ''
   const full = `${r.pos.coin} ${side}${lev}`
@@ -166,5 +169,25 @@ export function pairView(code: string, bot: string, venue = 'testnet'): View {
       ],
       7,
     ),
+  }
+}
+
+/** CARD: one position, one offer. Hold = move the stop to entry; tap = leave it (nothing sent). */
+export function cardView(o: EntryOffer, venue = 'testnet'): View {
+  const col = 18
+  return {
+    screen: 'card',
+    header: `WALK-AWAY · ${venue}`,
+    rows: [
+      { text: `${label({ pos: o.pos }).trim()} · up ${money(o.profitUsd)}`, level: 3 },
+      { text: `${`mark ${price(o.pos.markPx)}`.padEnd(col)} entry ${price(o.pos.entryPx)}`, level: 2 },
+      { text: `${`stop now ${price(o.stopNowPx)}`.padEnd(col)} if hit ${money(o.pnlAtStopNow)}`, level: 2 },
+      { text: `${'stop at entry'.padEnd(col)} if hit $0`, level: 3 },
+      { text: '', level: 1 },
+      { text: 'HOLD = move stop to entry', level: 4 },
+      { text: 'tap = leave it · nothing sent', level: 1 },
+    ],
+    hold: { action: { kind: 'move_to_entry', coin: o.coin }, barRow: 5, summary: 'keep holding · release = cancel' },
+    tap: { kind: 'dismiss', coin: o.coin },
   }
 }

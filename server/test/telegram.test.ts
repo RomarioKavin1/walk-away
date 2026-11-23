@@ -2,7 +2,10 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { formatFilled, formatPlaced, newCode, TelegramLink } from '../src/telegram.ts'
+import { formatFilled, formatOffer, formatPlaced, newCode, TelegramLink } from '../src/telegram.ts'
+import { entryOffer } from '../src/profit.ts'
+import { assess } from '../src/risk.ts'
+import { eth, state } from './fixtures.ts'
 
 const dirs: string[] = []
 afterEach(() => dirs.splice(0).forEach(d => rmSync(d, { recursive: true, force: true })))
@@ -130,5 +133,15 @@ describe('hardening (review B1, S6, S7)', () => {
     })
     await l.onMessage(1, `/pair ${l.pairing()!.code}`) // consumes the two failures, then succeeds
     expect(got[0]).toMatch(/^Paired/)
+  })
+})
+
+describe('profit offer message', () => {
+  it('says what the stop would lose and what a hold does', () => {
+    const st = state({ positions: [{ ...eth, entryPx: 1659.9, markPx: 1698, liquidationPx: 1500 }], openOrders: [{ oid: 1, coin: 'ETH', side: 'A', sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: 1643.3 }] })
+    const o = entryOffer(assess(st).positions[0]!, st)!
+    expect(formatOffer(o, 'testnet')).toBe(
+      '📈 ETH long up $91 · lock it in? (testnet)\nYour stop at 1643.3 would still lose $40.\nOpen Walk-Away on your glasses and hold to move it to entry (1659.9).',
+    )
   })
 })

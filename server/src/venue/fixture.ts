@@ -22,6 +22,15 @@ export class FixtureVenue {
     this.fillListeners.push(cb)
   }
 
+  /** Dev: move a coin's mark by `pct` (e.g. 0.02 = +2%), to trigger the "lock it in" offer. */
+  shiftMark(coin: string, pct: number): boolean {
+    const pos = this.positions.find(p => p.coin === coin)
+    if (!pos) return false
+    pos.markPx = Number((pos.markPx * (1 + pct)).toPrecision(6))
+    if (pos.liquidationPx !== null) pos.liquidationPx = Number((pos.liquidationPx * (1 + pct)).toPrecision(6))
+    return true
+  }
+
   /** Dev: pretend the stop on `coin` fired and filled at its trigger. Returns false if there is no stop. */
   simulateStopFill(coin: string): boolean {
     const pos = this.positions.find(p => p.coin === coin)

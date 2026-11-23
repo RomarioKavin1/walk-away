@@ -34,6 +34,24 @@ export function buildStop(p: Position, stopPct: number): { order: WireOrder; tri
   }
 }
 
+/** A full-size reduce-only stop-market at an exact trigger price (e.g. the entry price). */
+export function buildStopAt(p: Position, triggerPx: number): { order: WireOrder; triggerPx: number } {
+  const long = p.szi > 0
+  const triggerStr = formatPrice(triggerPx, p.szDecimals)
+  const limit = long ? Number(triggerStr) * (1 - STOP_SLIPPAGE) : Number(triggerStr) * (1 + STOP_SLIPPAGE)
+  return {
+    triggerPx: Number(triggerStr),
+    order: {
+      a: p.asset,
+      b: !long,
+      p: formatPrice(limit, p.szDecimals),
+      s: formatSize(Math.abs(p.szi), p.szDecimals),
+      r: true,
+      t: { trigger: { isMarket: true, triggerPx: triggerStr, tpsl: 'sl' } },
+    },
+  }
+}
+
 export interface Coverage {
   covered: boolean
   /** Price of the last stop needed to cover the full size (nearest-first), or the farthest one if partial. */

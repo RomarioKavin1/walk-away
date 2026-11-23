@@ -6,6 +6,7 @@ import { randomInt } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { StopFilled } from './fills.ts'
+import type { EntryOffer } from './profit.ts'
 import { money, price } from './view.ts'
 
 /** What is still at risk after a hold, from the post-commit snapshot. */
@@ -20,9 +21,12 @@ export interface Notifier {
   pairing(): { code: string; bot: string } | null
   stopsPlaced(placed: { coin: string; triggerPx: number }[], failed: string[], after: AfterHold | null): void
   stopFilled(s: StopFilled): void
+  /** A covered position is in profit but its stop would still lose: suggest opening the lens. */
+  profitOffer(o: EntryOffer): void
+  stopMoved(coin: string, triggerPx: number): void
 }
 
-export const nullNotifier: Notifier = { pairing: () => null, stopsPlaced: () => {}, stopFilled: () => {} }
+export const nullNotifier: Notifier = { pairing: () => null, stopsPlaced: () => {}, stopFilled: () => {}, profitOffer: () => {}, stopMoved: () => {} }
 
 interface Stored {
   chatId: number | null
@@ -174,6 +178,23 @@ export class TelegramLink implements Notifier {
   stopFilled(s: StopFilled) {
     this.notify(formatFilled(s, this.venueLabel))
   }
+
+  profitOffer(o: EntryOffer) {
+    this.notify(formatOffer(o, this.venueLabel))
+  }
+
+  stopMoved(coin: string, triggerPx: number) {
+    this.notify(`🛡 ${coin} stop moved to entry ${price(triggerPx)} (${this.venueLabel})\nIf it fills now you lose nothing on ${coin}.`)
+  }
+}
+
+export function formatOffer(o: EntryOffer, venue: string): string {
+  const side = o.pos.szi > 0 ? 'long' : 'short'
+  return [
+    `📈 ${o.coin} ${side} up ${money(o.profitUsd)} · lock it in? (${venue})`,
+    `Your stop at ${price(o.stopNowPx)} would still lose ${money(-o.pnlAtStopNow).replace('-', '')}.`,
+    `Open Walk-Away on your glasses and hold to move it to entry (${price(o.entryStop.triggerPx)}).`,
+  ].join('\n')
 }
 
 /** The receipt states what is TRUE after the hold, from a fresh snapshot (review B2). */

@@ -48,9 +48,19 @@ const deviceOf = (h: Record<string, unknown>) => String(h['x-device'] ?? 'lens')
 
 app.get('/api/view', async () => svc.view())
 
-app.post<{ Body: { action?: string } }>('/api/prepare', async (req, reply) => {
-  if (req.body?.action !== 'protect') return reply.code(400).send({ error: 'unknown action' })
-  return svc.prepare(deviceOf(req.headers), { kind: 'protect' })
+app.post<{ Body: { action?: string; coin?: string } }>('/api/prepare', async (req, reply) => {
+  const { action, coin } = req.body ?? {}
+  if (action === 'protect') return svc.prepare(deviceOf(req.headers), { kind: 'protect' })
+  if (action === 'move_to_entry' && typeof coin === 'string' && /^[A-Za-z0-9]{1,20}$/.test(coin)) {
+    return svc.prepare(deviceOf(req.headers), { kind: 'move_to_entry', coin })
+  }
+  return reply.code(400).send({ error: 'unknown action' })
+})
+
+// Tap on the CARD: leave it. Not an order; nothing goes to the venue.
+app.post<{ Body: { coin?: string } }>('/api/dismiss', async req => {
+  svc.dismiss(String(req.body?.coin ?? ''))
+  return { ok: true }
 })
 
 app.post<{ Body: { intentId?: string } }>('/api/commit', async req => svc.commit(deviceOf(req.headers), String(req.body?.intentId ?? '')))
@@ -64,6 +74,7 @@ app.post<{ Body: { intentId?: string } }>('/api/abort', async req => {
 if (fixture) {
   const fx = fixture
   app.post<{ Body: { coin?: string } }>('/api/dev/fill', async req => ({ ok: fx.simulateStopFill(String(req.body?.coin ?? '')) }))
+  app.post<{ Body: { coin?: string; pct?: number } }>('/api/dev/move', async req => ({ ok: fx.shiftMark(String(req.body?.coin ?? ''), Number(req.body?.pct ?? 0)) }))
   // Only the stub, never a real bot that happens to run in fixture mode (review S8).
   if (stub) {
     const tg = stub

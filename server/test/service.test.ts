@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { accepted, Service, shortError, type VenuePort } from '../src/service.ts'
+import { nullNotifier } from '../src/telegram.ts'
 import type { Position } from '../src/types.ts'
-import { eth } from './fixtures.ts'
+import { eth, sol } from './fixtures.ts'
 import type { GateAction, VenueState } from '../src/types.ts'
 import { NOW, state } from './fixtures.ts'
 
@@ -162,7 +163,7 @@ describe('service: hold → stops', () => {
   it('tells the notifier what was placed, and shows pairing until paired', async () => {
     const calls: unknown[] = []
     let paired = false
-    const notifier = {
+    const notifier = { ...nullNotifier,
       pairing: () => (paired ? null : { code: 'K7M2QX', bot: '@b' }),
       stopsPlaced: (p: unknown, f: unknown, w: unknown) => void calls.push({ p, f, w }),
       stopFilled: () => {},
@@ -180,7 +181,7 @@ describe('service: hold → stops', () => {
   })
   it('the receipt reports what is still uncovered when a stop fails (review B2)', async () => {
     const afters: unknown[] = []
-    const notifier = { pairing: () => null, stopsPlaced: (_p: unknown, _f: unknown, a: unknown) => void afters.push(a), stopFilled: () => {} }
+    const notifier = { ...nullNotifier, pairing: () => null, stopsPlaced: (_p: unknown, _f: unknown, a: unknown) => void afters.push(a), stopFilled: () => {} }
     const { venue } = fakeVenue(() => state())
     let n = 0
     const v2: VenuePort = { ...venue, sender: async a => (n++ === 0 ? { response: { data: { statuses: [{ error: 'boom' }] } } } : venue.sender(a)) }
@@ -191,5 +192,72 @@ describe('service: hold → stops', () => {
     // The fake venue does not add stops, so the fresh snapshot still has 2 uncovered positions: the receipt must say so.
     expect(afters[0]).toMatchObject({ uncovered: 2 })
     expect((afters[0] as { worstNow: number }).worstNow).toBeGreaterThan(400)
+  })
+  it('profit offer: ping + CARD; hold moves the stop to entry, then cancels only Walk-Away\'s old stop', async () => {
+    const offers: string[] = []
+    const moved: string[] = []
+    const notifier = { ...nullNotifier, profitOffer: (o: { coin: string }) => void offers.push(o.coin), stopMoved: (c: string) => void moved.push(c) }
+    const pos = { ...eth, entryPx: 1659.9, markPx: 1676.8, liquidationPx: 1500 }
+    let orders = [{ oid: 500, coin: 'ETH', side: 'A' as const, sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: 1643.3 }]
+    let mark = 1670 // +0.6%: below the 1% offer line
+    const sent: GateAction[] = []
+    const venue: VenuePort = {
+      canSign: true,
+      fetchState: async () => ({ ...state({ positions: [{ ...pos, markPx: mark }], openOrders: orders }), fetchedAt: clock.now }),
+      sender: async a => {
+        sent.push(a)
+        if (a.type === 'order') return { response: { data: { statuses: [{ resting: { oid: 900 } }] } } }
+        return { response: { data: { statuses: ['success'] } } }
+      },
+    }
+    const svc = new Service(venue, () => clock.now, notifier)
+    // Pretend Walk-Away placed stop 500 earlier (protect flow).
+    ;(svc as unknown as { ownStops: Set<number> }).ownStops.add(500)
+    await svc.refresh(true)
+    expect(offers).toEqual([]) // +1.0% not reached yet
+    mark = 1698
+    await svc.refresh(true)
+    expect(offers).toEqual(['ETH'])
+    expect((await svc.view()).view?.screen).toBe('card')
+    const { intentId } = svc.prepare('lens', { kind: 'move_to_entry', coin: 'ETH' })
+    clock.now += 1500
+    const r = await svc.commit('lens', intentId)
+    expect(r.lines[0]).toBe('STOP MOVED · ETH 1659.9')
+    expect(sent[0]).toMatchObject({ type: 'order' })
+    expect(sent[1]).toEqual({ type: 'cancel', cancels: [{ a: 4, o: 500 }] }) // stop first, then cancel the old one
+    expect(moved).toEqual(['ETH'])
+    orders = [{ ...orders[0]!, oid: 900, triggerPx: 1659.9 }]
+    expect((await svc.view()).view?.screen).toBe('check-covered')
+  })
+  it('a user\'s own stop is never cancelled when moving to entry', async () => {
+    const pos = { ...eth, entryPx: 1659.9, markPx: 1698, liquidationPx: 1500 }
+    const sent: GateAction[] = []
+    const venue: VenuePort = {
+      canSign: true,
+      fetchState: async () => ({ ...state({ positions: [pos], openOrders: [{ oid: 77, coin: 'ETH', side: 'A', sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: 1643.3 }] }), fetchedAt: clock.now }),
+      sender: async a => (sent.push(a), { response: { data: { statuses: [{ resting: { oid: 901 } }] } } }),
+    }
+    const svc = new Service(venue, () => clock.now)
+    const { intentId } = svc.prepare('lens', { kind: 'move_to_entry', coin: 'ETH' })
+    clock.now += 1500
+    expect((await svc.commit('lens', intentId)).ok).toBe(true)
+    expect(sent.map(a => a.type)).toEqual(['order']) // no cancel of oid 77
+  })
+  it('uncovered risk beats a pending card; dismiss hides the card', async () => {
+    const pos = { ...eth, entryPx: 1659.9, markPx: 1698, liquidationPx: 1500 }
+    let positions = [pos, sol]
+    const venue: VenuePort = {
+      canSign: true,
+      fetchState: async () => ({ ...state({ positions, openOrders: [{ oid: 77, coin: 'ETH', side: 'A', sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: 1643.3 }] }), fetchedAt: clock.now }),
+      sender: async () => ({}),
+    }
+    const svc = new Service(venue, () => clock.now)
+    await svc.refresh(true)
+    expect((await svc.view()).view?.screen).toBe('check-uncovered') // SOL has no stop
+    positions = [pos]
+    await svc.refresh(true)
+    expect((await svc.view()).view?.screen).toBe('card')
+    svc.dismiss('ETH')
+    expect((await svc.view()).view?.screen).toBe('check-covered')
   })
 })

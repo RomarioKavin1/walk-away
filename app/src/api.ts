@@ -9,7 +9,8 @@ export interface View {
   screen: string
   header: string
   rows: Row[]
-  hold?: { action: { kind: string }; barRow: number; summary: string }
+  hold?: { action: { kind: string; coin?: string }; barRow: number; summary: string }
+  tap?: { kind: 'dismiss'; coin: string }
 }
 
 export interface ViewResponse {
@@ -52,7 +53,8 @@ async function call<T>(path: string, body?: unknown, timeoutMs = TIMEOUT_MS): Pr
 
 export const api = {
   view: () => call<ViewResponse>('/api/view'),
-  prepare: (action: string) => call<{ intentId: string }>('/api/prepare', { action }),
+  prepare: (action: { kind: string; coin?: string }) => call<{ intentId: string }>('/api/prepare', { action: action.kind, coin: action.coin }),
+  dismiss: (coin: string) => call<{ ok: boolean }>('/api/dismiss', { coin }),
   commit: (intentId: string) => call<Receipt>('/api/commit', { intentId }, COMMIT_TIMEOUT_MS),
   abort: (intentId: string) => call<{ ok: boolean }>('/api/abort', { intentId }),
 }

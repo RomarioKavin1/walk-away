@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { assess } from '../src/risk.ts'
-import { checkView, money, pack, pairView, price, type View } from '../src/view.ts'
+import { cardView, checkView, money, pack, pairView, price, type View } from '../src/view.ts'
+import { entryOffer } from '../src/profit.ts'
 import type { Position } from '../src/types.ts'
 import { btc, eth, sol, state } from './fixtures.ts'
 
@@ -95,6 +96,23 @@ describe('checkView', () => {
     lint(v)
     expect(v.hold).toBeUndefined()
     expect(v.rows.some(r => r.text.includes('/pair K7M2QX'))).toBe(true)
+  })
+  it('CARD fits, offers move-to-entry, tap = dismiss', () => {
+    const pos: Position = { ...eth, entryPx: 1659.9, markPx: 1698, liquidationPx: 1500 }
+    const st = state({ positions: [pos], openOrders: [{ oid: 11, coin: 'ETH', side: 'A', sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: 1643.3 }] })
+    const v = cardView(entryOffer(assess(st).positions[0]!, st)!)
+    lint(v)
+    expect(v.rows.map(r => r.text)).toEqual([
+      'ETH long 10x · up $91',
+      'mark 1698          entry 1659.9',
+      'stop now 1643.3    if hit -$40',
+      'stop at entry      if hit $0',
+      '',
+      'HOLD = move stop to entry',
+      'tap = leave it · nothing sent',
+    ])
+    expect(v.hold?.action).toEqual({ kind: 'move_to_entry', coin: 'ETH' })
+    expect(v.tap).toEqual({ kind: 'dismiss', coin: 'ETH' })
   })
   it('formats money', () => {
     expect(money(-1240.4)).toBe('-$1,240')

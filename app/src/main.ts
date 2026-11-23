@@ -142,7 +142,7 @@ function startHold() {
   const barRow = offer.barRow + 1 // +1: view rows start under the header
   const start = Date.now()
   const intent = api
-    .prepare(offer.action.kind)
+    .prepare(offer.action)
     .then(r => ({ id: r.intentId, ackAt: Date.now() }))
     .catch(() => null)
   pin({ [barRow]: { text: bar(0), level: 4 }, [barRow + 1]: { text: offer.summary, level: 3 } })
@@ -214,7 +214,12 @@ bridge.onEvenHubEvent(event => {
   if (hold) cancelHold(OsEventTypeList[t] ?? String(t))
   if (t === OsEventTypeList.DOUBLE_CLICK_EVENT) bridge.shutDownPageContainer(1)
   else if (t === OsEventTypeList.FOREGROUND_ENTER_EVENT) void poll()
-  else if (t === OsEventTypeList.CLICK_EVENT && current()?.screen === 'pair') {
+  else if (t === OsEventTypeList.CLICK_EVENT && current()?.tap) {
+    // CARD: tap = leave it. A dismissal, never an order.
+    const coin = current()!.tap!.coin
+    pin({ 7: { text: 'left as is · nothing sent', level: 2 } }, 1_500)
+    void api.dismiss(coin).catch(() => {}).then(() => poll())
+  } else if (t === OsEventTypeList.CLICK_EVENT && current()?.screen === 'pair') {
     skipPair = true // tap = skip; never sends anything
     try {
       localStorage.setItem(SKIP_KEY, '1')

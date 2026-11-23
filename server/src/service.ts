@@ -7,7 +7,8 @@ import { IntentError, Intents } from './intents.ts'
 import { assess } from './risk.ts'
 import type { VenueState } from './types.ts'
 import { nullNotifier, type Notifier } from './telegram.ts'
-import { checkView, pack, pairView, price, type HoldAction, type View } from './view.ts'
+import { entryOffer, ProfitWatch, type EntryOffer } from './profit.ts'
+import { cardView, checkView, pack, pairView, price, type HoldAction, type View } from './view.ts'
 
 export interface VenuePort {
   fetchState(opts?: { orders?: boolean }): Promise<VenueState>
@@ -46,6 +47,8 @@ const IDLE_STOP_MS = 30_000
 const REFETCH_BETWEEN_ORDERS_MS = 2_000
 /** With the lens closed, refresh open orders this often so new stops are known before they fill. */
 const BACKGROUND_MS = 20_000
+/** A "move stop to entry" card expires after this. */
+const CARD_TTL_MS = 30 * 60 * 1000
 
 /** A stop counts as placed only on a status the venue documents as accepted (review B3). */
 export function accepted(status: unknown): boolean {
@@ -68,6 +71,11 @@ export class Service {
   private committing = false
   private readonly gate: Gate
   readonly intents = new Intents()
+  private readonly profitWatch = new ProfitWatch()
+  /** Coins with a pending "move stop to entry" card (pinged, not yet acted on or dismissed). */
+  private pendingCards = new Map<string, number>()
+  /** Stops Walk-Away itself placed: the only stops it may ever cancel (gate rule 7). */
+  private ownStops = new Set<number>()
   readonly stopWatch: StopWatch
   private background: ReturnType<typeof setInterval> | null = null
 
@@ -123,11 +131,42 @@ export class Service {
         this.lastError = undefined
       }
       this.stopWatch.observe(s)
+      if (seq === this.appliedSeq) this.updateOffers(s)
       return s
     } catch (e) {
       if (seq > this.appliedSeq) this.lastError = shortError(e)
       return null
     }
+  }
+
+  /** New profit offers become a Telegram ping and a pending CARD; offers that no longer apply are dropped. */
+  private updateOffers(s: VenueState): void {
+    const risks = assess(s).positions
+    for (const o of this.profitWatch.update(risks, s)) {
+      this.pendingCards.set(o.coin, this.clock())
+      this.notifier.profitOffer(o)
+    }
+    for (const [coin, at] of this.pendingCards) {
+      const r = risks.find(x => x.pos.coin === coin)
+      if (!r || !entryOffer(r, s) || this.clock() - at > CARD_TTL_MS) this.pendingCards.delete(coin)
+    }
+  }
+
+  /** The pending card to show, if any (most recent first), with a fresh offer from this snapshot. */
+  private pendingOffer(s: VenueState): EntryOffer | null {
+    const risks = assess(s).positions
+    const coins = [...this.pendingCards.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c)
+    for (const coin of coins) {
+      const r = risks.find(x => x.pos.coin === coin)
+      const o = r ? entryOffer(r, s) : null
+      if (o) return o
+    }
+    return null
+  }
+
+  /** Tap on the CARD: leave it. Nothing is sent to the venue. */
+  dismiss(coin: string): void {
+    this.pendingCards.delete(coin)
   }
 
   async view(): Promise<ViewResponse> {
@@ -141,10 +180,19 @@ export class Service {
       venueTime: s?.venueTime ?? null,
       fetchedAt: s?.fetchedAt ?? null,
       readOnly,
-      view: s ? checkView(assess(s), { venue: this.venue.label ?? 'testnet', readOnly }) : null,
+      view: s ? this.screenFor(s, readOnly) : null,
       ...(pairing ? { pair: pairView(pairing.code, pairing.bot, this.venue.label ?? 'testnet') } : {}),
       ...(this.lastError ? { error: this.lastError } : {}),
     }
+  }
+
+  /** Uncovered risk first; then a pending CARD (if signing is possible); then CHECK. */
+  private screenFor(s: VenueState, readOnly: boolean): View {
+    const venue = this.venue.label ?? 'testnet'
+    const check = checkView(assess(s), { venue, readOnly })
+    if (check.screen === 'check-uncovered' || readOnly) return check
+    const offer = this.pendingOffer(s)
+    return offer ? cardView(offer, venue) : check
   }
 
   prepare(device: string, action: HoldAction): { intentId: string } {
@@ -165,7 +213,6 @@ export class Service {
       throw e
     }
     if (!this.venue.canSign) return { ok: false, lines: ['READ-ONLY · no agent key', 'nothing sent'] }
-    if (intent.action.kind !== 'protect') return { ok: false, lines: ['unknown action · nothing sent'] }
     if (this.committing) return { ok: false, lines: ['already placing stops', 'nothing extra sent'] }
     let ticket: HoldTicket
     try {
@@ -176,7 +223,10 @@ export class Service {
     }
     this.committing = true
     try {
-      return await this.protect(ticket)
+      const a = intent.action
+      if (a.kind === 'protect') return await this.protect(ticket)
+      if (a.kind === 'move_to_entry') return await this.moveToEntry(ticket, a.coin)
+      return { ok: false, lines: ['unknown action · nothing sent'] }
     } finally {
       this.committing = false
     }
@@ -213,7 +263,10 @@ export class Service {
           placed.push(`${r.pos.coin} ${price(r.planned!.triggerPx)}`)
           placedStops.push({ coin: r.pos.coin, triggerPx: r.planned!.triggerPx })
           const oid = typeof st === 'object' && st && 'resting' in st ? (st as { resting: { oid: number } }).resting.oid : null
-          if (oid !== null) this.stopWatch.remember(oid, r.pos.coin, r.planned!.triggerPx)
+          if (oid !== null) {
+            this.stopWatch.remember(oid, r.pos.coin, r.planned!.triggerPx)
+            this.ownStops.add(oid)
+          }
         }
         else failed.push(`${r.pos.coin} ${typeof st === 'object' && st && 'error' in st ? shortError((st as { error: string }).error) : 'unconfirmed'}`.slice(0, 30))
       } catch (e) {
@@ -229,4 +282,56 @@ export class Service {
     if (failed.length) lines.push(pack('FAILED ', failed))
     return { ok: failed.length === 0, lines }
   }
+
+  /**
+   * Places a full-size stop at entry FIRST, then cancels only the old stops Walk-Away placed on that coin,
+   * so the position is never without a stop. A user's own stop is left alone (the gate would refuse it anyway);
+   * the new, nearer stop fires first.
+   */
+  private async moveToEntry(ticket: HoldTicket, coin: string): Promise<Receipt> {
+    const fresh = await this.refresh(true)
+    if (!fresh) return { ok: false, lines: ["can't reach the exchange", 'nothing sent'] }
+    const r = assess(fresh).positions.find(x => x.pos.coin === coin)
+    const offer = r ? entryOffer(r, fresh) : null
+    if (!r || !offer) {
+      this.pendingCards.delete(coin)
+      return { ok: true, lines: [`${coin} · nothing to move`, 'stop is already at entry or better'] }
+    }
+    let st: unknown
+    try {
+      const res = (await this.gate.submit(ticket, { type: 'order', orders: [offer.entryStop.order], grouping: 'na' }, {
+        state: fresh,
+        now: this.clock(),
+        ownCancellable: new Set(),
+      })) as { response?: { data?: { statuses?: unknown[] } } }
+      st = res?.response?.data?.statuses?.[0]
+    } catch (e) {
+      return { ok: false, lines: [`NOT MOVED · ${coin}`, (e instanceof GateRefusal ? `refused ${e.rule}` : shortError(e)).slice(0, 42)] }
+    }
+    if (!accepted(st)) return { ok: false, lines: [`NOT MOVED · ${coin}`, 'unconfirmed · check the exchange'] }
+    const newOid = typeof st === 'object' && st && 'resting' in st ? (st as { resting: { oid: number } }).resting.oid : null
+    if (newOid !== null) {
+      this.ownStops.add(newOid)
+      this.stopWatch.remember(newOid, coin, offer.entryStop.triggerPx)
+    }
+    // Second step: cancel the old stops on this coin that Walk-Away placed. A failure here is harmless.
+    const old = fresh.openOrders.filter(o => o.coin === coin && this.ownStops.has(o.oid) && o.oid !== newOid)
+    if (old.length) {
+      try {
+        await this.gate.submit(ticket, { type: 'cancel', cancels: old.map(o => ({ a: r.pos.asset, o: o.oid })) }, {
+          state: fresh,
+          now: this.clock(),
+          ownCancellable: this.ownStops,
+        })
+        for (const o of old) this.ownStops.delete(o.oid)
+      } catch (e) {
+        console.warn('[move] old stop not cancelled (harmless, the entry stop fires first):', shortError(e))
+      }
+    }
+    this.pendingCards.delete(coin)
+    await this.refresh(true)
+    this.notifier.stopMoved(coin, offer.entryStop.triggerPx)
+    return { ok: true, lines: [`STOP MOVED · ${coin} ${price(offer.entryStop.triggerPx)}`, 'if it fills now you lose nothing'] }
+  }
+
 }
