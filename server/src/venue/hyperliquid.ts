@@ -17,18 +17,24 @@ export interface AssetMeta {
 
 export class Hyperliquid {
   readonly info: InfoClient
-  private readonly exchange: ExchangeClient
+  private readonly exchange: ExchangeClient | null
   private metaByCoin = new Map<string, AssetMeta>()
+  private lastOrders: OpenOrder[] | null = null
 
   constructor(private readonly cfg: Config) {
     assertTestnetUrl(cfg.venueUrl)
     const transport = new HttpTransport({ isTestnet: true, apiUrl: cfg.venueUrl })
     this.info = new InfoClient({ transport })
-    this.exchange = new ExchangeClient({ transport, wallet: privateKeyToAccount(cfg.agentKey) })
+    this.exchange = cfg.agentKey ? new ExchangeClient({ transport, wallet: privateKeyToAccount(cfg.agentKey) }) : null
   }
 
-  get agentAddress(): string {
-    return privateKeyToAccount(this.cfg.agentKey).address
+  /** False when no agent key is configured: read-only mode, nothing can be signed. */
+  get canSign(): boolean {
+    return this.exchange !== null
+  }
+
+  get agentAddress(): string | null {
+    return this.cfg.agentKey ? privateKeyToAccount(this.cfg.agentKey).address : null
   }
 
   meta(coin: string): AssetMeta {
@@ -45,48 +51,63 @@ export class Hyperliquid {
     })
   }
 
-  /** One consistent snapshot for the gate and the resolver. Info queries use the MASTER address. */
-  async fetchState(): Promise<VenueState> {
+  /**
+   * One consistent snapshot. Info queries use the MASTER address.
+   * Mark = positionValue / |szi| (checked against metaAndAssetCtxs on 2026-11-24), so no asset-ctx call is needed.
+   * Pass `orders: false` to reuse cached open orders (frontendOpenOrders weighs 20; clearinghouseState weighs 2).
+   */
+  async fetchState(opts: { orders?: boolean } = {}): Promise<VenueState> {
     if (this.metaByCoin.size === 0) await this.loadMeta()
     const user = this.cfg.masterAddress
-    const [ch, orders, [, ctxs]] = await Promise.all([
+    const wantOrders = opts.orders !== false || this.lastOrders === null
+    const [ch, orders] = await Promise.all([
       this.info.clearinghouseState({ user }),
-      this.info.frontendOpenOrders({ user }),
-      this.info.metaAndAssetCtxs(),
+      wantOrders ? this.info.frontendOpenOrders({ user }) : Promise.resolve(null),
     ])
     const fetchedAt = Date.now()
 
     const positions: Position[] = ch.assetPositions
       .map(({ position: p }) => {
         const m = this.meta(p.coin)
-        const markPx = Number(ctxs[m.asset]?.markPx)
+        const szi = Number(p.szi)
         return {
           coin: p.coin,
           asset: m.asset,
-          szi: Number(p.szi),
+          szi,
           entryPx: Number(p.entryPx),
-          markPx,
+          markPx: szi === 0 ? 0 : Number(p.positionValue) / Math.abs(szi),
           liquidationPx: p.liquidationPx === null ? null : Number(p.liquidationPx),
           szDecimals: m.szDecimals,
+          marginUsed: Number(p.marginUsed),
+          leverage: { type: p.leverage.type, value: p.leverage.value },
         }
       })
       .filter(p => p.szi !== 0)
 
-    const openOrders: OpenOrder[] = orders.map(o => ({
-      oid: o.oid,
-      coin: o.coin,
-      side: o.side,
-      sz: Number(o.sz),
-      reduceOnly: o.reduceOnly,
-      isTrigger: o.isTrigger,
-      triggerPx: o.isTrigger ? Number(o.triggerPx) : undefined,
-    }))
+    if (orders) {
+      this.lastOrders = orders.map(o => ({
+        oid: o.oid,
+        coin: o.coin,
+        side: o.side,
+        sz: Number(o.sz),
+        reduceOnly: o.reduceOnly,
+        isTrigger: o.isTrigger,
+        triggerPx: o.isTrigger ? Number(o.triggerPx) : undefined,
+      }))
+    }
 
-    return { fetchedAt, venueTime: ch.time, positions, openOrders }
+    return {
+      fetchedAt,
+      venueTime: ch.time,
+      positions,
+      openOrders: this.lastOrders ?? [],
+      accountValue: Number(ch.marginSummary.accountValue),
+    }
   }
 
   /** The only function holding the agent key. Only reachable through Gate.submit. */
   readonly sender: Sender = async (action: GateAction) => {
+    if (!this.exchange) throw new Error('read-only mode: no agent key configured')
     if (action.type === 'order') return this.exchange.order({ orders: action.orders, grouping: action.grouping })
     if (action.type === 'cancel') return this.exchange.cancel({ cancels: action.cancels })
     throw new Error('unreachable: gate allows only order and cancel')

@@ -17,8 +17,8 @@ export interface Config {
   venueUrl: string
   /** Master account address: info queries must use this, not the agent address. */
   masterAddress: `0x${string}`
-  /** Agent wallet private key. Never logged. */
-  agentKey: `0x${string}`
+  /** Agent wallet private key. Never logged. Absent = read-only mode. */
+  agentKey: `0x${string}` | null
   port: number
 }
 
@@ -28,11 +28,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const masterAddress = env.HL_MASTER_ADDRESS
   const agentKey = env.HL_AGENT_KEY
   if (!masterAddress || !/^0x[0-9a-fA-F]{40}$/.test(masterAddress)) throw new Error('[boot] HL_MASTER_ADDRESS missing or malformed')
-  if (!agentKey || !/^0x[0-9a-fA-F]{64}$/.test(agentKey)) throw new Error('[boot] HL_AGENT_KEY missing or malformed')
+  if (agentKey && !/^0x[0-9a-fA-F]{64}$/.test(agentKey)) throw new Error('[boot] HL_AGENT_KEY malformed')
   return {
     venueUrl,
     masterAddress: masterAddress as `0x${string}`,
-    agentKey: agentKey as `0x${string}`,
+    agentKey: agentKey ? (agentKey as `0x${string}`) : null,
     port: Number(env.PORT ?? 8787),
   }
 }

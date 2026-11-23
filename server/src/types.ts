@@ -9,6 +9,9 @@ export interface Position {
   markPx: number
   liquidationPx: number | null
   szDecimals: number
+  /** Margin locked by this position (USD). */
+  marginUsed?: number
+  leverage?: { type: 'cross' | 'isolated'; value: number }
 }
 
 export interface OpenOrder {
@@ -29,6 +32,8 @@ export interface VenueState {
   venueTime: number
   positions: Position[]
   openOrders: OpenOrder[]
+  /** Account value (USD). Caps any worst case. */
+  accountValue?: number
 }
 
 /** Exactly the Hyperliquid order wire shape. */
