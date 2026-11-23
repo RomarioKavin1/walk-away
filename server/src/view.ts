@@ -110,7 +110,11 @@ const pad = (rows: Row[], n: number) => [...rows, ...Array.from({ length: Math.m
 export function checkView(a: Assessment, opts: ViewOptions = {}): View {
   const header = `WALK-AWAY · ${opts.venue ?? 'testnet'}`
   if (a.positions.length === 0) {
-    return { screen: 'flat', header, rows: pad([{ text: 'FLAT · nothing to cover', level: 2 }, { text: '', level: 1 }, { text: 'double-tap exits', level: 1 }], 7) }
+    return {
+      screen: 'flat',
+      header,
+      rows: pad([{ text: 'FLAT · nothing to cover', level: 2 }, { text: opts.since ?? '', level: 1 }, { text: 'double-tap exits', level: 1 }], 7),
+    }
   }
 
   const posRows = positionRows(a)
@@ -124,7 +128,8 @@ export function checkView(a: Assessment, opts: ViewOptions = {}): View {
           { text: 'ALL COVERED · safe to walk away', level: 3 },
           ...posRows,
           { text: `Worst case to stops   ≈ ${money(-a.worstNow)}`, level: 2 },
-          { text: opts.since ?? '', level: 1 },
+          // Brighter when something happened while away (the return card).
+          { text: opts.since ?? '', level: opts.since && !opts.since.endsWith('nothing changed') ? 2 : 1 },
           { text: 'nothing to do · double-tap exits', level: 1 },
         ].slice(0, 7),
         7,
