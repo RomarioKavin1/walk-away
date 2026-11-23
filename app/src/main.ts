@@ -104,11 +104,17 @@ async function poll() {
 }
 
 /** Chained, never overlapping: a late response can't replace a newer one. */
+/** False while the app is in the background: the server then sees the lens as away (task-5 review S5). */
+let foreground = true
+let pollTimer: ReturnType<typeof setTimeout> | null = null
+
 async function pollLoop() {
+  pollTimer = null
+  if (!foreground) return
   try {
     await poll()
   } finally {
-    setTimeout(() => void pollLoop(), POLL_MS) // a draw error must not stop polling (review N10)
+    if (foreground && !pollTimer) pollTimer = setTimeout(() => void pollLoop(), POLL_MS) // a draw error must not stop polling (N10)
   }
 }
 
@@ -216,8 +222,22 @@ bridge.onEvenHubEvent(event => {
     cancelHold(OsEventTypeList[t] ?? String(t))
     if (t !== OsEventTypeList.DOUBLE_CLICK_EVENT) return
   }
-  if (t === OsEventTypeList.DOUBLE_CLICK_EVENT) bridge.shutDownPageContainer(1)
-  else if (t === OsEventTypeList.FOREGROUND_ENTER_EVENT) void poll()
+  if (t === OsEventTypeList.DOUBLE_CLICK_EVENT) {
+    // Exit: stop polling too. The WebView can outlive the lens page (seen in the simulator), and a lens that
+    // keeps polling would never count as "away" for the left-uncovered question.
+    foreground = false
+    if (pollTimer) clearTimeout(pollTimer)
+    pollTimer = null
+    bridge.shutDownPageContainer(1)
+  }
+  else if (t === OsEventTypeList.FOREGROUND_ENTER_EVENT) {
+    foreground = true
+    if (!pollTimer) void pollLoop()
+  } else if (t === OsEventTypeList.FOREGROUND_EXIT_EVENT) {
+    foreground = false
+    if (pollTimer) clearTimeout(pollTimer)
+    pollTimer = null
+  }
   else if (t === OsEventTypeList.CLICK_EVENT && current()?.tap && !committing) {
     // CARD: tap = leave it. A dismissal, never an order.
     const coin = current()!.tap!.coin

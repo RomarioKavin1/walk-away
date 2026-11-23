@@ -51,6 +51,7 @@ const REFETCH_BETWEEN_ORDERS_MS = 2_000
 const BACKGROUND_MS = 20_000
 /** The lens counts as "left" after this long without a view request. */
 export const LEFT_AFTER_MS = 2 * 60 * 1000
+const STALE_FOR_QUESTION_MS = 60_000
 
 
 /** A stop counts as placed only on a status the venue documents as accepted (review B3). */
@@ -121,6 +122,9 @@ export class Service {
 
   /** Polls only while a lens is asking for views, so an idle server costs nothing. */
   private ensurePolling() {
+    if (this.leftChecked && this.lastViewRequest && this.clock() - this.lastViewRequest >= LEFT_AFTER_MS) {
+      this.notifier.withdrawAsk("You're back on the glasses.")
+    }
     this.leftChecked = false // a new lens session: the next absence gets one question
     this.lastViewRequest = this.clock()
     if (this.timer) return
@@ -177,13 +181,18 @@ export class Service {
    */
   checkLeftUncovered(): void {
     if (this.leftChecked || !this.lastViewRequest || this.clock() - this.lastViewRequest < LEFT_AFTER_MS) return
+    if (!this.venue.canSign) {
+      this.leftChecked = true
+      return
+    }
+    // Only decide on fresh data; otherwise try again on the next background tick (review S2).
+    if (!this.state || this.clock() - this.state.fetchedAt > STALE_FOR_QUESTION_MS) return
     this.leftChecked = true
-    if (!this.venue.canSign || !this.state) return
     const a = assess(this.state)
     if (a.plannable === 0) return
     const coins = a.positions.filter(r => !r.covered && r.planned).map(r => r.pos.coin)
     const worst = `${a.worstNowIsCeiling ? 'up to ' : ''}-$${Math.round(a.worstNow).toLocaleString('en-US')}`
-    this.notifier.askUncovered(a.plannable, coins, worst, () => this.protectRemote('telegram'))
+    this.notifier.askUncovered(a.plannable, coins, worst, confirmed => this.protectRemote('telegram', confirmed))
   }
 
   /** Dev/fixture only: act as if the lens left LEFT_AFTER_MS ago, then check. */
@@ -194,7 +203,7 @@ export class Service {
   }
 
   /** Protect on behalf of a confirmed Telegram answer. Same gate, same rate limit (its own device id). */
-  async protectRemote(device: string): Promise<Receipt> {
+  async protectRemote(device: string, coins?: string[]): Promise<Receipt> {
     if (!this.venue.canSign) return { ok: false, lines: ['READ-ONLY · nothing sent'] }
     if (this.committing) return { ok: false, lines: ['already placing stops', 'nothing extra sent'] }
     let ticket: HoldTicket
@@ -205,7 +214,7 @@ export class Service {
     }
     this.committing = true
     try {
-      return await this.protect(ticket)
+      return await this.protect(ticket, coins)
     } finally {
       this.committing = false
     }
@@ -284,10 +293,11 @@ export class Service {
     }
   }
 
-  private async protect(ticket: HoldTicket): Promise<Receipt> {
+  /** `onlyCoins`: restrict to these coins (a Telegram confirmation covers only what it showed: review S1). */
+  private async protect(ticket: HoldTicket, onlyCoins?: string[]): Promise<Receipt> {
     let fresh = await this.refresh(true)
     if (!fresh) return { ok: false, lines: ["can't reach the exchange", 'nothing sent'] }
-    const todo = assess(fresh).positions.filter(r => !r.covered && r.planned)
+    const todo = assess(fresh).positions.filter(r => !r.covered && r.planned && (!onlyCoins || onlyCoins.includes(r.pos.coin)))
     if (todo.length === 0) return { ok: true, lines: ['ALL COVERED · nothing to do'] }
 
     // One action per position: one bad price can't block the other stops (pre-validation fails a whole batch).

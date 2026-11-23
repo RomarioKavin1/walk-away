@@ -28,7 +28,9 @@ export interface Notifier {
    * "You left with N without a stop · Place stops?" Two taps in the paired chat (Place, then Confirm within 30 s)
    * call `place`, which runs the normal protect flow through the gate on fresh data.
    */
-  askUncovered(n: number, coins: string[], worst: string, place: () => Promise<{ ok: boolean; lines: string[] }>): void
+  askUncovered(n: number, coins: string[], worst: string, place: (coins: string[]) => Promise<{ ok: boolean; lines: string[] }>): void
+  /** Close a pending question (the lens is back, or a new question replaces it). */
+  withdrawAsk(reason: string): void
 }
 
 export const nullNotifier: Notifier = {
@@ -38,6 +40,7 @@ export const nullNotifier: Notifier = {
   profitOffer: () => {},
   stopMoved: () => {},
   askUncovered: () => {},
+  withdrawAsk: () => {},
 }
 
 export interface Button {
@@ -62,7 +65,7 @@ interface Ask {
   messageId: number
   n: number
   coins: string[]
-  place: () => Promise<{ ok: boolean; lines: string[] }>
+  place: (coins: string[]) => Promise<{ ok: boolean; lines: string[] }>
 }
 
 interface Stored {
@@ -130,6 +133,7 @@ export class TelegramLink implements Notifier {
   }
 
   private reset() {
+    this.ask = null
     this.stored = { chatId: null, code: newCode() }
     this.wrongByChat.clear()
     this.wrongTotal = 0
@@ -223,12 +227,19 @@ export class TelegramLink implements Notifier {
     this.notify(formatOffer(o, this.venueLabel))
   }
 
-  askUncovered(n: number, coins: string[], worst: string, place: () => Promise<{ ok: boolean; lines: string[] }>) {
+  askUncovered(n: number, coins: string[], worst: string, place: (coins: string[]) => Promise<{ ok: boolean; lines: string[] }>) {
     const chatId = this.stored.chatId
     if (chatId === null || !this.extras || n === 0) return
-    const nonce = randomBytes(6).toString('hex')
+    this.withdrawAsk('Replaced by a newer question.')
     const stops = `${n} stop${n === 1 ? '' : 's'}`
-    const text = `⚠️ You left with ${n} position${n === 1 ? '' : 's'} without a stop (${this.venueLabel})\n${coins.join(', ')} · worst case ${worst}\nPlace ${stops} now? (reduce-only, 2% from mark)`
+    const head = `⚠️ You left with ${n} position${n === 1 ? '' : 's'} without a stop (${this.venueLabel})\n${coins.join(', ')} · worst case ${worst}`
+    // Answering here places orders, so it needs a known owner (review S8). Without one: inform only.
+    if (this.ownerId === null) {
+      void this.deliver(chatId, `${head}\nOpen Walk-Away on your glasses to place stops. (Set TELEGRAM_OWNER_ID to answer here.)`)
+      return
+    }
+    const nonce = randomBytes(6).toString('hex')
+    const text = `${head}\nPlace ${stops} now? Reduce-only, 2% from mark (closer if near liquidation).`
     void this.extras
       .sendButtons(chatId, text, [{ text: `Place ${stops}`, data: `wa:place:${nonce}` }])
       .then(messageId => {
@@ -275,14 +286,26 @@ export class TelegramLink implements Notifier {
       await ex.edit(chatId, a.messageId, 'Placing stops…').catch(() => {})
       let r: { ok: boolean; lines: string[] }
       try {
-        r = await a.place()
+        r = await a.place(a.coins) // only the coins the user was shown (review S1)
       } catch (e) {
         r = { ok: false, lines: [`failed: ${(e as Error).message}`] }
       }
-      await ex.edit(chatId, a.messageId, r.lines.join('\n')).catch(() => {})
-      return r.ok ? 'Stops placed' : 'Not all stops placed'
+      const placed = r.lines[0]?.startsWith('PLACED') ?? false
+      const already = r.lines[0]?.startsWith('ALL COVERED') ?? false
+      // The detailed receipt arrives as its own message (stopsPlaced); this one just closes the question (S7).
+      const closing = already ? 'Already covered · nothing sent.' : placed ? 'Done · receipt below.' : `Not placed:\n${r.lines.join('\n')}`
+      await ex.edit(chatId, a.messageId, closing).catch(() => {})
+      return already ? 'Already covered' : placed && r.ok ? 'Stops placed' : placed ? 'Some stops not placed' : 'No stops placed'
     }
     return ''
+  }
+
+  withdrawAsk(reason: string) {
+    const a = this.ask
+    const chatId = this.stored.chatId
+    this.ask = null
+    if (!a || chatId === null || !this.extras) return
+    void this.extras.edit(chatId, a.messageId, `${reason} Nothing sent.`).catch(() => {})
   }
 
   stopMoved(coin: string, triggerPx: number) {
