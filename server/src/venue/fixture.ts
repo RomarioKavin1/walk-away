@@ -1,6 +1,7 @@
 // DEV ONLY: an in-memory venue so the lens flow can be exercised before testnet keys exist.
 // The lens header reads "FIXTURE" so it can never be mistaken for real data. Never used in the demo video.
 
+import type { Fill } from '../fills.ts'
 import type { Sender } from '../gate.ts'
 import type { GateAction, OpenOrder, Position, VenueState } from '../types.ts'
 
@@ -14,6 +15,26 @@ export class FixtureVenue {
     { coin: 'BTC', asset: 3, szi: 0.05, entryPx: 60000, markPx: 61376, liquidationPx: 41200, szDecimals: 5, marginUsed: 1023, leverage: { type: 'cross', value: 3 } },
   ]
   private orders: OpenOrder[] = [{ oid: 7, coin: 'BTC', side: 'A', sz: 0.05, reduceOnly: true, isTrigger: true, triggerPx: 60148 }]
+
+  private fillListeners: ((f: Fill[]) => void)[] = []
+
+  async watchFills(cb: (f: Fill[]) => void): Promise<void> {
+    this.fillListeners.push(cb)
+  }
+
+  /** Dev: pretend the stop on `coin` fired and filled at its trigger. Returns false if there is no stop. */
+  simulateStopFill(coin: string): boolean {
+    const pos = this.positions.find(p => p.coin === coin)
+    const stop = this.orders.find(o => o.coin === coin && o.isTrigger && o.reduceOnly)
+    if (!pos || !stop) return false
+    const px = stop.triggerPx!
+    const pnl = (pos.szi > 0 ? px - pos.entryPx : pos.entryPx - px) * Math.abs(pos.szi)
+    this.positions = this.positions.filter(p => p !== pos)
+    this.orders = this.orders.filter(o => o.coin !== coin)
+    const fill: Fill = { coin, px, sz: Math.abs(pos.szi), oid: stop.oid, closedPnl: pnl, time: Date.now() }
+    for (const l of this.fillListeners) l([fill])
+    return true
+  }
 
   constructor(private readonly delayMs = Number(process.env.FIXTURE_DELAY_MS ?? 300)) {}
 

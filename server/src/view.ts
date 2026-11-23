@@ -15,7 +15,7 @@ export interface Row {
 export type HoldAction = { kind: 'protect' }
 
 export interface View {
-  screen: 'check-uncovered' | 'check-covered' | 'flat'
+  screen: 'check-uncovered' | 'check-covered' | 'flat' | 'pair'
   /** Header text; the client appends `· HH:MM:SS · live Ns`. */
   header: string
   /** Rows 1..7. */
@@ -146,4 +146,25 @@ export function checkView(a: Assessment, opts: ViewOptions = {}): View {
   }
   rows.push({ text: `HOLD = place ${stops}`, level: 4 }, { text: 'release early = nothing sent', level: 1 })
   return { screen: 'check-uncovered', header, rows, hold: { action: { kind: 'protect' }, barRow: 5, summary: `keep holding · ${stops} · release = cancel` } }
+}
+
+/** Shown before CHECK while Telegram is enabled but no chat is paired. Tap skips it for this session. */
+export function pairView(code: string, bot: string, venue = 'testnet'): View {
+  const spaced = `${code.slice(0, 3)} ${code.slice(3)}`
+  return {
+    screen: 'pair',
+    header: `WALK-AWAY · ${venue}`,
+    rows: pad(
+      [
+        { text: 'Link Telegram for receipts and alerts', level: 2 },
+        { text: '', level: 1 },
+        { text: `Code   ${spaced}`, level: 4 },
+        { text: `Send  /pair ${code}`.slice(0, MAX_COLS), level: 3 },
+        { text: `to ${bot}`.slice(0, MAX_COLS), level: 3 },
+        { text: '', level: 1 },
+        { text: 'waiting… · tap = skip for now', level: 1 },
+      ],
+      7,
+    ),
+  }
 }

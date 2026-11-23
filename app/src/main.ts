@@ -25,6 +25,11 @@ const lens = new Lens(bridge)
 await lens.init([{ text: 'WALK-AWAY', level: 1 }, { text: 'checking your positions…', level: 2 }])
 
 let last: { res: ViewResponse; receivedAt: number } | null = null
+/** Tap on the pairing screen skips it for this session. */
+let skipPair = false
+
+/** The screen to show: pairing first (until paired or skipped), otherwise CHECK. */
+const current = () => (last?.res.pair && !skipPair ? last.res.pair : last?.res.view ?? null)
 let offlineSince: number | null = null
 const pinned = new Map<number, LensRow>()
 let pinTimer: ReturnType<typeof setTimeout> | null = null
@@ -39,7 +44,7 @@ const clock = (ms: number) => new Date(ms).toTimeString().slice(0, 8)
 const mmss = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
 
 function header(): LensRow {
-  const base = last?.res.view?.header ?? 'WALK-AWAY'
+  const base = current()?.header ?? 'WALK-AWAY'
   if (offlineSince !== null) return { text: `WALK-AWAY · OFFLINE ${mmss(Date.now() - offlineSince)}`, level: 4 }
   const age = ageMs()
   if (age === null) return { text: base, level: 1 }
@@ -58,7 +63,7 @@ function body(): LensRow[] {
       { text: 'Stops already on the exchange still work.', level: 2 },
     ]
   }
-  const v = last?.res.view
+  const v = current()
   if (!v) return [{ text: last?.res.error ? 'exchange error · retrying' : 'checking your positions…', level: 2 }]
   // Stale numbers are dimmed so they can't be read as live.
   return (ageMs() ?? 0) > STALE_MS ? v.rows.map(r => ({ ...r, level: 1 })) : v.rows
@@ -115,7 +120,7 @@ function pin(rows: Record<number, LensRow>, ms?: number) {
 }
 
 function startHold() {
-  const offer = last?.res.view?.hold
+  const offer = current()?.hold
   if (hold || committing || !offer || offlineSince !== null) return
   const barRow = offer.barRow + 1 // +1: view rows start under the header
   const start = Date.now()
@@ -192,7 +197,11 @@ bridge.onEvenHubEvent(event => {
   if (hold) cancelHold(OsEventTypeList[t] ?? String(t))
   if (t === OsEventTypeList.DOUBLE_CLICK_EVENT) bridge.shutDownPageContainer(1)
   else if (t === OsEventTypeList.FOREGROUND_ENTER_EVENT) void poll()
-  // CLICK: deliberately nothing. A tap never sends an order.
+  else if (t === OsEventTypeList.CLICK_EVENT && current()?.screen === 'pair') {
+    skipPair = true // tap = skip; never sends anything
+    redraw()
+  }
+  // Any other CLICK: deliberately nothing. A tap never sends an order.
 })
 
 setInterval(() => {

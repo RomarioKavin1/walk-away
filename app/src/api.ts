@@ -18,6 +18,8 @@ export interface ViewResponse {
   fetchedAt: number | null
   readOnly: boolean
   view: View | null
+  /** Telegram pairing screen, shown before `view` until paired. */
+  pair?: View
   error?: string
 }
 

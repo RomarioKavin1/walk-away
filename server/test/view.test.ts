@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { assess } from '../src/risk.ts'
-import { checkView, money, pack, price, type View } from '../src/view.ts'
+import { checkView, money, pack, pairView, price, type View } from '../src/view.ts'
 import type { Position } from '../src/types.ts'
 import { btc, eth, sol, state } from './fixtures.ts'
 
@@ -89,6 +89,12 @@ describe('checkView', () => {
   })
   it('prices have no thousands separator (font: . and , look alike)', () => {
     expect([price(60148.2), price(1643.51), price(71.003), price(0.012345)]).toEqual(['60148', '1643.5', '71', '0.01235'])
+  })
+  it('pairing screen fits and offers no hold', () => {
+    const v = pairView('K7M2QX', '@walkaway_testnet_guard_bot')
+    lint(v)
+    expect(v.hold).toBeUndefined()
+    expect(v.rows.some(r => r.text.includes('/pair K7M2QX'))).toBe(true)
   })
   it('formats money', () => {
     expect(money(-1240.4)).toBe('-$1,240')

@@ -159,4 +159,23 @@ describe('service: hold → stops', () => {
     expect(r.lines[0]).toMatch(/^PLACED 5 STOPS/)
     expect(sent).toHaveLength(5)
   })
+  it('tells the notifier what was placed, and shows pairing until paired', async () => {
+    const calls: unknown[] = []
+    let paired = false
+    const notifier = {
+      pairing: () => (paired ? null : { code: 'K7M2QX', bot: '@b' }),
+      stopsPlaced: (p: unknown, f: unknown, w: number) => calls.push({ p, f, w }),
+      stopFilled: () => {},
+    }
+    const { venue } = fakeVenue(() => state())
+    const svc = new Service(venue, () => clock.now, notifier)
+    expect((await svc.view()).pair?.screen).toBe('pair')
+    paired = true
+    expect((await svc.view()).pair).toBeUndefined()
+    const { intentId } = svc.prepare('lens', { kind: 'protect' })
+    clock.now += 1500
+    await svc.commit('lens', intentId)
+    expect(calls).toHaveLength(1)
+    expect((calls[0] as { p: { coin: string }[] }).p.map(x => x.coin).sort()).toEqual(['ETH', 'SOL'])
+  })
 })

@@ -6,3 +6,4 @@ dist/
 !.env.example
 *.sqlite*
 .DS_Store
+data/

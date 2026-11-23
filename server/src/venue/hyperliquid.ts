@@ -1,7 +1,8 @@
 // Hyperliquid testnet adapter: REST state snapshot and the gate's Sender.
 // WebSocket live state comes later; REST is also the fallback and the pre-commit refetch.
 
-import { ExchangeClient, HttpTransport, InfoClient } from '@nktkas/hyperliquid'
+import { ExchangeClient, HttpTransport, InfoClient, SubscriptionClient, WebSocketTransport } from '@nktkas/hyperliquid'
+import type { Fill } from '../fills.ts'
 import { privateKeyToAccount } from 'viem/accounts'
 import type { Config } from '../config.ts'
 import { assertTestnetUrl } from '../config.ts'
@@ -116,6 +117,16 @@ export class Hyperliquid {
       openOrders: this.lastOrders ?? [],
       accountValue: Number(ch.marginSummary.accountValue),
     }
+  }
+
+  /** Live fills for the master account over the WebSocket (push, no rate-limit weight). Snapshot skipped. */
+  async watchFills(cb: (fills: Fill[]) => void): Promise<void> {
+    const ws = new WebSocketTransport({ isTestnet: true })
+    const subs = new SubscriptionClient({ transport: ws })
+    await subs.userFills({ user: this.cfg.masterAddress }, e => {
+      if (e.isSnapshot) return
+      cb(e.fills.map(f => ({ coin: f.coin, px: Number(f.px), sz: Number(f.sz), oid: f.oid, closedPnl: Number(f.closedPnl), time: f.time })))
+    })
   }
 
   /** The only function holding the agent key. Only reachable through Gate.submit. */

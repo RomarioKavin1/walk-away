@@ -3,12 +3,14 @@
 
 import Fastify from 'fastify'
 import { Service, type VenuePort } from './service.ts'
+import { nullNotifier, startBot, TelegramLink, type Notifier } from './telegram.ts'
 
 let venue: VenuePort
 let banner: string
+let fixture: import('./venue/fixture.ts').FixtureVenue | null = null
 if (process.env.WALKAWAY_FIXTURE === '1') {
   const { FixtureVenue } = await import('./venue/fixture.ts')
-  venue = new FixtureVenue()
+  venue = fixture = new FixtureVenue()
   banner = 'FIXTURE venue (in-memory, dev only)'
   if (process.env.HL_AGENT_KEY) console.warn('WARNING: WALKAWAY_FIXTURE=1 overrides HL_AGENT_KEY; nothing goes to Hyperliquid')
 } else {
@@ -20,7 +22,23 @@ if (process.env.WALKAWAY_FIXTURE === '1') {
   venue = hl
   banner = `venue ${cfg.venueUrl} · ${hl.canSign ? 'SIGNING ENABLED' : 'read-only (no agent key)'}`
 }
-const svc = new Service(venue)
+
+const label = venue.label ?? 'testnet'
+let notifier: Notifier = nullNotifier
+if (process.env.TELEGRAM_BOT_TOKEN) {
+  try {
+    notifier = await startBot(process.env.TELEGRAM_BOT_TOKEN, process.env.TELEGRAM_STATE_FILE ?? 'data/telegram.json', label)
+  } catch (e) {
+    console.warn('[telegram] disabled:', (e as Error).message)
+  }
+} else if (fixture) {
+  // Dev only: a Telegram stand-in that logs messages; incoming messages arrive via POST /api/dev/tg.
+  notifier = new TelegramLink(async (chatId, text) => console.log(`[telegram:stub → ${chatId}] ${text.replace(/\n/g, ' | ')}`), '@walkaway_dev_bot', null, label)
+  console.log('[telegram] STUB (fixture mode)')
+} else console.log('[telegram] off (no TELEGRAM_BOT_TOKEN)')
+
+const svc = new Service(venue, Date.now, notifier)
+await svc.startBackground()
 
 const app = Fastify({ logger: { level: 'info' } })
 const deviceOf = (h: Record<string, unknown>) => String(h['x-device'] ?? 'lens')
@@ -38,6 +56,16 @@ app.post<{ Body: { intentId?: string } }>('/api/abort', async req => {
   svc.abort(String(req.body?.intentId ?? ''))
   return { ok: true }
 })
+
+// Dev only: fire the stop on a coin in the fixture venue, to exercise the "stop filled" alert.
+if (fixture) {
+  const fx = fixture
+  app.post<{ Body: { coin?: string } }>('/api/dev/fill', async req => ({ ok: fx.simulateStopFill(String(req.body?.coin ?? '')) }))
+  if (notifier instanceof TelegramLink) {
+    const tg = notifier
+    app.post<{ Body: { chatId?: number; text?: string } }>('/api/dev/tg', async req => ({ reply: await tg.onMessage(Number(req.body?.chatId ?? 1), String(req.body?.text ?? '')) }))
+  }
+}
 
 const port = Number(process.env.PORT ?? 8787)
 await app.listen({ port, host: '127.0.0.1' })

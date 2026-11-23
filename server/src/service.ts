@@ -1,11 +1,13 @@
 // Walk-Away service: live state cache, CHECK view, and the hold → stops flow.
 // Venue-agnostic: takes anything that can fetch state and send through the gate.
 
+import { StopWatch, type Fill } from './fills.ts'
 import { Gate, GateRefusal, type HoldTicket, type Sender } from './gate.ts'
 import { IntentError, Intents } from './intents.ts'
 import { assess } from './risk.ts'
 import type { VenueState } from './types.ts'
-import { checkView, pack, price, type HoldAction, type View } from './view.ts'
+import { nullNotifier, type Notifier } from './telegram.ts'
+import { checkView, pack, pairView, price, type HoldAction, type View } from './view.ts'
 
 export interface VenuePort {
   fetchState(opts?: { orders?: boolean }): Promise<VenueState>
@@ -13,6 +15,8 @@ export interface VenuePort {
   readonly canSign: boolean
   /** Header label: "testnet", or "FIXTURE" for the dev fixture. */
   readonly label?: string
+  /** Live fills (never the initial snapshot). Used to detect stop fills while the lens is closed. */
+  watchFills?(cb: (fills: Fill[]) => void): Promise<void>
 }
 
 export interface ViewResponse {
@@ -23,6 +27,8 @@ export interface ViewResponse {
   fetchedAt: number | null
   readOnly: boolean
   view: View | null
+  /** Telegram pairing screen, shown before `view` until a chat is paired (tap skips it). */
+  pair?: View
   error?: string
 }
 
@@ -38,6 +44,8 @@ const ORDERS_EVERY = 2
 const IDLE_STOP_MS = 30_000
 /** Refetch between orders when the snapshot is older than this; the gate refuses at 3 s (review S1). */
 const REFETCH_BETWEEN_ORDERS_MS = 2_000
+/** With the lens closed, refresh open orders this often so new stops are known before they fill. */
+const BACKGROUND_MS = 20_000
 
 /** A stop counts as placed only on a status the venue documents as accepted (review B3). */
 export function accepted(status: unknown): boolean {
@@ -60,9 +68,30 @@ export class Service {
   private committing = false
   private readonly gate: Gate
   readonly intents = new Intents()
+  readonly stopWatch: StopWatch
+  private background: ReturnType<typeof setInterval> | null = null
 
-  constructor(private readonly venue: VenuePort, private readonly clock: () => number = Date.now) {
+  constructor(
+    private readonly venue: VenuePort,
+    private readonly clock: () => number = Date.now,
+    private readonly notifier: Notifier = nullNotifier,
+  ) {
     this.gate = new Gate(venue.sender)
+    this.stopWatch = new StopWatch(s => notifier.stopFilled(s), clock)
+  }
+
+  /** Runs with the lens closed: watches fills and keeps the list of resting stops current. */
+  async startBackground(): Promise<void> {
+    await this.venue.watchFills?.(fills => this.stopWatch.ingest(fills))
+    await this.refresh(true)
+    this.background = setInterval(() => {
+      if (!this.timer && !this.committing) void this.refresh(true)
+    }, BACKGROUND_MS)
+  }
+
+  stopBackground(): void {
+    if (this.background) clearInterval(this.background)
+    this.background = null
   }
 
   /** Polls only while a lens is asking for views, so an idle server costs nothing. */
@@ -90,6 +119,7 @@ export class Service {
         this.state = s
         this.lastError = undefined
       }
+      this.stopWatch.observe(s)
       return s
     } catch (e) {
       if (seq > this.appliedSeq) this.lastError = shortError(e)
@@ -102,12 +132,14 @@ export class Service {
     if (!this.state) await this.refresh(true)
     const s = this.state
     const readOnly = !this.venue.canSign
+    const pairing = this.notifier.pairing()
     return {
       serverNow: this.clock(),
       venueTime: s?.venueTime ?? null,
       fetchedAt: s?.fetchedAt ?? null,
       readOnly,
       view: s ? checkView(assess(s), { venue: this.venue.label ?? 'testnet', readOnly }) : null,
+      ...(pairing ? { pair: pairView(pairing.code, pairing.bot, this.venue.label ?? 'testnet') } : {}),
       ...(this.lastError ? { error: this.lastError } : {}),
     }
   }
@@ -155,6 +187,7 @@ export class Service {
 
     // One action per position: one bad price can't block the other stops (pre-validation fails a whole batch).
     const placed: string[] = []
+    const placedStops: { coin: string; triggerPx: number }[] = []
     const failed: string[] = []
     for (const r of todo) {
       if (this.clock() - fresh.fetchedAt > REFETCH_BETWEEN_ORDERS_MS) {
@@ -173,13 +206,19 @@ export class Service {
           ownCancellable: new Set(),
         })) as { response?: { data?: { statuses?: unknown[] } } }
         const st = res?.response?.data?.statuses?.[0]
-        if (accepted(st)) placed.push(`${r.pos.coin} ${price(r.planned!.triggerPx)}`)
+        if (accepted(st)) {
+          placed.push(`${r.pos.coin} ${price(r.planned!.triggerPx)}`)
+          placedStops.push({ coin: r.pos.coin, triggerPx: r.planned!.triggerPx })
+          const oid = typeof st === 'object' && st && 'resting' in st ? (st as { resting: { oid: number } }).resting.oid : null
+          if (oid !== null) this.stopWatch.remember(oid, r.pos.coin, r.planned!.triggerPx)
+        }
         else failed.push(`${r.pos.coin} ${typeof st === 'object' && st && 'error' in st ? shortError((st as { error: string }).error) : 'unconfirmed'}`.slice(0, 30))
       } catch (e) {
         failed.push(`${r.pos.coin} ${e instanceof GateRefusal ? `refused ${e.rule}` : shortError(e)}`.slice(0, 30))
       }
     }
-    await this.refresh(true)
+    const after = await this.refresh(true)
+    this.notifier.stopsPlaced(placedStops, failed, after ? assess(after).worstAfter : 0)
     const n = placed.length
     const lines = [n ? pack(`PLACED ${n} STOP${n === 1 ? '' : 'S'} · `, placed) : 'NO STOPS PLACED']
     if (failed.length) lines.push(pack('FAILED ', failed))
