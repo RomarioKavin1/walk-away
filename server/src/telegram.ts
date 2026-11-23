@@ -2,7 +2,7 @@
 // The only command a user needs is /pair <code>; the code is shown on the lens.
 // Telegram never places orders in this task: it only reports.
 
-import { randomInt } from 'node:crypto'
+import { randomBytes, randomInt } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { StopFilled } from './fills.ts'
@@ -24,9 +24,46 @@ export interface Notifier {
   /** A covered position is in profit but its stop would still lose: suggest opening the lens. */
   profitOffer(o: EntryOffer): void
   stopMoved(coin: string, triggerPx: number): void
+  /**
+   * "You left with N without a stop · Place stops?" Two taps in the paired chat (Place, then Confirm within 30 s)
+   * call `place`, which runs the normal protect flow through the gate on fresh data.
+   */
+  askUncovered(n: number, coins: string[], worst: string, place: () => Promise<{ ok: boolean; lines: string[] }>): void
 }
 
-export const nullNotifier: Notifier = { pairing: () => null, stopsPlaced: () => {}, stopFilled: () => {}, profitOffer: () => {}, stopMoved: () => {} }
+export const nullNotifier: Notifier = {
+  pairing: () => null,
+  stopsPlaced: () => {},
+  stopFilled: () => {},
+  profitOffer: () => {},
+  stopMoved: () => {},
+  askUncovered: () => {},
+}
+
+export interface Button {
+  text: string
+  data: string
+}
+
+/** Optional Bot API extras: send with inline buttons (returns the message id) and edit a sent message. */
+export interface TelegramExtras {
+  sendButtons(chatId: number, text: string, buttons: Button[]): Promise<number>
+  edit(chatId: number, messageId: number, text: string, buttons?: Button[]): Promise<unknown>
+}
+
+/** The Place → Confirm question: Place is valid for 10 min, Confirm for 30 s after Place; both single use. */
+const ASK_TTL_MS = 10 * 60 * 1000
+const CONFIRM_TTL_MS = 30_000
+
+interface Ask {
+  nonce: string
+  stage: 'ask' | 'confirm'
+  expires: number
+  messageId: number
+  n: number
+  coins: string[]
+  place: () => Promise<{ ok: boolean; lines: string[] }>
+}
 
 interface Stored {
   chatId: number | null
@@ -58,6 +95,7 @@ export class TelegramLink implements Notifier {
   private stored: Stored
   private wrongByChat = new Map<number, number>()
   private wrongTotal = 0
+  private ask: Ask | null = null
 
   constructor(
     private readonly send: Send,
@@ -67,6 +105,8 @@ export class TelegramLink implements Notifier {
     /** If set, only this Telegram user may pair (review B1). */
     private readonly ownerId: number | null = null,
     private readonly retryDelayMs = 1_000,
+    private readonly extras: TelegramExtras | null = null,
+    private readonly clock: () => number = Date.now,
   ) {
     this.stored = this.load()
   }
@@ -183,6 +223,68 @@ export class TelegramLink implements Notifier {
     this.notify(formatOffer(o, this.venueLabel))
   }
 
+  askUncovered(n: number, coins: string[], worst: string, place: () => Promise<{ ok: boolean; lines: string[] }>) {
+    const chatId = this.stored.chatId
+    if (chatId === null || !this.extras || n === 0) return
+    const nonce = randomBytes(6).toString('hex')
+    const stops = `${n} stop${n === 1 ? '' : 's'}`
+    const text = `⚠️ You left with ${n} position${n === 1 ? '' : 's'} without a stop (${this.venueLabel})\n${coins.join(', ')} · worst case ${worst}\nPlace ${stops} now? (reduce-only, 2% from mark)`
+    void this.extras
+      .sendButtons(chatId, text, [{ text: `Place ${stops}`, data: `wa:place:${nonce}` }])
+      .then(messageId => {
+        this.ask = { nonce, stage: 'ask', expires: this.clock() + ASK_TTL_MS, messageId, n, coins, place }
+      })
+      .catch(e => console.warn('[telegram] question not sent:', (e as Error).message))
+  }
+
+  /**
+   * Inline button taps. Only the paired chat (and the owner, if set) can act; every nonce is single use.
+   * Returns the short toast text for answerCallbackQuery.
+   */
+  async onCallback(chatId: number, data: string, userId?: number): Promise<string> {
+    if (this.stored.chatId === null || chatId !== this.stored.chatId) return ''
+    if (this.ownerId !== null && userId !== this.ownerId) return ''
+    const [, verb, nonce] = data.split(':')
+    const a = this.ask
+    if (!a || a.nonce !== nonce || !this.extras) return 'This question has expired.'
+    const ex = this.extras
+    if (this.clock() > a.expires) {
+      this.ask = null
+      await ex.edit(chatId, a.messageId, 'Expired · nothing sent. Open Walk-Away to check your stops.').catch(() => {})
+      return 'Expired · nothing sent'
+    }
+    if (verb === 'cancel') {
+      this.ask = null
+      await ex.edit(chatId, a.messageId, 'Cancelled · nothing sent.').catch(() => {})
+      return 'Cancelled'
+    }
+    if (verb === 'place' && a.stage === 'ask') {
+      a.stage = 'confirm'
+      a.expires = this.clock() + CONFIRM_TTL_MS
+      const stops = `${a.n} stop${a.n === 1 ? '' : 's'}`
+      await ex
+        .edit(chatId, a.messageId, `Place ${stops} on ${a.coins.join(', ')}? Reduce-only, 2% from mark. Confirm within 30 s.`, [
+          { text: 'Confirm', data: `wa:confirm:${a.nonce}` },
+          { text: 'Cancel', data: `wa:cancel:${a.nonce}` },
+        ])
+        .catch(() => {})
+      return 'Confirm within 30 s'
+    }
+    if (verb === 'confirm' && a.stage === 'confirm') {
+      this.ask = null // single use, even if placing fails
+      await ex.edit(chatId, a.messageId, 'Placing stops…').catch(() => {})
+      let r: { ok: boolean; lines: string[] }
+      try {
+        r = await a.place()
+      } catch (e) {
+        r = { ok: false, lines: [`failed: ${(e as Error).message}`] }
+      }
+      await ex.edit(chatId, a.messageId, r.lines.join('\n')).catch(() => {})
+      return r.ok ? 'Stops placed' : 'Not all stops placed'
+    }
+    return ''
+  }
+
   stopMoved(coin: string, triggerPx: number) {
     this.notify(`🛡 ${coin} stop moved to entry ${price(triggerPx)} (${this.venueLabel})\nIf it fills you break even on ${coin}.`)
   }
@@ -220,7 +322,16 @@ export async function startBot(token: string, file: string, venueLabel: string, 
   const { Bot } = await import('grammy')
   const bot = new Bot(token)
   const me = await bot.api.getMe()
-  const link = new TelegramLink((chatId, text) => bot.api.sendMessage(chatId, text), `@${me.username}`, file, venueLabel, ownerId)
+  const kb = (buttons: Button[]) => ({ inline_keyboard: [buttons.map(b => ({ text: b.text, callback_data: b.data }))] })
+  const extras: TelegramExtras = {
+    sendButtons: async (chatId, text, buttons) => (await bot.api.sendMessage(chatId, text, { reply_markup: kb(buttons) })).message_id,
+    edit: (chatId, messageId, text, buttons) => bot.api.editMessageText(chatId, messageId, text, buttons ? { reply_markup: kb(buttons) } : {}),
+  }
+  const link = new TelegramLink((chatId, text) => bot.api.sendMessage(chatId, text), `@${me.username}`, file, venueLabel, ownerId, 1_000, extras)
+  bot.on('callback_query:data', async ctx => {
+    const toast = ctx.chat ? await link.onCallback(ctx.chat.id, ctx.callbackQuery.data, ctx.from.id) : ''
+    await ctx.answerCallbackQuery(toast ? { text: toast } : undefined).catch(() => {})
+  })
   bot.on('message:text', ctx =>
     link.onMessage(ctx.chat.id, ctx.message.text, { isPrivate: ctx.chat.type === 'private', userId: ctx.from?.id }).then(() => {}),
   )

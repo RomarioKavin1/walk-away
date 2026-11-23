@@ -36,7 +36,13 @@ if (process.env.TELEGRAM_BOT_TOKEN) {
   }
 } else if (fixture) {
   // Dev only: a Telegram stand-in that logs messages; incoming messages arrive via POST /api/dev/tg.
-  notifier = stub = new TelegramLink(async (chatId, text) => console.log(`[telegram:stub → ${chatId}] ${text.replace(/\n/g, ' | ')}`), '@walkaway_dev_bot', null, label)
+  const log = (chatId: number, text: string) => console.log(`[telegram:stub → ${chatId}] ${text.replace(/\n/g, ' | ')}`)
+  const show = (buttons?: { text: string; data: string }[]) => (buttons ? ` [${buttons.map(b => `${b.text}=${b.data}`).join(', ')}]` : '')
+  let msgId = 0
+  notifier = stub = new TelegramLink(async (chatId, text) => log(chatId, text), '@walkaway_dev_bot', null, label, null, 1_000, {
+    sendButtons: async (chatId, text, buttons) => (log(chatId, text + show(buttons)), ++msgId),
+    edit: async (chatId, id, text, buttons) => log(chatId, `(edit #${id}) ${text}${show(buttons)}`),
+  })
   console.log('[telegram] STUB (fixture mode)')
 } else console.log('[telegram] off (no TELEGRAM_BOT_TOKEN)')
 
@@ -80,6 +86,12 @@ if (fixture) {
   if (stub) {
     const tg = stub
     app.post<{ Body: { chatId?: number; text?: string } }>('/api/dev/tg', async req => ({ reply: await tg.onMessage(Number(req.body?.chatId ?? 1), String(req.body?.text ?? '')) }))
+    app.post<{ Body: { chatId?: number; data?: string } }>('/api/dev/tgbutton', async req => ({ toast: await tg.onCallback(Number(req.body?.chatId ?? 1), String(req.body?.data ?? '')) }))
+    // Dev: pretend the lens left long ago, so the "left uncovered" question is asked now.
+    app.post('/api/dev/left', async () => {
+      svc.simulateLeft()
+      return { ok: true }
+    })
   }
 }
 

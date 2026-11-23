@@ -49,6 +49,8 @@ const IDLE_STOP_MS = 30_000
 const REFETCH_BETWEEN_ORDERS_MS = 2_000
 /** With the lens closed, refresh open orders this often so new stops are known before they fill. */
 const BACKGROUND_MS = 20_000
+/** The lens counts as "left" after this long without a view request. */
+export const LEFT_AFTER_MS = 2 * 60 * 1000
 
 
 /** A stop counts as placed only on a status the venue documents as accepted (review B3). */
@@ -78,6 +80,8 @@ export class Service {
   readonly stopWatch: StopWatch
   readonly since: Since
   private background: ReturnType<typeof setInterval> | null = null
+  /** Whether the "left uncovered" question was already considered for the current absence. */
+  private leftChecked = true
 
   constructor(
     private readonly venue: VenuePort,
@@ -106,7 +110,7 @@ export class Service {
     this.venue.watchFills?.(fills => this.stopWatch.ingest(fills)).catch(e => console.warn('[fills] watcher not started:', (e as Error).message))
     void this.refresh(true)
     this.background = setInterval(() => {
-      if (!this.timer && !this.committing) void this.refresh(true)
+      if (!this.timer && !this.committing) void this.refresh(true).then(() => this.checkLeftUncovered())
     }, BACKGROUND_MS)
   }
 
@@ -117,6 +121,7 @@ export class Service {
 
   /** Polls only while a lens is asking for views, so an idle server costs nothing. */
   private ensurePolling() {
+    this.leftChecked = false // a new lens session: the next absence gets one question
     this.lastViewRequest = this.clock()
     if (this.timer) return
     const loop = async () => {
@@ -164,6 +169,46 @@ export class Service {
       if (o) return o
     }
     return null
+  }
+
+  /**
+   * Once per absence: if the lens went away with positions that one hold could protect, ask in Telegram.
+   * The answer (Place, then Confirm) runs the same protect flow through the gate, on fresh data.
+   */
+  checkLeftUncovered(): void {
+    if (this.leftChecked || !this.lastViewRequest || this.clock() - this.lastViewRequest < LEFT_AFTER_MS) return
+    this.leftChecked = true
+    if (!this.venue.canSign || !this.state) return
+    const a = assess(this.state)
+    if (a.plannable === 0) return
+    const coins = a.positions.filter(r => !r.covered && r.planned).map(r => r.pos.coin)
+    const worst = `${a.worstNowIsCeiling ? 'up to ' : ''}-$${Math.round(a.worstNow).toLocaleString('en-US')}`
+    this.notifier.askUncovered(a.plannable, coins, worst, () => this.protectRemote('telegram'))
+  }
+
+  /** Dev/fixture only: act as if the lens left LEFT_AFTER_MS ago, then check. */
+  simulateLeft(): void {
+    this.lastViewRequest = this.clock() - LEFT_AFTER_MS - 1
+    this.leftChecked = false
+    this.checkLeftUncovered()
+  }
+
+  /** Protect on behalf of a confirmed Telegram answer. Same gate, same rate limit (its own device id). */
+  async protectRemote(device: string): Promise<Receipt> {
+    if (!this.venue.canSign) return { ok: false, lines: ['READ-ONLY · nothing sent'] }
+    if (this.committing) return { ok: false, lines: ['already placing stops', 'nothing extra sent'] }
+    let ticket: HoldTicket
+    try {
+      ticket = this.gate.hold(device, this.clock())
+    } catch {
+      return { ok: false, lines: ['too many requests · wait a minute', 'nothing sent'] }
+    }
+    this.committing = true
+    try {
+      return await this.protect(ticket)
+    } finally {
+      this.committing = false
+    }
   }
 
   /** Tap on the CARD: leave it. Nothing is sent to the venue. */
