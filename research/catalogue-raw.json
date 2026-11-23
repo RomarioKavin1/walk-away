@@ -1,0 +1,3348 @@
+{
+ "com.akelu.ocuclaw": {
+  "package_id": "com.akelu.ocuclaw",
+  "name": "OcuClaw",
+  "creator_name": "Akelu",
+  "tagline": "Agentic AI for G2. Any model. Private. Yours.",
+  "description": "",
+  "icon": "prod/com.akelu.ocuclaw/icons/8d/82e79a1799b88ed09ce7edaa7656ba.svg",
+  "background": "prod/com.akelu.ocuclaw/covers/3a/34923e8b23d6aab2e3d3b2949c7965.webp",
+  "foreground": [
+   "prod/com.akelu.ocuclaw/covers/70/f4f659d69aa43acf5bdae48250c450.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "solutions.pleiades.evenmessages": {
+  "package_id": "solutions.pleiades.evenmessages",
+  "name": "Messages",
+  "creator_name": "Thibaut Rey",
+  "tagline": "View and answer to all your messages and socials",
+  "description": "",
+  "icon": "prod/solutions.pleiades.evenmessages/icons/81/be2bded80396677686886c0f4734dc.svg",
+  "background": "prod/solutions.pleiades.evenmessages/covers/61/9a6969e1030b8f64268c3c46de7015.webp",
+  "foreground": [
+   "prod/solutions.pleiades.evenmessages/covers/7f/7e771017a8631d68766c20ba6b7414.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.books.eveng2": {
+  "package_id": "com.books.eveng2",
+  "name": "Books",
+  "creator_name": "Nick Ustinov",
+  "tagline": "Read 70,000+ free classics or your own ePubs",
+  "description": "",
+  "icon": "prod/com.books.eveng2/icons/1f/62bb132a5c14921f523f163e4c9860.svg",
+  "background": "prod/com.books.eveng2/covers/9a/2315a42493cfced070583935ddd661.webp",
+  "foreground": [
+   "prod/com.books.eveng2/covers/0c/fccb095307e7a7b862baff3d905d02.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.mrvr.mirairadio": {
+  "package_id": "com.mrvr.mirairadio",
+  "name": "Live News",
+  "creator_name": "MRVR",
+  "tagline": "Weather / AI / Games & Tools \u2014 Streamed to You",
+  "description": "",
+  "icon": "prod/com.mrvr.mirairadio/icons/a9/8ed9adc9eb45592f368b2a56291c1f.svg",
+  "background": "prod/com.mrvr.mirairadio/covers/52/7c375752d10f79b6461cbaa620be1e.webp",
+  "foreground": [
+   "prod/com.mrvr.mirairadio/covers/64/a2228dff9d7c318d47f73dad9bca06.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.nickustinov.weatherapp": {
+  "package_id": "com.nickustinov.weatherapp",
+  "name": "Weather",
+  "creator_name": "Nick Ustinov",
+  "tagline": "Weather forecasts",
+  "description": "",
+  "icon": "prod/com.nickustinov.weatherapp/icons/3b/c764df012aa8d83f39686ecaa4efc6.svg",
+  "background": "prod/com.nickustinov.weatherapp/covers/2d/e0f7a560aedff8e9be07e8aa70eacb.webp",
+  "foreground": [
+   "prod/com.nickustinov.weatherapp/covers/ff/7baba13bfc27a51b9d80e03dc208c3.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.gaze.app": {
+  "package_id": "com.gaze.app",
+  "name": "Navigaze",
+  "creator_name": "Sufi",
+  "tagline": "Turn-by-turn directions for drive, bike and walk",
+  "description": "",
+  "icon": "prod/com.gaze.app/icons/f2/828e9d3db0955b6d28396554481eb0.svg",
+  "background": "prod/com.gaze.app/covers/59/a63d8166b6ebcf70cd2b61d9730be8.webp",
+  "foreground": [
+   "prod/com.gaze.app/covers/16/1afc1621b0508c50f43288354d10d5.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.oliemanq.displayplusmusic": {
+  "package_id": "com.oliemanq.displayplusmusic",
+  "name": "DisplayPlus Music",
+  "creator_name": "Oliemanq",
+  "tagline": "A music viewer with album art, lyrics, and more!",
+  "description": "",
+  "icon": "prod/com.oliemanq.displayplusmusic/icons/a2/ce850514d9ac8c73740447c5cbebdc.svg",
+  "background": "prod/com.oliemanq.displayplusmusic/covers/bc/ec387789829343c21e98594d3f9cbd.webp",
+  "foreground": [
+   "prod/com.oliemanq.displayplusmusic/covers/41/3aac031c3fea7ee14c5419aaa5a04f.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.giova.timer": {
+  "package_id": "com.giova.timer",
+  "name": "Timer",
+  "creator_name": "QDG_John",
+  "tagline": "Countdown timer with layout control",
+  "description": "",
+  "icon": "prod/com.giova.timer/icons/7b/ced417892bb6675d698bc6b178dcec.svg",
+  "background": "prod/com.giova.timer/covers/61/9a6969e1030b8f64268c3c46de7015.webp",
+  "foreground": [
+   "prod/com.giova.timer/covers/e3/19ad430be7bbfe2469781c1132a378.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "company.takashi.visionote": {
+  "package_id": "company.takashi.visionote",
+  "name": "Visionote",
+  "creator_name": "takashicompany",
+  "tagline": "Display your photos, illustrations, and note",
+  "description": "",
+  "icon": "prod/company.takashi.visionote/icons/c2/b7331323938d9a9af3ccb78713e80f.svg",
+  "background": "prod/company.takashi.visionote/covers/ee/48101d2117accdd2c0aa3110d8bdd5.webp",
+  "foreground": [
+   "prod/company.takashi.visionote/covers/fc/91afd0766f472cf9fd59c2d59075e2.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.samdavila.aside": {
+  "package_id": "com.samdavila.aside",
+  "name": "Aside",
+  "creator_name": "SamX",
+  "tagline": "Know everything. Quietly.",
+  "description": "",
+  "icon": "prod/com.samdavila.aside/icons/bc/7afdd2410a5f20b7444867c29e4c21.svg",
+  "background": "prod/com.samdavila.aside/covers/43/4e91ebeb42d2c3f2544aaa7aadc1b0.webp",
+  "foreground": [
+   "prod/com.samdavila.aside/covers/1e/4a9279ab4ed7c410b7511a0a47e060.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.spinai.aisvi": {
+  "package_id": "com.spinai.aisvi",
+  "name": "AISVI",
+  "creator_name": "SPINAI Inc.",
+  "tagline": "Ask by voice, read short answers on your glasses",
+  "description": "",
+  "icon": "prod/com.spinai.aisvi/icons/4e/8b71c08a67d6f1de41cdcf4f4fc7dc.svg",
+  "background": "prod/com.spinai.aisvi/covers/f8/60fd802c35b8088bbc7c8dd37273ae.webp",
+  "foreground": [
+   "prod/com.spinai.aisvi/covers/c1/2d28b802e7d197ab7622daf110845b.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "it.matteopiras.deepsky": {
+  "package_id": "it.matteopiras.deepsky",
+  "name": "DeepSky",
+  "creator_name": "Matteo Piras",
+  "tagline": "DeepSky brings tonight's sky to your G2 glasses",
+  "description": "",
+  "icon": "prod/it.matteopiras.deepsky/icons/4a/f04359fb43f778af6dcfa7cbb21601.svg",
+  "background": "prod/it.matteopiras.deepsky/covers/3a/34923e8b23d6aab2e3d3b2949c7965.webp",
+  "foreground": [
+   "prod/it.matteopiras.deepsky/covers/e7/189a553bc840482650806d95ced9b1.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.mune.classcaption": {
+  "package_id": "com.mune.classcaption",
+  "name": "\ud568\uaed8 \ubcf4\ub294 \uc790\ub9c9, \uc218\uc5c5 Our STT",
+  "creator_name": "KB",
+  "tagline": "\uc120\uc0dd\ub2d8 \ub9d0\uc744 \ubc1b\uc544 \uc4f4 \uc790\ub9c9\uc744 \ud559\uc0dd \uae00\ub798\uc2a4 \ubaa8\ub450\uc5d0 \ub611\uac19\uc774",
+  "description": "",
+  "icon": "prod/com.mune.classcaption/icons/7f/89d4bdc7c02e45acdbb59205ae7570.svg",
+  "background": "prod/com.mune.classcaption/covers/f8/60fd802c35b8088bbc7c8dd37273ae.webp",
+  "foreground": [
+   "prod/com.mune.classcaption/covers/7a/bff828d414d67249996b00a8fb6e9d.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.mune.livecaption": {
+  "package_id": "com.mune.livecaption",
+  "name": "\ub0b4\uac8c \ub9de\ub294 \uc790\ub9c9, \ub300\ud654 My STT",
+  "creator_name": "KB",
+  "tagline": "\uccad\uac01\uc7a5\uc560\u00b7\ub09c\uccad\uc778\uc744 \uc704\ud55c \ub300\ud654 \uc790\ub9c9, \uc775\uc219\ud55c STT\ub85c",
+  "description": "",
+  "icon": "prod/com.mune.livecaption/icons/ff/5b0d32af18b557d28702ef31fd8527.svg",
+  "background": "prod/com.mune.livecaption/covers/71/0fa14bff4f64807e9a7131b7cc25dd.webp",
+  "foreground": [
+   "prod/com.mune.livecaption/covers/78/91794b5f21260d9e4da6bf932fa748.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.kfood.recipe": {
+  "package_id": "com.kfood.recipe",
+  "name": "K-Food Recipe",
+  "creator_name": "Jeen",
+  "tagline": "Step-by-step Korean cooking recipes for Even G2",
+  "description": "",
+  "icon": "prod/com.kfood.recipe/icons/d3/6b65713bd33bdc948e6b258fd11041.svg",
+  "background": "prod/com.kfood.recipe/covers/49/dbb1213cc6c87783c303089e08c160.webp",
+  "foreground": [
+   "prod/com.kfood.recipe/covers/b4/7f12c69343eeb0f10ae917b5d61069.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "local.manfr.everreplytranslator": {
+  "package_id": "local.manfr.everreplytranslator",
+  "name": "EverReply Translator",
+  "creator_name": "Kiljae",
+  "tagline": "Speak first. Understand. Prepare your reply.",
+  "description": "",
+  "icon": "prod/local.manfr.everreplytranslator/icons/ad/37b322afad06976513bb04435ec14b.svg",
+  "background": "prod/local.manfr.everreplytranslator/covers/40/6dd1dcd73a6e8ef7a6cbf49372b3ef.webp",
+  "foreground": [
+   "prod/local.manfr.everreplytranslator/covers/59/a379769dc5cca9429f7d43e3c41363.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.topcs.ytmlyrics": {
+  "package_id": "com.topcs.ytmlyrics",
+  "name": "YTM Lyrics",
+  "creator_name": "lele",
+  "tagline": "YTM Lyrics sync",
+  "description": "",
+  "icon": "prod/com.topcs.ytmlyrics/icons/54/74d56e185a9a1e25632b674e1d4b8c.svg",
+  "background": "prod/com.topcs.ytmlyrics/covers/49/dbb1213cc6c87783c303089e08c160.webp",
+  "foreground": [
+   "prod/com.topcs.ytmlyrics/covers/92/256ce394639acdb423de5e74f7dd94.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "io.a1c.glance": {
+  "package_id": "io.a1c.glance",
+  "name": "A1C Glance",
+  "creator_name": "A1C PTE. LTD.",
+  "tagline": "Your A1C energy, readiness and glucose at a glance",
+  "description": "",
+  "icon": "prod/io.a1c.glance/icons/df/eb5d57c6202ad69fa4e6239f1ed6f9.svg",
+  "background": "prod/io.a1c.glance/covers/49/dbb1213cc6c87783c303089e08c160.webp",
+  "foreground": [
+   "prod/io.a1c.glance/covers/04/055ee537164931c01c2a397e54ff08.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.quaklab.dragonscouter": {
+  "package_id": "com.quaklab.dragonscouter",
+  "name": "DRAGON Scouter",
+  "creator_name": "QUAK INDUSTRIES",
+  "tagline": "A playful voice power scanner for Even G2",
+  "description": "",
+  "icon": "prod/com.quaklab.dragonscouter/icons/dc/2d08ee1acf911689c4a607e5b9ef8c.svg",
+  "background": "prod/com.quaklab.dragonscouter/covers/49/dbb1213cc6c87783c303089e08c160.webp",
+  "foreground": [
+   "prod/com.quaklab.dragonscouter/covers/5f/e804e39cf1042b5b6d4ca7e787629f.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.jaketran.breathe": {
+  "package_id": "com.jaketran.breathe",
+  "name": "Breathe",
+  "creator_name": "Winter",
+  "tagline": "Breathing techniques, ranked by evidence",
+  "description": "",
+  "icon": "prod/com.jaketran.breathe/icons/29/20ea6b9d24527eda4f75e82c666c45.svg",
+  "background": "prod/com.jaketran.breathe/covers/81/93c7b81fc01c143963f727b8b77d28.webp",
+  "foreground": [
+   "prod/com.jaketran.breathe/covers/32/ba31665c4702f9c5a62a80e45e5804.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.irispublic.assistant": {
+  "package_id": "com.irispublic.assistant",
+  "name": "IRIS",
+  "creator_name": "Sufi",
+  "tagline": "Your super-powered personal assistant.",
+  "description": "",
+  "icon": "prod/com.irispublic.assistant/icons/13/84d72d656312c91c2ec063a1255108.svg",
+  "background": "prod/com.irispublic.assistant/covers/7e/6a2ac010193abca1bd80c35280662d.webp",
+  "foreground": [
+   "prod/com.irispublic.assistant/covers/97/ad702954982dcf5b2508d0b68e174c.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.evenworkout.g2": {
+  "package_id": "com.evenworkout.g2",
+  "name": "ER Workout",
+  "creator_name": "F3TCH",
+  "tagline": "Guided workouts with timers on your glasses",
+  "description": "",
+  "icon": "prod/com.evenworkout.g2/icons/dc/e21dead9c5e1e9adb69a274f043b56.svg",
+  "background": "prod/com.evenworkout.g2/covers/d2/bdb937dc032615161e1f7cf7e58cb7.webp",
+  "foreground": [
+   "prod/com.evenworkout.g2/covers/4e/67ed1ce8237eb777a4e70abee85292.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.zijiechen.voiceink": {
+  "package_id": "com.zijiechen.voiceink",
+  "name": "VoiceInk",
+  "creator_name": "Zijie",
+  "tagline": "Real-time bilingual speech-to-text app.",
+  "description": "",
+  "icon": "prod/com.zijiechen.voiceink/icons/4d/a3b57f0e7ec04ce13e57e1182051e9.svg",
+  "background": "prod/com.zijiechen.voiceink/covers/d2/bdb937dc032615161e1f7cf7e58cb7.webp",
+  "foreground": [
+   "prod/com.zijiechen.voiceink/covers/89/0fe81ca2ce970cb64f811ec8091007.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.doculens.reader": {
+  "package_id": "com.doculens.reader",
+  "name": "DocuLens",
+  "creator_name": "Jeroen Ceyssens",
+  "tagline": "Document reader application with progress tracking",
+  "description": "",
+  "icon": "prod/com.doculens.reader/icons/cb/a2723af8abbfe6b5d040c8b6416d43.svg",
+  "background": "prod/com.doculens.reader/covers/43/4e91ebeb42d2c3f2544aaa7aadc1b0.webp",
+  "foreground": [
+   "prod/com.doculens.reader/covers/a7/6677671c4e5329ff878e1e6bc74b85.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.rhysmarshall.onetoonecoach": {
+  "package_id": "com.rhysmarshall.onetoonecoach",
+  "name": "Thought Partner",
+  "creator_name": "Rhys Marshall",
+  "tagline": "Real-time prompts for better thinking & decisions",
+  "description": "",
+  "icon": "prod/com.rhysmarshall.onetoonecoach/icons/89/1d1b89d3b4c242ac366f56d2dd568a.svg",
+  "background": "prod/com.rhysmarshall.onetoonecoach/covers/43/4e91ebeb42d2c3f2544aaa7aadc1b0.webp",
+  "foreground": [
+   "prod/com.rhysmarshall.onetoonecoach/covers/e9/5c890f8947ed67ae7eb5868718312f.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.sensemaker.sensemakerg2eh06020260402": {
+  "package_id": "com.sensemaker.sensemakerg2eh06020260402",
+  "name": "Sensemaker",
+  "creator_name": "Brenden",
+  "tagline": "Make sense of notes-to-self, lists, meetings...",
+  "description": "",
+  "icon": "prod/com.sensemaker.sensemakerg2eh06020260402/icons/35/0d5c5431e2ef4c00dfe88b4e588201.svg",
+  "background": "prod/com.sensemaker.sensemakerg2eh06020260402/covers/3a/34923e8b23d6aab2e3d3b2949c7965.webp",
+  "foreground": [
+   "prod/com.sensemaker.sensemakerg2eh06020260402/covers/c8/40e428831a5e5b2740d228e8c531d0.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "xyz.shibomb.evenpomodoro": {
+  "package_id": "xyz.shibomb.evenpomodoro",
+  "name": "Pomodoro Timer",
+  "creator_name": "shibomb",
+  "tagline": "Simple Pomodoro Timer",
+  "description": "",
+  "icon": "prod/xyz.shibomb.evenpomodoro/icons/a9/d304f6799b8cac8c6af0e1c8a58af4.svg",
+  "background": "prod/xyz.shibomb.evenpomodoro/covers/43/4e91ebeb42d2c3f2544aaa7aadc1b0.webp",
+  "foreground": [
+   "prod/xyz.shibomb.evenpomodoro/covers/d1/85d7da3a6e08eb2e87330e9daf7dff.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.notes.eveng2": {
+  "package_id": "com.notes.eveng2",
+  "name": "Notes",
+  "creator_name": "Nick Ustinov",
+  "tagline": "Hands-free notes, checklists, and voice memos",
+  "description": "",
+  "icon": "prod/com.notes.eveng2/icons/16/c12bd947bff6d693a224be8ceaf0c0.svg",
+  "background": "prod/com.notes.eveng2/covers/2d/e0f7a560aedff8e9be07e8aa70eacb.webp",
+  "foreground": [
+   "prod/com.notes.eveng2/covers/bd/474b20a8ca70f4767129466f3a340e.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "pl.slabon.shoppinglist": {
+  "package_id": "pl.slabon.shoppinglist",
+  "name": "Shopping List",
+  "creator_name": "Piotr S\u0142abo\u0144",
+  "tagline": "Hands-free shopping list for your smart glasses",
+  "description": "",
+  "icon": "prod/pl.slabon.shoppinglist/icons/81/08ae74faa658da23529afd3ddc0896.svg",
+  "background": "prod/pl.slabon.shoppinglist/covers/ee/48101d2117accdd2c0aa3110d8bdd5.webp",
+  "foreground": [
+   "prod/pl.slabon.shoppinglist/covers/20/1feed228d2ee866f76566115b0415a.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.evenkitchen.g2": {
+  "package_id": "com.evenkitchen.g2",
+  "name": "ER Kitchen",
+  "creator_name": "F3TCH",
+  "tagline": "Hands-free cooking with step-by-step guides",
+  "description": "",
+  "icon": "prod/com.evenkitchen.g2/icons/94/8e5c7bd0ae63c3336670ef2207caad.svg",
+  "background": "prod/com.evenkitchen.g2/covers/d2/bdb937dc032615161e1f7cf7e58cb7.webp",
+  "foreground": [
+   "prod/com.evenkitchen.g2/covers/8a/e1086abc73b6f1c3c000c6292ba4b6.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "ph.maskpro.bible": {
+  "package_id": "ph.maskpro.bible",
+  "name": "The Bible",
+  "creator_name": "Ryan Nantes Paco",
+  "tagline": "Offline Bible reading with AI search assistant.",
+  "description": "",
+  "icon": "prod/ph.maskpro.bible/icons/b7/ab4c905f569b6b589203dc0e7cf126.svg",
+  "background": "prod/ph.maskpro.bible/covers/61/9a6969e1030b8f64268c3c46de7015.webp",
+  "foreground": [
+   "prod/ph.maskpro.bible/covers/3d/6aa331389ba18b02da6516fd32ab54.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.jaehwa.knews": {
+  "package_id": "com.jaehwa.knews",
+  "name": "\ud55c\uad6d\uc5b4 \ub274\uc2a4",
+  "creator_name": "J.H. Cho",
+  "tagline": "K-news feed",
+  "description": "",
+  "icon": "prod/com.jaehwa.knews/icons/6e/54b32a71c552912983c3a3c1a209a7.svg",
+  "background": "prod/com.jaehwa.knews/covers/52/7c375752d10f79b6461cbaa620be1e.webp",
+  "foreground": [
+   "prod/com.jaehwa.knews/covers/45/60e41e21d8dc791e04cdcf1ba906b7.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.harmon.chess": {
+  "package_id": "com.harmon.chess",
+  "name": "Chess",
+  "creator_name": "Dustin Harmon",
+  "tagline": "Play vs Stockfish, try Bullet Blitz, or use the Ac",
+  "description": "",
+  "icon": "prod/com.harmon.chess/icons/6a/ebf6e0588106d2e874074424ffadc3.svg",
+  "background": "prod/com.harmon.chess/covers/fa/ad195134ddddf56b51d2f8e9cd91c6.webp",
+  "foreground": [
+   "prod/com.harmon.chess/covers/51/1bf8e90929f8b51c2d485df4a5aa7e.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.dmi3.coderain": {
+  "package_id": "com.dmi3.coderain",
+  "name": "Code Rain",
+  "creator_name": "dmi3",
+  "tagline": "Matrix rain, now on your glasses.",
+  "description": "",
+  "icon": "prod/com.dmi3.coderain/icons/be/05f27b2376df3a70d8f028090aad46.svg",
+  "background": "prod/com.dmi3.coderain/covers/57/db6f7690a22866aa67b8a30ecddd17.webp",
+  "foreground": [
+   "prod/com.dmi3.coderain/covers/93/6bb4a2a9dbb2f927b5afa17bb1da58.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.evenrealities.tamagotchi": {
+  "package_id": "com.evenrealities.tamagotchi",
+  "name": "PixelPet",
+  "creator_name": "Morfeus_Session",
+  "tagline": "A classic virtual pet on your Even G2",
+  "description": "",
+  "icon": "prod/com.evenrealities.tamagotchi/icons/e1/b4059bf315b96575b02371366aab33.svg",
+  "background": "prod/com.evenrealities.tamagotchi/covers/d2/bdb937dc032615161e1f7cf7e58cb7.webp",
+  "foreground": [
+   "prod/com.evenrealities.tamagotchi/covers/a5/f6a4d464b9940cf9bf5b884c328b39.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.plungarini.redditfeed": {
+  "package_id": "com.plungarini.redditfeed",
+  "name": "Reddit Feed",
+  "creator_name": "Pietro",
+  "tagline": "Reddit. Now literally in front of you.",
+  "description": "",
+  "icon": "prod/com.plungarini.redditfeed/icons/f5/3e9e1d772b4364beb4de0947f039ed.svg",
+  "background": "prod/com.plungarini.redditfeed/covers/d2/bdb937dc032615161e1f7cf7e58cb7.webp",
+  "foreground": [
+   "prod/com.plungarini.redditfeed/covers/2f/8ca3f68b9a27f6219fbbe23fb150b0.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "sh.matic.perch": {
+  "package_id": "sh.matic.perch",
+  "name": "Perch",
+  "creator_name": "J Yu",
+  "tagline": "Virtual pet that keeps you company while you work.",
+  "description": "",
+  "icon": "prod/sh.matic.perch/icons/74/98067e5a0cf75ef9b6349d51e1b36f.svg",
+  "background": "prod/sh.matic.perch/covers/80/b896e9fa77ad6711673ce845f8e692.webp",
+  "foreground": [
+   "prod/sh.matic.perch/covers/4b/06d2207aaf1e61329fc839e0f3f236.webp"
+  ],
+  "category": null,
+  "tags": null
+ },
+ "com.mune.koreanfood": {
+  "package_id": "com.mune.koreanfood",
+  "name": "Korean Food Recipes",
+  "creator_name": "KB",
+  "tagline": "Korean home cooking, step by step on your glasses",
+  "icon": "prod/com.mune.koreanfood/icons/d9/18a9ff80377ca490cd6f263eb2e856.svg"
+ },
+ "com.rikuraka.keymaplens": {
+  "package_id": "com.rikuraka.keymaplens",
+  "name": "Keymap Lens",
+  "creator_name": "Rikuraka",
+  "tagline": "Your keymap, at a glance.",
+  "icon": "prod/com.rikuraka.keymaplens/icons/5b/6d67a44a4d88327451f3374cb67eba.svg"
+ },
+ "com.kvtech.newsapp": {
+  "package_id": "com.kvtech.newsapp",
+  "name": "KvTech News",
+  "creator_name": "Kvach",
+  "tagline": "KvachTech",
+  "icon": "prod/com.kvtech.newsapp/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.kvtech.kvach.glasses": {
+  "package_id": "com.kvtech.kvach.glasses",
+  "name": "KVACH Glasses",
+  "creator_name": "Kvach",
+  "tagline": "Kvtech glass",
+  "icon": "prod/com.kvtech.kvach.glasses/icons/9d/9ab73f4ef75ba1afad4f0ac55c6163.svg"
+ },
+ "com.marcel.surfkite": {
+  "package_id": "com.marcel.surfkite",
+  "name": "Surf & Kite",
+  "creator_name": "Marcel",
+  "tagline": "Wind, waves, tides and kite size at a glance",
+  "icon": "prod/com.marcel.surfkite/icons/a1/480a8b5ff13c5867defe80408c08db.svg"
+ },
+ "com.stocktrackerpro.korean": {
+  "package_id": "com.stocktrackerpro.korean",
+  "name": "Korean Study",
+  "creator_name": "Dwayne Anius",
+  "tagline": "Learn korean",
+  "icon": "prod/com.stocktrackerpro.korean/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.genesislegacy.legalassist": {
+  "package_id": "com.genesislegacy.legalassist",
+  "name": "Genesis Legal Assist",
+  "creator_name": "Genesis Legacy AI",
+  "tagline": "Legal Conversate notes",
+  "icon": "prod/com.genesislegacy.legalassist/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.ldrer.sharemylocation": {
+  "package_id": "com.ldrer.sharemylocation",
+  "name": "Share My Location",
+  "creator_name": "ldrer",
+  "tagline": "Shows the full Plus Code for your current location",
+  "icon": "prod/com.ldrer.sharemylocation/icons/d4/10981f0f7fa37036e71582e239a108.svg"
+ },
+ "com.glancelingo.app": {
+  "package_id": "com.glancelingo.app",
+  "name": "GlanceLingo",
+  "creator_name": "Robert Lee",
+  "tagline": "Learn languages with daily smart-glasses practice",
+  "icon": "prod/com.glancelingo.app/icons/90/1254797c6c901b7c326939dd9324ef.svg"
+ },
+ "com.luvolt.g2": {
+  "package_id": "com.luvolt.g2",
+  "name": "Luvolt Move",
+  "creator_name": "Fialli Labs",
+  "tagline": "Run or walk smarter. Real-time stats on your lens",
+  "icon": "prod/com.luvolt.g2/icons/1c/8f54ff6d1b896f19bf74388d497844.svg"
+ },
+ "com.catofduty.g2lyrics": {
+  "package_id": "com.catofduty.g2lyrics",
+  "name": "G2 Lyrics",
+  "creator_name": "Alexey Z",
+  "tagline": "G2 lyrics reader (LRCLIB)",
+  "icon": "prod/com.catofduty.g2lyrics/icons/84/42eeed7bedbf5368fb577f66ec9118.svg"
+ },
+ "com.mike.memowall": {
+  "package_id": "com.mike.memowall",
+  "name": "Memo Wall",
+  "creator_name": "Mike Wong",
+  "tagline": "Memo in your glasses",
+  "icon": "prod/com.mike.memowall/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.mundivue.g2": {
+  "package_id": "com.mundivue.g2",
+  "name": "MundiVue",
+  "creator_name": "Marius Necula",
+  "tagline": "Know what you are looking at, and why it matters.",
+  "icon": "prod/com.mundivue.g2/icons/fd/0481e037ee813be3e31f3d74063ae0.svg"
+ },
+ "com.kjrminutes.mdviewer": {
+  "package_id": "com.kjrminutes.mdviewer",
+  "name": "MD Viewer",
+  "creator_name": "KJR Minutes",
+  "tagline": "Markdown document viewer",
+  "icon": "prod/com.kjrminutes.mdviewer/icons/36/14948fb4368b5ffa135fb8c16accdd.svg"
+ },
+ "dev.mediato.tallinjamalta": {
+  "package_id": "dev.mediato.tallinjamalta",
+  "name": "Tallinja Malta",
+  "creator_name": "Matheus Hofstede",
+  "tagline": "Malta transport schedules on your glasses.",
+  "icon": "prod/dev.mediato.tallinjamalta/icons/ca/97f6120fc0b18f42c2543de7f802c6.svg"
+ },
+ "com.mizulab.sheetmusic": {
+  "package_id": "com.mizulab.sheetmusic",
+  "name": "Sheet Music Viewer",
+  "creator_name": "MizuLab",
+  "tagline": "Show ABC formatted sheet music in your glasses.",
+  "icon": "prod/com.mizulab.sheetmusic/icons/d5/5096b1a1614949acf341b0c453af1c.svg"
+ },
+ "com.metz.evencompanion": {
+  "package_id": "com.metz.evencompanion",
+  "name": "Mac Companion",
+  "creator_name": "Marco Metz",
+  "tagline": "Messages, reminders, notes and calendar from Mac",
+  "icon": "prod/com.metz.evencompanion/icons/41/7ce74ff63a24b21812f3fe32f3d4b0.svg"
+ },
+ "com.nexvale.marketnews": {
+  "package_id": "com.nexvale.marketnews",
+  "name": "Market News",
+  "creator_name": "Nexvale",
+  "tagline": "Live market news on your glasses",
+  "icon": "prod/com.nexvale.marketnews/icons/3e/b5bc9e68f8b7a55cff2b65770402a8.svg"
+ },
+ "com.nearme.app": {
+  "package_id": "com.nearme.app",
+  "name": "Near Me",
+  "creator_name": "Pavan N",
+  "tagline": "Find nearby food, transport, services and places.",
+  "icon": "prod/com.nearme.app/icons/03/0607179d5028672728bc936a0e6b5f.svg"
+ },
+ "nl.g2transit.hud": {
+  "package_id": "nl.g2transit.hud",
+  "name": "G2 Transit NL",
+  "creator_name": "Nyobit",
+  "tagline": "Live public transport guidance in the Netherlands",
+  "icon": "prod/nl.g2transit.hud/icons/a2/f8d8c0a6ec0c1b3b7286c2dcaf7e5a.svg"
+ },
+ "com.labapps.paperpal": {
+  "package_id": "com.labapps.paperpal",
+  "name": "NotePal",
+  "creator_name": "Inka",
+  "tagline": "Review Notes on an SRS Schedule or just browse",
+  "icon": "prod/com.labapps.paperpal/icons/4f/9c02c636940b7315a400b34ac1bddd.svg"
+ },
+ "com.jerry.g2nav": {
+  "package_id": "com.jerry.g2nav",
+  "name": "Pocket Nav",
+  "creator_name": "Jerry Lin",
+  "tagline": "Heads-up navigation for Even G2 \u2014 OpenStreetMap-po",
+  "icon": "prod/com.jerry.g2nav/icons/fb/327f660fe44574f900e90329323dde.svg"
+ },
+ "net.tailstone.cityghost": {
+  "package_id": "net.tailstone.cityghost",
+  "name": "OEC CITY GHOST",
+  "creator_name": "OEC",
+  "tagline": "The building ahead of you, as a wireframe ghost",
+  "icon": "prod/net.tailstone.cityghost/icons/96/9b37f09dad33ed4198b6c64abf7675.svg"
+ },
+ "com.solavrc.openclaweveng2node": {
+  "package_id": "com.solavrc.openclaweveng2node",
+  "name": "OpenClaw Node",
+  "creator_name": "sola",
+  "tagline": "OpenClaw sessions on your glasses",
+  "icon": "prod/com.solavrc.openclaweveng2node/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.zero2one.orcaglass": {
+  "package_id": "com.zero2one.orcaglass",
+  "name": "Orca Glass",
+  "creator_name": "2ero20ne",
+  "tagline": "View and reply to Orca agent sessions",
+  "icon": "prod/com.zero2one.orcaglass/icons/53/b910ab1521fd747cfeac45368c4b3d.svg"
+ },
+ "io.ogerik.ooghoek": {
+  "package_id": "io.ogerik.ooghoek",
+  "name": "Ooghoek (NU.nl)",
+  "creator_name": "Ogerik",
+  "tagline": "De koppen van NU.nl in je ooghoek",
+  "icon": "prod/io.ogerik.ooghoek/icons/7f/57c0378d2aa46bb65a7f81be91dfc4.svg"
+ },
+ "ch.discovereveng2.demo": {
+  "package_id": "ch.discovereveng2.demo",
+  "name": "Optician G2 Demo",
+  "creator_name": "Teufeli",
+  "tagline": "App for Optics",
+  "icon": "prod/ch.discovereveng2.demo/icons/69/eff01747b5021573a9ccfde55e7c53.svg"
+ },
+ "com.eugene8080.orcaglass": {
+  "package_id": "com.eugene8080.orcaglass",
+  "name": "Orca Glass",
+  "creator_name": "Quiet Signal",
+  "tagline": "Read your Orca sessions. Speak your next step.",
+  "icon": "prod/com.eugene8080.orcaglass/icons/0c/afe7f3cc94afb69cc05be45a55efc4.svg"
+ },
+ "com.glanceworks.parkpilot": {
+  "package_id": "com.glanceworks.parkpilot",
+  "name": "ParkPilot",
+  "creator_name": "part_time_guru",
+  "tagline": "Glanceable Disney Park Help",
+  "icon": "prod/com.glanceworks.parkpilot/icons/bb/4d4ef451f872ca001e71af3403a616.svg"
+ },
+ "com.pulicar.pidodjezdy": {
+  "package_id": "com.pulicar.pidodjezdy",
+  "name": "Prague Transport",
+  "creator_name": "Ludek Pulicar",
+  "tagline": "Live departure boards for Prague transportation.",
+  "icon": "prod/com.pulicar.pidodjezdy/icons/9c/86f02c9ba064ae1f345ccaafcc1eea.svg"
+ },
+ "com.mattprice.pokerodds": {
+  "package_id": "com.mattprice.pokerodds",
+  "name": "Poker Odds",
+  "creator_name": "Matt Price",
+  "tagline": "Gives your hand odds when playing Texas Holdem",
+  "icon": "prod/com.mattprice.pokerodds/icons/a5/86de2a2a7bdb5803bc08abeb49a159.svg"
+ },
+ "com.thomas.photos": {
+  "package_id": "com.thomas.photos",
+  "name": "Photos",
+  "creator_name": "ThomasHopstaken",
+  "tagline": "App to display your favorite photos and albums",
+  "icon": "prod/com.thomas.photos/icons/80/b2513cd65d5b5cbf89c5271db5f4eb.svg"
+ },
+ "com.jg.shoplist": {
+  "package_id": "com.jg.shoplist",
+  "name": "PasteList",
+  "creator_name": "Code Truck sp. z o.o.",
+  "tagline": "Got message with shopping list? Just copy paste it",
+  "icon": "prod/com.jg.shoplist/icons/87/9fc132d68ef1e552a8b32ee5b0c3c1.svg"
+ },
+ "de.janjaap.powerslides": {
+  "package_id": "de.janjaap.powerslides",
+  "name": "Powerslides",
+  "creator_name": "JanJaap.de",
+  "tagline": "Hands-Free Presentations made easy",
+  "icon": "prod/de.janjaap.powerslides/icons/f9/364c1262dc048e5280d340f9d25b0f.svg"
+ },
+ "app.audiencecue.g2": {
+  "package_id": "app.audiencecue.g2",
+  "name": "Audience QA Cue",
+  "creator_name": "TheBilpin",
+  "tagline": "Live audience questions on your G2",
+  "icon": "prod/app.audiencecue.g2/icons/ee/4728e8afed4cd5c036f46ea6fb5a09.svg"
+ },
+ "de.marcel.airportquiz": {
+  "package_id": "de.marcel.airportquiz",
+  "name": "Aviation Quiz",
+  "creator_name": "Marcel",
+  "tagline": "Think you know your airports? Airport Quiz flashes",
+  "icon": "prod/de.marcel.airportquiz/icons/e2/9320d1f31e99f3c342b6558e6b1b7e.svg"
+ },
+ "com.taraweehcompanion.g2": {
+  "package_id": "com.taraweehcompanion.g2",
+  "name": "Quran Companion",
+  "creator_name": "AB Nasim",
+  "tagline": "Real-time Quran verse translation for Even G2.",
+  "icon": "prod/com.taraweehcompanion.g2/icons/51/b36e7bf530be8abbc9a17e3e7041a2.svg"
+ },
+ "live.playthis.playthislive": {
+  "package_id": "live.playthis.playthislive",
+  "name": "Song Request Queue",
+  "creator_name": "Katazui",
+  "tagline": "Your DJ request queue, right in your line of sight",
+  "icon": "prod/live.playthis.playthislive/icons/56/ad1872dc631b617ef359e9fd85027b.svg"
+ },
+ "com.daisuke.evenvocabquiz": {
+  "package_id": "com.daisuke.evenvocabquiz",
+  "name": "VocaTap Quiz",
+  "creator_name": "Daisuke Matsuoka",
+  "tagline": "English-Japanese vocab quiz / \u82f1\u5358\u8a9e3\u629e\u30af\u30a4\u30ba",
+  "icon": "prod/com.daisuke.evenvocabquiz/icons/07/716a99b75b85a48c592a23349cf48a.svg"
+ },
+ "com.noor.quran": {
+  "package_id": "com.noor.quran",
+  "name": "Noor Quran",
+  "creator_name": "Dr. Al Husari",
+  "tagline": "Noor Quran",
+  "icon": "prod/com.noor.quran/icons/48/72bc1b2b6761a8bde99150d6257eb1.svg"
+ },
+ "com.rakan.rediris": {
+  "package_id": "com.rakan.rediris",
+  "name": "Red Iris",
+  "creator_name": "R.H",
+  "tagline": "Send Http Request to Node-Red or custom scripts",
+  "icon": "prod/com.rakan.rediris/icons/eb/717fee6925e6f4b2a5b3dd2ea18339.svg"
+ },
+ "com.niwri.novelreaderofficial": {
+  "package_id": "com.niwri.novelreaderofficial",
+  "name": "Webnovel Reader",
+  "creator_name": "Niwri",
+  "tagline": "EPUB Reader for web novel readers",
+  "icon": "prod/com.niwri.novelreaderofficial/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.patrickjosephdailey.passage": {
+  "package_id": "com.patrickjosephdailey.passage",
+  "name": "Passage Reader",
+  "creator_name": "Patrick Dailey",
+  "tagline": "Reading One Passage at a Time",
+  "icon": "prod/com.patrickjosephdailey.passage/icons/25/66d66797b011bae06dd52365b3bf2d.svg"
+ },
+ "com.bigdra50.erarticlereader": {
+  "package_id": "com.bigdra50.erarticlereader",
+  "name": "ER Article Reader",
+  "creator_name": "bigdra",
+  "tagline": "ER Article Reader",
+  "icon": "prod/com.bigdra50.erarticlereader/icons/8f/5eb694fa95e8d532f7a711f34b59bc.svg"
+ },
+ "com.aurafriday.rsvpspeedreader": {
+  "package_id": "com.aurafriday.rsvpspeedreader",
+  "name": "RSVP Speed Reader",
+  "creator_name": "Chris Drake",
+  "tagline": "Read any text one word at a time, at your speed",
+  "icon": "prod/com.aurafriday.rsvpspeedreader/icons/ab/a68d73d68b958570d5dfd0e250d22c.svg"
+ },
+ "com.marcel.rainforecast": {
+  "package_id": "com.marcel.rainforecast",
+  "name": "Rain Forecast",
+  "creator_name": "Marcel",
+  "tagline": "Minute-by-minute rain windows: when rain starts",
+  "icon": "prod/com.marcel.rainforecast/icons/b6/d9773f9283255d5179ebd329ceed37.svg"
+ },
+ "com.brandonstevens.sentinelops": {
+  "package_id": "com.brandonstevens.sentinelops",
+  "name": "Sentinel Ops",
+  "creator_name": "Brandon Stevens",
+  "tagline": "Offline IT security toolkit for G2 & R1",
+  "icon": "prod/com.brandonstevens.sentinelops/icons/0f/198f61a9de76c3e82f7255db41e353.svg"
+ },
+ "com.saqsaq.singwithyou": {
+  "package_id": "com.saqsaq.singwithyou",
+  "name": "Sing with You",
+  "creator_name": "saqsaq",
+  "tagline": "Look up. Sing along.",
+  "icon": "prod/com.saqsaq.singwithyou/icons/fd/6947bf89b37354af0e07fb19d9208a.svg"
+ },
+ "com.keentune.review": {
+  "package_id": "com.keentune.review",
+  "name": "Keentune Study",
+  "creator_name": "SportaApp LLC",
+  "tagline": "Master 170+ skills. Practice or read, hands-free.",
+  "icon": "prod/com.keentune.review/icons/81/22b26bf52a497357cecb9dc03c1b5b.svg"
+ },
+ "com.musiscore.hud": {
+  "package_id": "com.musiscore.hud",
+  "name": "Musical Score HUD",
+  "creator_name": "Opin Sky",
+  "tagline": "Score on your eyes",
+  "icon": "prod/com.musiscore.hud/icons/8e/485b227dbec5a1eb3f34f24860184b.svg"
+ },
+ "app.sayvi": {
+  "package_id": "app.sayvi",
+  "name": "Sayvi",
+  "creator_name": "Dmytro Sergeyev",
+  "tagline": "Listens to conversation, suggests what to say",
+  "icon": "prod/app.sayvi/icons/80/eaebfe4b8632df56f0f70c5a1434a9.svg"
+ },
+ "com.example.evenhubtimer": {
+  "package_id": "com.example.evenhubtimer",
+  "name": "Simple Timer",
+  "creator_name": "tomoki",
+  "tagline": "Timer",
+  "icon": "prod/com.example.evenhubtimer/icons/27/287d3c7f16c63177bc1668a7a60d86.svg"
+ },
+ "net.tofubox.g2demo": {
+  "package_id": "net.tofubox.g2demo",
+  "name": "Transit Switzerland",
+  "creator_name": "Tofubox",
+  "tagline": "Train schedule in Switzerland",
+  "icon": "prod/net.tofubox.g2demo/icons/ea/2761e1c494167e7e32b215f3bffdbb.svg"
+ },
+ "com.rogertang.g2translator": {
+  "package_id": "com.rogertang.g2translator",
+  "name": "Swahili to Chinese",
+  "creator_name": "ruize tang",
+  "tagline": "translate Swahili to Chinese",
+  "icon": "prod/com.rogertang.g2translator/icons/53/72085d82c5546fdfb7cf5d96966c49.svg"
+ },
+ "com.theonlydoublee.tesla": {
+  "package_id": "com.theonlydoublee.tesla",
+  "name": "Tesla Controls",
+  "creator_name": "TheOnlyDoubleE",
+  "tagline": "Free Tesla status and controls from your glasses",
+  "icon": "prod/com.theonlydoublee.tesla/icons/b3/436804f60f13df01b4887ae3e17a44.svg"
+ },
+ "com.example.teamsg2": {
+  "package_id": "com.example.teamsg2",
+  "name": "Teams no G2",
+  "creator_name": "Thiago Arnoni",
+  "tagline": "Teams no G2",
+  "icon": "prod/com.example.teamsg2/icons/cd/485bea8af1773347a1d6f947633186.svg"
+ },
+ "com.trexoft.praytimes": {
+  "package_id": "com.trexoft.praytimes",
+  "name": "Pray Times",
+  "creator_name": "Trexoft",
+  "tagline": "Pray times on your glasses",
+  "icon": "prod/com.trexoft.praytimes/icons/7a/832cc9add055dc2e44cb61d73694f8.svg"
+ },
+ "dev.mediato.notionultimatebrain": {
+  "package_id": "dev.mediato.notionultimatebrain",
+  "name": "Ultimate Brain (GTD)",
+  "creator_name": "Matheus Hofstede",
+  "tagline": "Notion's Ultimate Brain UI for Even Realities G2",
+  "icon": "prod/dev.mediato.notionultimatebrain/icons/3f/90d1df6e82513e3a178ef233421856.svg"
+ },
+ "com.example.evengotransit": {
+  "package_id": "com.example.evengotransit",
+  "name": "GOTrain/UPX Schedule",
+  "creator_name": "Sam Leung",
+  "tagline": "A GO Transit & Union Pearson Express Schedule",
+  "icon": "prod/com.example.evengotransit/icons/b1/5d06c00fdd1c76dc92552d7f036968.svg"
+ },
+ "com.marcoschwaer.unifi4g2": {
+  "package_id": "com.marcoschwaer.unifi4g2",
+  "name": "UniFi4G2",
+  "creator_name": "Marco Schwaer",
+  "tagline": "UniFi status & network controls for Even G2",
+  "icon": "prod/com.marcoschwaer.unifi4g2/icons/0f/5199a1a602ccdd75d16e139e45269a.svg"
+ },
+ "com.matt.g2upbank": {
+  "package_id": "com.matt.g2upbank",
+  "name": "G2 Up Bank (AU)",
+  "creator_name": "Matt Strachan",
+  "tagline": "Connect to the Up Banking API to load your balance",
+  "icon": "prod/com.matt.g2upbank/icons/8f/9da999cd77c36a45413c731e005426.svg"
+ },
+ "info.kaatz.usclocks": {
+  "package_id": "info.kaatz.usclocks",
+  "name": "US Clocks",
+  "creator_name": "Christian Kaatz",
+  "tagline": "Check current time on all US timezones at once",
+  "icon": "prod/info.kaatz.usclocks/icons/da/ff9d27fac86e030bbdd963d4d6f006.svg"
+ },
+ "co.untann.ultradashboard": {
+  "package_id": "co.untann.ultradashboard",
+  "name": "Ultra DashBoard",
+  "creator_name": "UnTann",
+  "tagline": "Always-on HUD: clock, weather, calendar & more",
+  "icon": "prod/co.untann.ultradashboard/icons/f2/402205d5b271187ba6a4606e0c2c03.svg"
+ },
+ "me.jaspr.evenv2ex": {
+  "package_id": "me.jaspr.evenv2ex",
+  "name": "V2EX",
+  "creator_name": "JasprW",
+  "tagline": "Browse V2EX threads on smart glasses",
+  "icon": "prod/me.jaspr.evenv2ex/icons/6d/526731ef551e4017b382d825bd09f6.svg"
+ },
+ "com.joewypior.volumemeter": {
+  "package_id": "com.joewypior.volumemeter",
+  "name": "Volume Meter",
+  "creator_name": "Joel Wypior",
+  "tagline": "Live Volume Meter based on the glasses' mic",
+  "icon": "prod/com.joewypior.volumemeter/icons/2b/75e0faab5f86921225f81ecaa45cd0.svg"
+ },
+ "com.g2photo.viewer": {
+  "package_id": "com.g2photo.viewer",
+  "name": "G2 Photo Viewer",
+  "creator_name": "KOKATO Labs",
+  "tagline": "View and customize photos on your Even G2 glasses",
+  "icon": "prod/com.g2photo.viewer/icons/44/9e53dcadd8a650210f529c26e6d253.svg"
+ },
+ "com.vinechart.g2": {
+  "package_id": "com.vinechart.g2",
+  "name": "VineChart G2",
+  "creator_name": "Soren Black",
+  "tagline": "VineChart - The Live Amazon Vine Tracker",
+  "icon": "prod/com.vinechart.g2/icons/ad/d0eda485ec2689999a4ffe530da1dd.svg"
+ },
+ "com.nous.velivert": {
+  "package_id": "com.nous.velivert",
+  "name": "V\u00e9livert G2",
+  "creator_name": "Gael Abegg Gauthey",
+  "tagline": "trouver la station  V\u00e9livert  la plus proche",
+  "icon": "prod/com.nous.velivert/icons/1a/8c292d880b001e5ae5e4e2450e9d19.svg"
+ },
+ "com.example.vitranslator": {
+  "package_id": "com.example.vitranslator",
+  "name": "Trans VN Subtitles",
+  "creator_name": "LamKa Spatial XR Lab",
+  "tagline": "D\u1ecbch h\u1ed9i tho\u1ea1i ti\u1ebfng Anh sang Vi\u1ec7t th\u1eddi gian th\u1ef1c",
+  "icon": "prod/com.example.vitranslator/icons/91/e386bd3b8928c606bc9fa475e44ccc.svg"
+ },
+ "com.esteban.walkietalkiepro": {
+  "package_id": "com.esteban.walkietalkiepro",
+  "name": "Walkie Talkie Pro",
+  "creator_name": "Anh Nguyen",
+  "tagline": "Walkie talkie on your glasses",
+  "icon": "prod/com.esteban.walkietalkiepro/icons/da/b6b0e8d965ffd168b8725d07a5b7d7.svg"
+ },
+ "fm.kimizuka.windowrunner": {
+  "package_id": "fm.kimizuka.windowrunner",
+  "name": "Window Runner",
+  "creator_name": "kimizuka",
+  "tagline": "Turn your train window into a tiny adventure.",
+  "icon": "prod/fm.kimizuka.windowrunner/icons/97/c48d55ec9406724098f173bc14c65f.svg"
+ },
+ "io.thomas.g2writerpro": {
+  "package_id": "io.thomas.g2writerpro",
+  "name": "G2 Writer Pro",
+  "creator_name": "DK-AR",
+  "tagline": "A fully fledged text editor / writers program.",
+  "icon": "prod/io.thomas.g2writerpro/icons/de/09e15409e5e75fbb05669bd03ce6d2.svg"
+ },
+ "com.razkom.wordlens": {
+  "package_id": "com.razkom.wordlens",
+  "name": "WordLens",
+  "creator_name": "RAZKOM",
+  "tagline": "Guess the 5 letter word, and earn your streak",
+  "icon": "prod/com.razkom.wordlens/icons/af/8833179b8651a20f19f54348fe0f37.svg"
+ },
+ "com.jcrosario.weatherradar": {
+  "package_id": "com.jcrosario.weatherradar",
+  "name": "Weather Radar",
+  "creator_name": "Ario Media",
+  "tagline": "Satellite-powered precision weather radar",
+  "icon": "prod/com.jcrosario.weatherradar/icons/55/854b19c6423a819d164ec1fb912266.svg"
+ },
+ "com.sommohapatra.g2twitter": {
+  "package_id": "com.sommohapatra.g2twitter",
+  "name": "X",
+  "creator_name": "Som Mohapatra",
+  "tagline": "Scroll your X feed on G2 (unaffiliated with X)",
+  "icon": "prod/com.sommohapatra.g2twitter/icons/ad/3386c56e57f39909a427cb2f6bd847.svg"
+ },
+ "com.xogame.glasses": {
+  "package_id": "com.xogame.glasses",
+  "name": "XO Game",
+  "creator_name": "Pavan N",
+  "tagline": "Classic Tic-Tac-Toe for Even Realities G2.",
+  "icon": "prod/com.xogame.glasses/icons/4b/18aa480fa8adb964452c1100e922bb.svg"
+ },
+ "com.xenohud.app": {
+  "package_id": "com.xenohud.app",
+  "name": "XenoHUD",
+  "creator_name": "Cool HUD",
+  "tagline": "Something is moving. Good luck.",
+  "icon": "prod/com.xenohud.app/icons/19/15f67a535611691e34a4f4e1af3098.svg"
+ },
+ "com.vsx.pickleballscore": {
+  "package_id": "com.vsx.pickleballscore",
+  "name": "vs.X Pickleball",
+  "creator_name": "KOKATO Labs",
+  "tagline": "Pickleball scores, serves and timers at a glance.",
+  "icon": "prod/com.vsx.pickleballscore/icons/30/75887c5383ddac786186320dae1c7d.svg"
+ },
+ "com.vsx.matchclock4v4": {
+  "package_id": "com.vsx.matchclock4v4",
+  "name": "vs.X 4v4 Match Clock",
+  "creator_name": "KOKATO Labs",
+  "tagline": "4v4 match timer and scoreboard for Even G2",
+  "icon": "prod/com.vsx.matchclock4v4/icons/31/6c84ee38cdc0403896dcfe7430f3a7.svg"
+ },
+ "de.jensewering.nextcloudnotes": {
+  "package_id": "de.jensewering.nextcloudnotes",
+  "name": "Nextcloud Notes",
+  "creator_name": "BulletCatcher",
+  "tagline": "Notes App for NextCloud/WebDav.",
+  "icon": "prod/de.jensewering.nextcloudnotes/icons/91/2ebce1dff40e020a5cfab4ba309bf9.svg"
+ },
+ "com.secretcmk.ytcaptions": {
+  "package_id": "com.secretcmk.ytcaptions",
+  "name": "YT Captions",
+  "creator_name": "CMK",
+  "tagline": "YouTube captions, now in your line of sight.",
+  "icon": "prod/com.secretcmk.ytcaptions/icons/60/030f036cc0a2569896e43badaa4374.svg"
+ },
+ "com.threemintimer.whydidyoulook": {
+  "package_id": "com.threemintimer.whydidyoulook",
+  "name": "Why Did You Look",
+  "creator_name": "3mintimer",
+  "tagline": "\u6c17\u3065\u304d\u3092\u58f0\u3067\u6b8b\u3059 / Give your curiosity a voice.",
+  "icon": "prod/com.threemintimer.whydidyoulook/icons/47/4286d893f33bedc74f257c9c2c8088.svg"
+ },
+ "com.xuyaowen.leveleye": {
+  "package_id": "com.xuyaowen.leveleye",
+  "name": "Level Eye",
+  "creator_name": "Yaowen Xu",
+  "tagline": "Your eyes are the level.",
+  "icon": "prod/com.xuyaowen.leveleye/icons/b2/ace083cfe11aa4e94dbab1c40be7ea.svg"
+ },
+ "com.subwaylens.app": {
+  "package_id": "com.subwaylens.app",
+  "name": "SubwayLens",
+  "creator_name": "Steven Lao",
+  "tagline": "NYC Subway arrivals on your Even Realities Glasses",
+  "icon": "prod/com.subwaylens.app/icons/f3/aabb2bfd65e9423eba1b510876ee64.svg"
+ },
+ "uscabayaosj.daily.examen.app": {
+  "package_id": "uscabayaosj.daily.examen.app",
+  "name": "Daily Examen",
+  "creator_name": "Ulysses Cabayao",
+  "tagline": "The Ignatian Examen on your glasses",
+  "icon": "prod/uscabayaosj.daily.examen.app/icons/1e/b560d36038fdced5a463c4426a0d59.svg"
+ },
+ "com.naonari.inthezone": {
+  "package_id": "com.naonari.inthezone",
+  "name": "In the Zone",
+  "creator_name": "N. Tanimoto",
+  "tagline": "Use it when you want to be in the zone",
+  "icon": "prod/com.naonari.inthezone/icons/ba/375ad371fbfbb7fd4167909d1e02de.svg"
+ },
+ "com.simplezametki.g2notes": {
+  "package_id": "com.simplezametki.g2notes",
+  "name": "SimpleZam",
+  "creator_name": "Stanislav Oreshko",
+  "tagline": "SimpleZam",
+  "icon": "prod/com.simplezametki.g2notes/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.hiro.breathg2": {
+  "package_id": "com.hiro.breathg2",
+  "name": "ZEN Breath",
+  "creator_name": "Hiro",
+  "tagline": "It\u2019s an app that guides your breathing to help you",
+  "icon": "prod/com.hiro.breathg2/icons/a6/85e000dff608c0288c73730326233b.svg"
+ },
+ "com.zodiacranking.app": {
+  "package_id": "com.zodiacranking.app",
+  "name": "Zodiac Ranking",
+  "creator_name": "osuke",
+  "tagline": "Today's fortune at a glance",
+  "icon": "prod/com.zodiacranking.app/icons/32/3fa02fa0890359ac3a02295c00f141.svg"
+ },
+ "com.strikezone.app": {
+  "package_id": "com.strikezone.app",
+  "name": "StrikeZone",
+  "creator_name": "Steven Lao",
+  "tagline": "Broadcast quality pitch data while at the game!",
+  "icon": "prod/com.strikezone.app/icons/cc/ed9c237624cfeae7954317df5f139f.svg"
+ },
+ "com.catofduty.azanotes": {
+  "package_id": "com.catofduty.azanotes",
+  "name": "AZA Notes",
+  "creator_name": "Alexey Z",
+  "tagline": "Easy notes organization with import/export",
+  "icon": "prod/com.catofduty.azanotes/icons/4e/207742c2238ca97e767f7e954b1545.svg"
+ },
+ "com.reck1355.hermes00": {
+  "package_id": "com.reck1355.hermes00",
+  "name": "Hermes 00",
+  "creator_name": "Reck1355",
+  "tagline": "Hermes companion app",
+  "icon": "prod/com.reck1355.hermes00/icons/dc/7c45a0906c856f873ab3f4856ba7b0.svg"
+ },
+ "net.walm.connectg2": {
+  "package_id": "net.walm.connectg2",
+  "name": "CF Connect 2026",
+  "creator_name": "Andreas W\u00e5lm",
+  "tagline": "Cloudflare Connect 2026 - All Sessions",
+  "icon": "prod/net.walm.connectg2/icons/c6/f66ea8a74ce356376a7f64e34b3b6c.svg"
+ },
+ "com.jeffxr.awe2026": {
+  "package_id": "com.jeffxr.awe2026",
+  "name": "AWE 2026 Guide",
+  "creator_name": "jbreugelmans",
+  "tagline": "AWE 2026: sessions, expo, and speakers info",
+  "icon": "prod/com.jeffxr.awe2026/icons/60/8ad2e4388d2de7601d8860ba95964b.svg"
+ },
+ "com.marcelspringer.konaraceday": {
+  "package_id": "com.marcelspringer.konaraceday",
+  "name": "Ironman Kona 2026",
+  "creator_name": "Marcel",
+  "tagline": "Ironman Kona World Champs: countdown, news, Top 10",
+  "icon": "prod/com.marcelspringer.konaraceday/icons/88/1dc0fee06b1cb5d6692acc15d5136f.svg"
+ },
+ "com.weirdrebel.burst107": {
+  "package_id": "com.weirdrebel.burst107",
+  "name": "107 Burst",
+  "creator_name": "Weird Rebel",
+  "tagline": "Quick Part 107 drone exam practice on your glasses",
+  "icon": "prod/com.weirdrebel.burst107/icons/02/9f9d8619ebc7dbec8dcc502751c23c.svg"
+ },
+ "de.rasche.practica2026": {
+  "package_id": "de.rasche.practica2026",
+  "name": "Practica  2026",
+  "creator_name": "Florian Rasche",
+  "tagline": "Organisation der Practica-Vortr\u00e4ge",
+  "icon": "prod/de.rasche.practica2026/icons/c3/0b11e6ae4dc6f0206aa03bed9522e8.svg"
+ },
+ "uk.g2grid.f1": {
+  "package_id": "uk.g2grid.f1",
+  "name": "G2Grid F1",
+  "creator_name": "Ian Holland",
+  "tagline": "F1 in your G2",
+  "icon": "prod/uk.g2grid.f1/icons/ae/13416b27c6e5761e0fad90bd7142c2.svg"
+ },
+ "com.thomas.f1": {
+  "package_id": "com.thomas.f1",
+  "name": "F1",
+  "creator_name": "ThomasHopstaken",
+  "tagline": "Formula 1 calendar, standings, results and more!",
+  "icon": "prod/com.thomas.f1/icons/44/6bc3d4023119d00a047bf622392157.svg"
+ },
+ "com.jmdev.memor1input4": {
+  "package_id": "com.jmdev.memor1input4",
+  "name": "Note by R1 ring",
+  "creator_name": "enji0001",
+  "tagline": "R1 ring input (  STT,  Morse, Character )",
+  "icon": "prod/com.jmdev.memor1input4/icons/12/25283bfccd5c7ecfc98ff96a4684bc.svg"
+ },
+ "com.track17.g2parcels": {
+  "package_id": "com.track17.g2parcels",
+  "name": "17track",
+  "creator_name": "Stanislav Oreshko",
+  "tagline": "Track your parcels on G2",
+  "icon": "prod/com.track17.g2parcels/icons/94/2a10b5bb30cf8d71cabb03f12777d2.svg"
+ },
+ "com.serocash.evenpass": {
+  "package_id": "com.serocash.evenpass",
+  "name": "2Factor",
+  "creator_name": "Christian M\u00f6ller",
+  "tagline": "OTP codes right on your G2",
+  "icon": "prod/com.serocash.evenpass/icons/1e/934ddd0ad25929a9828225b5291c98.svg"
+ },
+ "com.swarm.cs2hud": {
+  "package_id": "com.swarm.cs2hud",
+  "name": "CS2 HUD",
+  "creator_name": "Hampton Design",
+  "tagline": "HUD for Counter-Strike: 2 showing health, ammo etc",
+  "icon": "prod/com.swarm.cs2hud/icons/31/4dea34cfe025967671ce8c075957ca.svg"
+ },
+ "com.hamada.g2telegram": {
+  "package_id": "com.hamada.g2telegram",
+  "name": "G2 Telegram Viewer",
+  "creator_name": "MichH",
+  "tagline": "Read Telegram on Even G2",
+  "icon": "prod/com.hamada.g2telegram/icons/b4/8d550023eb0c978134bb42ae36ef7f.svg"
+ },
+ "com.loreglasslabs.g2mentor": {
+  "package_id": "com.loreglasslabs.g2mentor",
+  "name": "G2 Mentor",
+  "creator_name": "Loreglass Labs",
+  "tagline": "a heads-up copilot for building on the Even G2s",
+  "icon": "prod/com.loreglasslabs.g2mentor/icons/71/4aefee5e28a0843cb6489263b9de5b.svg"
+ },
+ "how.raj.t3g2": {
+  "package_id": "how.raj.t3g2",
+  "name": "t3code",
+  "creator_name": "Raj Sharma",
+  "tagline": "Pinned T3 threads, live, with voice replies",
+  "icon": "prod/how.raj.t3g2/icons/1d/0de42748b9bb0d9887d8b88a1036f1.svg"
+ },
+ "com.t3code.g2": {
+  "package_id": "com.t3code.g2",
+  "name": "T3 Code",
+  "creator_name": "Caio Justo",
+  "tagline": "T3 Code",
+  "icon": "prod/com.t3code.g2/icons/70/94d7e257562d2b66c564465904ed94.svg"
+ },
+ "io.github.gerdums.t3glasses": {
+  "package_id": "io.github.gerdums.t3glasses",
+  "name": "T3 Glasses",
+  "creator_name": "Gareth Matson",
+  "tagline": "Connects to t3 Code",
+  "icon": "prod/io.github.gerdums.t3glasses/icons/19/fc906208ca4f082a546ad19d333bb6.svg"
+ },
+ "glass.quiet.klipperglance": {
+  "package_id": "glass.quiet.klipperglance",
+  "name": "Klipper Glance",
+  "creator_name": "Alfred Aigner",
+  "tagline": "Your 3D printer's progress at a glance.",
+  "icon": "prod/glass.quiet.klipperglance/icons/de/7fc63922ee5c710dd98aede1bbca4f.svg"
+ },
+ "com.plateau.mvt.g2preview": {
+  "package_id": "com.plateau.mvt.g2preview",
+  "name": "PLATEAU MVT VIEW",
+  "creator_name": "Kurabara",
+  "tagline": "3D viewer for PLATEAU buildings and MVT zoning.",
+  "icon": "prod/com.plateau.mvt.g2preview/icons/e3/2fc4b19a915823f183b6d0a1c272cf.svg"
+ },
+ "com.timb.klipkommander": {
+  "package_id": "com.timb.klipkommander",
+  "name": "KlipKommander",
+  "creator_name": "Doomba",
+  "tagline": "Controls Klipper based 3D printers. On yo face.",
+  "icon": "prod/com.timb.klipkommander/icons/2b/2e0247ffe888b73c31ade70d8f5e8a.svg"
+ },
+ "com.jay.g2nihongo": {
+  "package_id": "com.jay.g2nihongo",
+  "name": "\uc77c\ubcf8\uc5b4 \uae30\ucd08",
+  "creator_name": "FourJAY",
+  "tagline": "\ud788\ub77c\uac00\ub098\u00b7\uac00\ud0c0\uce74\ub098\ubd80\ud130 \uae30\ucd08 \ub2e8\uc5b4\uae4c\uc9c0 \u2014 \ud50c\ub798\uc2dc\uce74\ub4dc\uc640 4\uc9c0\uc120\ub2e4",
+  "icon": "prod/com.jay.g2nihongo/icons/60/6c312bf25c15962ca21ed71e78884f.svg"
+ },
+ "com.vinpavan.mastermind": {
+  "package_id": "com.vinpavan.mastermind",
+  "name": "Mastermind",
+  "creator_name": "Pavan N",
+  "tagline": "Game to Crack the secret 4-digit code",
+  "icon": "prod/com.vinpavan.mastermind/icons/d1/96d028e9b954c3895d8fdaec44b855.svg"
+ },
+ "dev.typester.checkin": {
+  "package_id": "dev.typester.checkin",
+  "name": "Checkin",
+  "creator_name": "Daisuke Murase",
+  "tagline": "Check in to Swarm, hands-free.",
+  "icon": "prod/dev.typester.checkin/icons/12/4c12cb47fe84023988238d3fb6046f.svg"
+ },
+ "company.takashi.make15": {
+  "package_id": "company.takashi.make15",
+  "name": "Make\u246e",
+  "creator_name": "takashicompany",
+  "tagline": "A 2048-style puzzle game for G2",
+  "icon": "prod/company.takashi.make15/icons/13/7a86b4935fd73bfefb4449e007bdad.svg"
+ },
+ "com.glasstransit.app": {
+  "package_id": "com.glasstransit.app",
+  "name": "Glass Transit 511",
+  "creator_name": "Mark Fogle",
+  "tagline": "Provides transit directions for BART and SF Muni",
+  "icon": "prod/com.glasstransit.app/icons/e6/3ddc8253351ef7ad3d3a99b586ba54.svg"
+ },
+ "com.ed1868.fortune50": {
+  "package_id": "com.ed1868.fortune50",
+  "name": "Fortune 50",
+  "creator_name": "hwek",
+  "tagline": "Fortune cookie wisdom on your Even Realities G2 gl",
+  "icon": "prod/com.ed1868.fortune50/icons/c9/db3f21c3cf74c3f86750c8ae2649be.svg"
+ },
+ "com.mannandmachine.glint5": {
+  "package_id": "com.mannandmachine.glint5",
+  "name": "Glint5",
+  "creator_name": "Mann & Machine",
+  "tagline": "A daily five-letter puzzle in your line of sight.",
+  "icon": "prod/com.mannandmachine.glint5/icons/ac/ac0057ee4490e04d66b90aa7e42724.svg"
+ },
+ "com.scoffen.app": {
+  "package_id": "com.scoffen.app",
+  "name": "Schwarzes Caf\u00e9 offen",
+  "creator_name": "Bj\u00f6rn Birkholz",
+  "tagline": "Shows the next 5 opening times for Schwarzes Caf\u00e9",
+  "icon": "prod/com.scoffen.app/icons/e1/93f41955024da44556ae1b187dfe9a.svg"
+ },
+ "com.atm.glasscaption": {
+  "package_id": "com.atm.glasscaption",
+  "name": "Glass Caption",
+  "creator_name": "ATM",
+  "tagline": "Turn hearing into sight with 5 caption sizes.",
+  "icon": "prod/com.atm.glasscaption/icons/32/ba8923eee8d6331d64b5c054e3e4d6.svg"
+ },
+ "net.blue.paymeter": {
+  "package_id": "net.blue.paymeter",
+  "name": "Pay Meter",
+  "creator_name": "6lue",
+  "tagline": "Watch your salary tick up in real time.",
+  "icon": "prod/net.blue.paymeter/icons/ec/71272e0a7df50b781222076fcfd97f.svg"
+ },
+ "com.jmdev.memor1input2": {
+  "package_id": "com.jmdev.memor1input2",
+  "name": "whats\u2011their\u2011face",
+  "creator_name": "enji0001",
+  "tagline": "Voiceprint recognition / Multilingual Ver. 1.9.6",
+  "icon": "prod/com.jmdev.memor1input2/icons/ef/0b0519f82ac1e076966ab2fd5a564d.svg"
+ },
+ "com.am7.livecast.lass": {
+  "package_id": "com.am7.livecast.lass",
+  "name": "live_cast",
+  "creator_name": "am7",
+  "tagline": "Web\u4e0a\u306e\u30b9\u30dd\u30fc\u30c4\u5b9f\u6cc1\u30c6\u30ad\u30b9\u30c8\u3092\u53d6\u5f97\u3057\u3001Even G2 \u30b0\u30e9\u30b9\u306b\u30ea\u30a2\u30eb\u30bf\u30a4\u30e0\u8868\u793a\u3059\u308b\u30a2\u30d7\u30ea\u3002",
+  "icon": "prod/com.am7.livecast.lass/icons/0a/6568e414cca143f22107ea59c3e1ee.svg"
+ },
+ "com.am7.githubglass": {
+  "package_id": "com.am7.githubglass",
+  "name": "github-glass",
+  "creator_name": "am7",
+  "tagline": "GitHub for Even G2",
+  "icon": "prod/com.am7.githubglass/icons/a1/c71ac22301d85325330079803919ae.svg"
+ },
+ "com.am7.webreader": {
+  "package_id": "com.am7.webreader",
+  "name": "WebReader",
+  "creator_name": "am7",
+  "tagline": "An app for reading web pages on Even G2 smart glas",
+  "icon": "prod/com.am7.webreader/icons/90/4ba2a7f1415d94eb8efc917af0dde1.svg"
+ },
+ "com.phipp.wandererspath": {
+  "package_id": "com.phipp.wandererspath",
+  "name": "Wanderers Path",
+  "creator_name": "Caleb Phipps",
+  "tagline": "A retro 8-bit D&D adventure for Even G2. Play as a",
+  "icon": "prod/com.phipp.wandererspath/icons/22/c25a8528c31bd9ad008373d0297c76.svg"
+ },
+ "com.banshakuzukan.hud": {
+  "package_id": "com.banshakuzukan.hud",
+  "name": "\u6669\u914c\u56f3\u9451 HUD",
+  "creator_name": "nanogram, llc.",
+  "tagline": "\u6669\u914c\u56f3\u9451\u516c\u5f0f\u3002\u9298\u67c4\u540d\u3092\u8a71\u3059\u3060\u3051\u30028,000\u9298\u67c4\u8d85\u306e\u6669\u914c\u56f3\u9451\u304c\u76ee\u306e\u524d\u306b\u958b\u304f\u3001\u58f0\u3067\u5f15\u304f\u9152\u306e\u8f9e\u5178\u3002",
+  "icon": "prod/com.banshakuzukan.hud/icons/45/56e2315f7d47d0120d644f4356299c.svg"
+ },
+ "com.redblue.todolens": {
+  "package_id": "com.redblue.todolens",
+  "name": "TodoLens",
+  "creator_name": "@tanukichi248",
+  "tagline": "View and add Todoist tasks by voice on smart glass",
+  "icon": "prod/com.redblue.todolens/icons/09/e07b8a8454276886d7393126e05b16.svg"
+ },
+ "com.colli.even.g2dashboard": {
+  "package_id": "com.colli.even.g2dashboard",
+  "name": "My G2 Dashboard",
+  "creator_name": "ColPar28",
+  "tagline": "New dashboard",
+  "icon": "prod/com.colli.even.g2dashboard/icons/b6/3f3d93dcc0fc64d8c5af1e3e9e2e30.svg"
+ },
+ "com.pb208.evenhermes": {
+  "package_id": "com.pb208.evenhermes",
+  "name": "Hermes Lens",
+  "creator_name": "Pb-208",
+  "tagline": "Control Your Hermes via Glasses",
+  "icon": "prod/com.pb208.evenhermes/icons/92/1bf1a7e4d3ec8db160e440d91538ca.svg"
+ },
+ "cl.icodeart.bible": {
+  "package_id": "cl.icodeart.bible",
+  "name": "Biblia espa\u00f1ol",
+  "creator_name": "Mat\u00edas Baeza",
+  "tagline": "Biblia en espa\u00f1ol \u2014 RV1960 y NTV",
+  "icon": "prod/cl.icodeart.bible/icons/29/7737f193d6a655a0a09e4edcd5a7f6.svg"
+ },
+ "com.evenrealities.prlens": {
+  "package_id": "com.evenrealities.prlens",
+  "name": "PR Lens",
+  "creator_name": "VTorres09",
+  "tagline": "Open GitHub pull requests on your lens",
+  "icon": "prod/com.evenrealities.prlens/icons/4c/cb250a910a83e79361ecefd65262c2.svg"
+ },
+ "com.sterriar.babytap": {
+  "package_id": "com.sterriar.babytap",
+  "name": "BabyTap",
+  "creator_name": "1109029",
+  "tagline": "Log baby feeding, diaper & sleep on your glasses",
+  "icon": "prod/com.sterriar.babytap/icons/c6/e1f0afa4959523c610570a711694e6.svg"
+ },
+ "com.gorilladoll.voicebridge": {
+  "package_id": "com.gorilladoll.voicebridge",
+  "name": "Voice Bridge",
+  "creator_name": "https://jojingyu1994.gith",
+  "tagline": "Ask your own AI endpoint from your G2",
+  "icon": "prod/com.gorilladoll.voicebridge/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.ryanm.clearlist": {
+  "package_id": "com.ryanm.clearlist",
+  "name": "Checklist",
+  "creator_name": "rmerc495",
+  "tagline": "Your checklists, right before your eyes.",
+  "icon": "prod/com.ryanm.clearlist/icons/61/434a5e8557d6adb98865ffc050fb9d.svg"
+ },
+ "com.speechslide.g2script": {
+  "package_id": "com.speechslide.g2script",
+  "name": "SpeechSlide AI",
+  "creator_name": "ARNE Technologies, Inc.",
+  "tagline": "Speaker notes for SpeechSlide AI on your G2",
+  "icon": "prod/com.speechslide.g2script/icons/5e/fba4c6399a6c628a969f57b747b73c.svg"
+ },
+ "com.constella.glasses": {
+  "package_id": "com.constella.glasses",
+  "name": "AI Second Brain",
+  "creator_name": "Constella App, Inc.",
+  "tagline": "Agent mode + smart meeting cues from your brain",
+  "icon": "prod/com.constella.glasses/icons/1a/70c4c2a4ff4cc9d86c7f252052bc97.svg"
+ },
+ "com.ownnewsgather.g2reader": {
+  "package_id": "com.ownnewsgather.g2reader",
+  "name": "AI Wire JP",
+  "creator_name": "Takumi Oda",
+  "tagline": "com.xiaotiantakumi.newswatch",
+  "icon": "prod/com.ownnewsgather.g2reader/icons/b5/154cb10f050568bdc8dfbaf50fb812.svg"
+ },
+ "com.example.airalertsukraine": {
+  "package_id": "com.example.airalertsukraine",
+  "name": "Air Alerts Ukraine",
+  "creator_name": "L_47",
+  "tagline": "A live Map of Alerts in Ukraine, with a side panel",
+  "icon": "prod/com.example.airalertsukraine/icons/b1/56d09ee012595d78668057579b84b2.svg"
+ },
+ "com.vlaevski.articlepublisher": {
+  "package_id": "com.vlaevski.articlepublisher",
+  "name": "Article Publisher",
+  "creator_name": "Ivan Vlaevski",
+  "tagline": "Draft and publish AI-powered WordPress posts",
+  "icon": "prod/com.vlaevski.articlepublisher/icons/75/f87f5dfda5d676491a44226fbc3c6a.svg"
+ },
+ "com.jurytan.twitchchat": {
+  "package_id": "com.jurytan.twitchchat",
+  "name": "Twitch Chat",
+  "creator_name": "jurytan",
+  "tagline": "Read your Twitch chat on your G2 glasses!",
+  "icon": "prod/com.jurytan.twitchchat/icons/e4/6bd393b8ed40e198aae4dffbb01ed5.svg"
+ },
+ "com.nanoclaw.chat": {
+  "package_id": "com.nanoclaw.chat",
+  "name": "NanoClaw Chat",
+  "creator_name": "Phil J",
+  "tagline": "Chat channel/client for nanoclaw on your glasses",
+  "icon": "prod/com.nanoclaw.chat/icons/0c/0a891febb3f014da01f9545f86e391.svg"
+ },
+ "com.kraken.glasschat": {
+  "package_id": "com.kraken.glasschat",
+  "name": "GlassChat",
+  "creator_name": "Noah",
+  "tagline": "An Even Reality Chat Plugin",
+  "icon": "prod/com.kraken.glasschat/icons/f5/587c067bcd5b19f7b08c560749680d.svg"
+ },
+ "tv.jaku.twitchchat": {
+  "package_id": "tv.jaku.twitchchat",
+  "name": "Twitch Chat",
+  "creator_name": "jaku",
+  "tagline": "Twitch chat viewer and moderation app for Even G2!",
+  "icon": "prod/tv.jaku.twitchchat/icons/1e/2a5f9eb90a81624915900e01ac3b74.svg"
+ },
+ "com.kaley.g2aichat": {
+  "package_id": "com.kaley.g2aichat",
+  "name": "AI Chat",
+  "creator_name": "Luo Zhung",
+  "tagline": "Your own AI chat. Claude, OpenAI or any endpoint.",
+  "icon": "prod/com.kaley.g2aichat/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.pasto.teleprompter": {
+  "package_id": "com.pasto.teleprompter",
+  "name": "Telepages",
+  "creator_name": "Eddie Knight",
+  "tagline": "Turn pages one by one instead of scrolling+Timer.",
+  "icon": "prod/com.pasto.teleprompter/icons/ce/d53a8fa0383cc6a4e88d6a490cb884.svg"
+ },
+ "com.demian.g2telegram": {
+  "package_id": "com.demian.g2telegram",
+  "name": "G2Telegram",
+  "creator_name": "Demian",
+  "tagline": "Quick Telegram messaging directly from your G2",
+  "icon": "prod/com.demian.g2telegram/icons/a9/249b2d50ab633d03d72af3cebc0d0b.svg"
+ },
+ "com.kwaki.g2": {
+  "package_id": "com.kwaki.g2",
+  "name": "Talks - Telegram",
+  "creator_name": "Red Sheep Studio",
+  "tagline": "Telegram messanger for your G2",
+  "icon": "prod/com.kwaki.g2/icons/bd/0f725470fb718d9fd30bb9169a2deb.svg"
+ },
+ "com.jalatif.telegram": {
+  "package_id": "com.jalatif.telegram",
+  "name": "TeleGlance",
+  "creator_name": "Abhinav Sharma",
+  "tagline": "Telegram For G2 glasses",
+  "icon": "prod/com.jalatif.telegram/icons/6b/f7838733a0b61b1ae7ce96c7c2989c.svg"
+ },
+ "com.nurwears.teleprompter": {
+  "package_id": "com.nurwears.teleprompter",
+  "name": "Arabic Teleprompter",
+  "creator_name": "magnificent",
+  "tagline": "Arabic Teleprompter",
+  "icon": "prod/com.nurwears.teleprompter/icons/5e/658070e9aacaaae11c84b8c0968de9.svg"
+ },
+ "com.eventicker.crypto": {
+  "package_id": "com.eventicker.crypto",
+  "name": "Crypto Ticker",
+  "creator_name": "TonyNL",
+  "tagline": "Crypto in your eye.",
+  "icon": "prod/com.eventicker.crypto/icons/b6/cfaa67e86873400533f1c65fb68997.svg"
+ },
+ "com.alphabuilderlab.cryptohud": {
+  "package_id": "com.alphabuilderlab.cryptohud",
+  "name": "Crypto HUD",
+  "creator_name": "alpphabuilderlab",
+  "tagline": "Crypto",
+  "icon": "prod/com.alphabuilderlab.cryptohud/icons/ca/ed03ca89be23b64619f7ac5c010665.svg"
+ },
+ "com.fpirpilidis.cryptoindex": {
+  "package_id": "com.fpirpilidis.cryptoindex",
+  "name": "Candles",
+  "creator_name": "Filippos Pirpilidis",
+  "tagline": "Live crypto charts and prices on your G2 glasses.",
+  "icon": "prod/com.fpirpilidis.cryptoindex/icons/f3/a20f508a80adc5e3295eb1921123b3.svg"
+ },
+ "com.mo.mymarkets": {
+  "package_id": "com.mo.mymarkets",
+  "name": "My Markets",
+  "creator_name": "Mo RezaAli",
+  "tagline": "Track crypto and stock prices",
+  "icon": "prod/com.mo.mymarkets/icons/51/4ed2cb5528801c5a3e6edd994371f8.svg"
+ },
+ "com.nurwears.market": {
+  "package_id": "com.nurwears.market",
+  "name": "Market Dashboard",
+  "creator_name": "magnificent",
+  "tagline": "Crypto, Futures, Stocks",
+  "icon": "prod/com.nurwears.market/icons/aa/e87e9eb460cd82bf1be95821463fb1.svg"
+ },
+ "ai.nexcore.g2.cryptoticker": {
+  "package_id": "ai.nexcore.g2.cryptoticker",
+  "name": "Nexcore Markets",
+  "creator_name": "Teo | NEXCORE",
+  "tagline": "Live cryptocurrency and stocks ticker for Even G2.",
+  "icon": "prod/ai.nexcore.g2.cryptoticker/icons/7c/6dff5024bedc3d022f2ceebb01ebb6.svg"
+ },
+ "com.mizulab.jotodo": {
+  "package_id": "com.mizulab.jotodo",
+  "name": "Jotodo",
+  "creator_name": "MizuLab",
+  "tagline": "Jot it. Check it. On your glasses.",
+  "icon": "prod/com.mizulab.jotodo/icons/83/bf23c2d55f2373403d288b66feb6b1.svg"
+ },
+ "com.teleport.teleportforlondon": {
+  "package_id": "com.teleport.teleportforlondon",
+  "name": "TeleportForLondon",
+  "creator_name": "fuutott",
+  "tagline": "Live London underground, bus, train timetable.",
+  "icon": "prod/com.teleport.teleportforlondon/icons/16/7c5fb86a933893bab2f9c28f96e3c5.svg"
+ },
+ "com.turbobeest.solonote": {
+  "package_id": "com.turbobeest.solonote",
+  "name": "solo.note.1",
+  "creator_name": "turbobeest",
+  "tagline": "no frills to-do list always in your face",
+  "icon": "prod/com.turbobeest.solonote/icons/b1/415bf83d520968fc8c8252318c3a6d.svg"
+ },
+ "com.example.taipan": {
+  "package_id": "com.example.taipan",
+  "name": "Taipan Game",
+  "creator_name": "Opin Sky",
+  "tagline": "a G2 recreation of the classic Taipan Game",
+  "icon": "prod/com.example.taipan/icons/ee/e892f1add06c4d3193c22932947898.svg"
+ },
+ "jp.ne.alternative.memorymatch": {
+  "package_id": "jp.ne.alternative.memorymatch",
+  "name": "Memory Game",
+  "creator_name": "morik",
+  "tagline": "Flip, match, remember \u2014 A classic memory game",
+  "icon": "prod/jp.ne.alternative.memorymatch/icons/53/11b2683ddfda00a169e88c041e0d13.svg"
+ },
+ "com.randy.gamehub": {
+  "package_id": "com.randy.gamehub",
+  "name": "GameHub",
+  "creator_name": "Stanislav Oreshko",
+  "tagline": "All games in one place",
+  "icon": "prod/com.randy.gamehub/icons/ee/f3951db4e20032164c1980d7fd225e.svg"
+ },
+ "io.github.bruceleroyjr.hangman": {
+  "package_id": "io.github.bruceleroyjr.hangman",
+  "name": "Hangman",
+  "creator_name": "Hang Loose Games",
+  "tagline": "Classic hangman game",
+  "icon": "prod/io.github.bruceleroyjr.hangman/icons/2f/1b037dbb77e5bcf0bf02aff486b8d3.svg"
+ },
+ "com.mediacontrol.mediaplugin": {
+  "package_id": "com.mediacontrol.mediaplugin",
+  "name": "Glance Media",
+  "creator_name": "Munkhu",
+  "tagline": "A sleek media controller for your glasses.",
+  "icon": "prod/com.mediacontrol.mediaplugin/icons/53/7533aa5c2085254bffa38f7d0de5c3.svg"
+ },
+ "com.sergiods.systemhealth": {
+  "package_id": "com.sergiods.systemhealth",
+  "name": "G2 System Health",
+  "creator_name": "Sergio Di Salvo",
+  "tagline": "Apple Health data as daily quests on your lenses.",
+  "icon": "prod/com.sergiods.systemhealth/icons/f1/e918abf8ba9ef9d84fb0a77b772a81.svg"
+ },
+ "com.tylermsellers.ouraglanceg2": {
+  "package_id": "com.tylermsellers.ouraglanceg2",
+  "name": "Oura Glance",
+  "creator_name": "Tyler Sellers",
+  "tagline": "Get insights to your key Oura metrics on your G2",
+  "icon": "prod/com.tylermsellers.ouraglanceg2/icons/2e/2c1d043f2b9cf181f68abb8882f87a.svg"
+ },
+ "com.gael.intermittentfasting": {
+  "package_id": "com.gael.intermittentfasting",
+  "name": "Intermittent Fasting",
+  "creator_name": "Gael Abegg Gauthey",
+  "tagline": "an intermittent fasting monitor",
+  "icon": "prod/com.gael.intermittentfasting/icons/73/ce934fc1df265697b7b85bca92802a.svg"
+ },
+ "com.example.cycletracker": {
+  "package_id": "com.example.cycletracker",
+  "name": "Cycle Tracker",
+  "creator_name": "Ines Hilz",
+  "tagline": "Keep track of your period and get useful infos \u2665",
+  "icon": "prod/com.example.cycletracker/icons/a1/2f3cf0d6d408a6c8a0417ccc997d6b.svg"
+ },
+ "com.bsimendic.caltrack": {
+  "package_id": "com.bsimendic.caltrack",
+  "name": "Calorie Tracker",
+  "creator_name": "Figger up, LLC",
+  "tagline": "Tracks Meals, Calories and Weight not You",
+  "icon": "prod/com.bsimendic.caltrack/icons/19/c18909166c6e671313cc483385fc61.svg"
+ },
+ "com.kjrminutes.jpweather2": {
+  "package_id": "com.kjrminutes.jpweather2",
+  "name": "JP Weather",
+  "creator_name": "KJR Minutes",
+  "tagline": "Weather focust in Japan",
+  "icon": "prod/com.kjrminutes.jpweather2/icons/2c/10e5c2705e26fe176a0d7644172bfb.svg"
+ },
+ "dk.sandy.g2.arweatherbearing": {
+  "package_id": "dk.sandy.g2.arweatherbearing",
+  "name": "AR Weather Bearing",
+  "creator_name": "DK-AR",
+  "tagline": "AR weather forecast",
+  "icon": "prod/dk.sandy.g2.arweatherbearing/icons/56/81f5b4f8deb7cac77aa71791cf3117.svg"
+ },
+ "com.addycheung.hkweather": {
+  "package_id": "com.addycheung.hkweather",
+  "name": "HK Weather",
+  "creator_name": "Addy",
+  "tagline": "Hong Kong Weather and Forecast",
+  "icon": "prod/com.addycheung.hkweather/icons/df/d072de2d58c9aef3d6da9bca07c7c9.svg"
+ },
+ "fr.freepower.myweather": {
+  "package_id": "fr.freepower.myweather",
+  "name": "myWeather",
+  "creator_name": "Fr33Lanc3r",
+  "tagline": "Local weather now and five hours ahead on G2",
+  "icon": "prod/fr.freepower.myweather/icons/13/522349c9b72035ce51cf4be2be726c.svg"
+ },
+ "com.gitseonjeap.transitkr": {
+  "package_id": "com.gitseonjeap.transitkr",
+  "name": "TransitMate (\uae38\ub3d9\ubb34)",
+  "creator_name": "KIM DOYOON",
+  "tagline": "Korea & Tokyo transit: arrivals, transfers, walks",
+  "icon": "prod/com.gitseonjeap.transitkr/icons/7e/28b14d6b417c1c2a9afa37f097dd94.svg"
+ },
+ "com.metz.g2bvg": {
+  "package_id": "com.metz.g2bvg",
+  "name": "Transit Nearby",
+  "creator_name": "Marco Metz",
+  "tagline": "Live nearby transit departures in many cities",
+  "icon": "prod/com.metz.g2bvg/icons/a1/23f0779a55c5fe29e7a019c87c87ce.svg"
+ },
+ "com.liyiyuian.transit": {
+  "package_id": "com.liyiyuian.transit",
+  "name": "TransitReality",
+  "creator_name": "Ian Lee",
+  "tagline": "Your next bus or train, at a glance on your glasse",
+  "icon": "prod/com.liyiyuian.transit/icons/75/47a908e81bb7c6d80b6c68615ee32c.svg"
+ },
+ "com.arabicebook.reader": {
+  "package_id": "com.arabicebook.reader",
+  "name": "Arabic Reader",
+  "creator_name": "Majed Abu Trab",
+  "tagline": "Read Arabic ebooks on your glasses",
+  "icon": "prod/com.arabicebook.reader/icons/98/ede371401a39978d3172daf6f53d4d.svg"
+ },
+ "com.kingatoki.cursoragents": {
+  "package_id": "com.kingatoki.cursoragents",
+  "name": "Cursor Agents",
+  "creator_name": "Atoki Company",
+  "tagline": "Cursor agents on G2",
+  "icon": "prod/com.kingatoki.cursoragents/icons/9f/ab6d8ebdba955e3062bfdeff3e7000.svg"
+ },
+ "com.kingatoki.atlassianviewer": {
+  "package_id": "com.kingatoki.atlassianviewer",
+  "name": "Atlassian Viewer",
+  "creator_name": "Atoki Company",
+  "tagline": "View Jira and Confluence on G2",
+  "icon": "prod/com.kingatoki.atlassianviewer/icons/f4/f60178bc2d64ccbbc1b9c3406bd0b4.svg"
+ },
+ "com.ablaka.vox": {
+  "package_id": "com.ablaka.vox",
+  "name": "VOX Asssitant",
+  "creator_name": "ABLAKA",
+  "tagline": "SMS and Emails from your G2",
+  "icon": "prod/com.ablaka.vox/icons/d6/430a15c8f851243105031e2443d3fb.svg"
+ },
+ "dev.kaq.eventtimer": {
+  "package_id": "dev.kaq.eventtimer",
+  "name": "ARC Event Timers",
+  "creator_name": "KrochmanSolutions | K(aq)",
+  "tagline": "ARC Event schedule on your G2 glasses.",
+  "icon": "prod/dev.kaq.eventtimer/icons/09/201dc4527c8bacb9c451501325b67f.svg"
+ },
+ "com.omedrano.citibikemap": {
+  "package_id": "com.omedrano.citibikemap",
+  "name": "BikeShare Viewer",
+  "creator_name": "TheBigOh",
+  "tagline": "Check where your closest bikeshare station",
+  "icon": "prod/com.omedrano.citibikemap/icons/5c/4c9c7ba97e29469aa4b2c6da92f456.svg"
+ },
+ "com.mune.seoulbike": {
+  "package_id": "com.mune.seoulbike",
+  "name": "\uac00\uae4c\uc6b4 \ub530\ub989\uc774 Seoul Bike",
+  "creator_name": "KB",
+  "tagline": "\uac00\uae4c\uc6b4 \ub530\ub989\uc774 \ub300\uc5ec\uc18c\ub85c \uac77\uae30 \uc548\ub0b4 \u00b7 Walk to the nearest bike",
+  "icon": "prod/com.mune.seoulbike/icons/40/defe5e1c990000274c0f3734da63fe.svg"
+ },
+ "com.jakub.bpmcounter": {
+  "package_id": "com.jakub.bpmcounter",
+  "name": "BPM Counter",
+  "creator_name": "Jakub Rene Kosik",
+  "tagline": "A perfect DJ companion - automatic BPM counter",
+  "icon": "prod/com.jakub.bpmcounter/icons/d0/0a7405174f747b154fb97dc3ee4168.svg"
+ },
+ "tech.cmdlab.bud": {
+  "package_id": "tech.cmdlab.bud",
+  "name": "BUD for Grok Bot",
+  "creator_name": "CMDLAB",
+  "tagline": "Bots Up Display for Grok Bot",
+  "icon": "prod/tech.cmdlab.bud/icons/54/70143496d6f6ec7dded7ac75375540.svg"
+ },
+ "com.philtullai.coach": {
+  "package_id": "com.philtullai.coach",
+  "name": "Blackjack Coach",
+  "creator_name": "Phil Tullai",
+  "tagline": "Maximize your odds in Black Jack",
+  "icon": "prod/com.philtullai.coach/icons/4b/69b9e7c2a63ee1126b663235fba929.svg"
+ },
+ "com.ryu.blendernotify": {
+  "package_id": "com.ryu.blendernotify",
+  "name": "Blender Notify",
+  "creator_name": "Wagyu-Sensei",
+  "tagline": "Blender render progress & done on your glasses",
+  "icon": "prod/com.ryu.blendernotify/icons/af/9817ade812f4a2bcb31a2fc595d71c.svg"
+ },
+ "com.codrinrugina.fortunecookie": {
+  "package_id": "com.codrinrugina.fortunecookie",
+  "name": "Fortune Cookie",
+  "creator_name": "Codrin",
+  "tagline": "Crack a cookie, catch a fortune.",
+  "icon": "prod/com.codrinrugina.fortunecookie/icons/ac/42ba96ab515c7df29f9bd310fe8b5b.svg"
+ },
+ "io.comissar.clauderemote": {
+  "package_id": "io.comissar.clauderemote",
+  "name": "Claude Code HUD",
+  "creator_name": "Comissario Software House",
+  "tagline": "Claude Code Remote Control on your glasses",
+  "icon": "prod/io.comissar.clauderemote/icons/bd/43e77b5b6522ca6fd8a44069448010.svg"
+ },
+ "com.chromesq.evenboard.clock": {
+  "package_id": "com.chromesq.evenboard.clock",
+  "name": "EB Clock",
+  "creator_name": "Chromesque, LLC",
+  "tagline": "A clock widget for your dashboard",
+  "icon": "prod/com.chromesq.evenboard.clock/icons/79/6a03a933b84dddd492958394f4def0.svg"
+ },
+ "com.thatcrispytoast.clauderemote": {
+  "package_id": "com.thatcrispytoast.clauderemote",
+  "name": "Claude Remote",
+  "creator_name": "ThatCrispyToast",
+  "tagline": "Reverse-Engineered Claude /rc Controller",
+  "icon": "prod/com.thatcrispytoast.clauderemote/icons/3c/67c26bc7333efbbd809c2b228cbf6c.svg"
+ },
+ "com.doccam.app": {
+  "package_id": "com.doccam.app",
+  "name": "DocCam",
+  "creator_name": "DocCam",
+  "tagline": "Read any document. See the answer in your glasses.",
+  "icon": "prod/com.doccam.app/icons/e9/c3572399ce17a729667cd73ae8b596.svg"
+ },
+ "ca.dielectriccoder.cwg2": {
+  "package_id": "ca.dielectriccoder.cwg2",
+  "name": "CW Decoder",
+  "creator_name": "dielectric-coder",
+  "tagline": "HAM radio,  short wave listener , morse decoder",
+  "icon": "prod/ca.dielectriccoder.cwg2/icons/78/2d4c3dd6fbc3d91cc89807eef2eda4.svg"
+ },
+ "app.rideflow.dlr.waits": {
+  "package_id": "app.rideflow.dlr.waits",
+  "name": "RideFlow DLR",
+  "creator_name": "Glance Foundry",
+  "tagline": "Disneyland wait times at a glance",
+  "icon": "prod/app.rideflow.dlr.waits/icons/e7/76cd36be08ae0a3398b941e4c0d5b7.svg"
+ },
+ "com.castech.soladosis": {
+  "package_id": "com.castech.soladosis",
+  "name": "Sola Dosis",
+  "creator_name": "Adal",
+  "tagline": "Survival horror on a derelict starship. G2",
+  "icon": "prod/com.castech.soladosis/icons/23/e28c6f2aecc17e505d02c5355e9e07.svg"
+ },
+ "com.samgijsbers.arcanedice": {
+  "package_id": "com.samgijsbers.arcanedice",
+  "name": "Arcane Dice",
+  "creator_name": "Sam Gijsbers",
+  "tagline": "DnD dice simulator",
+  "icon": "prod/com.samgijsbers.arcanedice/icons/3b/dd2ef4a39e9cc1d250f0026b1cc30f.svg"
+ },
+ "io.ummahdevelopment.deen": {
+  "package_id": "io.ummahdevelopment.deen",
+  "name": "Deen",
+  "creator_name": "Ummah Development",
+  "tagline": "Your deen, right when needed.",
+  "icon": "prod/io.ummahdevelopment.deen/icons/3e/15f416cbd45501ad7cec4cc85905c5.svg"
+ },
+ "com.adam.evatranslator": {
+  "package_id": "com.adam.evatranslator",
+  "name": "EVA Translator",
+  "creator_name": "EVA Translator",
+  "tagline": "Real-time bilingual translation for Even G2",
+  "icon": "prod/com.adam.evatranslator/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.marcel.energytracker": {
+  "package_id": "com.marcel.energytracker",
+  "name": "Energy Prices",
+  "creator_name": "Marcel",
+  "tagline": "Live German electricity prices, and the cheapest",
+  "icon": "prod/com.marcel.energytracker/icons/a6/fa8a99e04a9d9c15774cefeea3a06c.svg"
+ },
+ "com.cnd.translateenja": {
+  "package_id": "com.cnd.translateenja",
+  "name": "Translate EN-JA",
+  "creator_name": "Chris Drake",
+  "tagline": "Live EN/JA translation with speaker labels",
+  "icon": "prod/com.cnd.translateenja/icons/79/27418d7b6727f940ae45ed36153d7b.svg"
+ },
+ "com.wichard.pogoraids": {
+  "package_id": "com.wichard.pogoraids",
+  "name": "PoGO Event Calendar",
+  "creator_name": "W. Riezebos",
+  "tagline": "Live PoGO events & raids on your G2. Swipe to brow",
+  "icon": "prod/com.wichard.pogoraids/icons/a5/e4275cc18e38f630b38cab09b24474.svg"
+ },
+ "pink.cub.eurofurencehud": {
+  "package_id": "pink.cub.eurofurencehud",
+  "name": "Eurofurence",
+  "creator_name": "Marleen Fynn Haala",
+  "tagline": "Your favorited convention events right on your G2!",
+  "icon": "prod/pink.cub.eurofurencehud/icons/25/d39bb87b94b5517fb3bb045db96556.svg"
+ },
+ "com.fuschini.fushopping": {
+  "package_id": "com.fuschini.fushopping",
+  "name": "Fushopping List",
+  "creator_name": "Fusca",
+  "tagline": "Simple shopping lists \u2014 by Fuscripts",
+  "icon": "prod/com.fuschini.fushopping/icons/a5/5164057a71e13c1d4b7627144577aa.svg"
+ },
+ "com.jeffxr.festivalconfetti": {
+  "package_id": "com.jeffxr.festivalconfetti",
+  "name": "Festival Confetti",
+  "creator_name": "Jeffrey Breugelmans",
+  "tagline": "Your universal music festival guide",
+  "icon": "prod/com.jeffxr.festivalconfetti/icons/90/43e4460e9e6e9855b808e8ad388b24.svg"
+ },
+ "glass.quiet.flashcards": {
+  "package_id": "glass.quiet.flashcards",
+  "name": "Flashcards",
+  "creator_name": "Alfred Aigner",
+  "tagline": "Learn with flashcards. Anki and CSV import.",
+  "icon": "prod/glass.quiet.flashcards/icons/41/aef09010dc2b0fa2a4ca09e82f1e07.svg"
+ },
+ "com.kokyandrei.liveflighttracker": {
+  "package_id": "com.kokyandrei.liveflighttracker",
+  "name": "Live Flight Tracker",
+  "creator_name": "Stefan Andrei Closca",
+  "tagline": "Find your flight details",
+  "icon": "prod/com.kokyandrei.liveflighttracker/icons/5d/93825fdad7e2386667f6773478e3b2.svg"
+ },
+ "com.fluent.app": {
+  "package_id": "com.fluent.app",
+  "name": "Fluent",
+  "creator_name": "Sufi",
+  "tagline": "Flashcards and speaking practice on your glasses",
+  "icon": "prod/com.fluent.app/icons/7f/a66e9448f082e1be9bf649a5bb493a.svg"
+ },
+ "com.fretcue.guitarpractice": {
+  "package_id": "com.fretcue.guitarpractice",
+  "name": "FretCue",
+  "creator_name": "Good Software",
+  "tagline": "Guitar practice cues for Even G2",
+  "icon": "prod/com.fretcue.guitarpractice/icons/be/f7d611d0fd4bf2542c6a1e5e535b8b.svg"
+ },
+ "io.usemagic.glappybird": {
+  "package_id": "io.usemagic.glappybird",
+  "name": "Glappy Bird",
+  "creator_name": "Prudhvi Gadiraju",
+  "tagline": "Tap your glasses to flap between the pipes.",
+  "icon": "prod/io.usemagic.glappybird/icons/3e/dd90f12b6354758f5ce67dfc8a087d.svg"
+ },
+ "com.g2oom.app": {
+  "package_id": "com.g2oom.app",
+  "name": "G2oom - Loot & Shoot",
+  "creator_name": "Antonio Giarrusso",
+  "tagline": "Turn-based FPS dungeon crawler for your G2 glasses",
+  "icon": "prod/com.g2oom.app/icons/92/26614221d6558340a3765750db30f3.svg"
+ },
+ "io.github.bruceleroyjr.evengmail": {
+  "package_id": "io.github.bruceleroyjr.evengmail",
+  "name": "Gmail Inbox",
+  "creator_name": "Hang Loose Games",
+  "tagline": "Read your Gmail emails on Even G2 glasses",
+  "icon": "prod/io.github.bruceleroyjr.evengmail/icons/c3/3b4a08810f8500aa3b0f9ca4dfb5e7.svg"
+ },
+ "it.guidogregori.cestinoqui": {
+  "package_id": "it.guidogregori.cestinoqui",
+  "name": "CestinoQui G2",
+  "creator_name": "Guido Greg",
+  "tagline": "Find nearby waste baskets with your Even G2",
+  "icon": "prod/it.guidogregori.cestinoqui/icons/3e/63e38b492004594409b0e137135a67.svg"
+ },
+ "com.marklysze.mygithub": {
+  "package_id": "com.marklysze.mygithub",
+  "name": "My GitHub",
+  "creator_name": "Mark Sze (AG2)",
+  "tagline": "Read GitHub Notifications, PRs, Review Requests",
+  "icon": "prod/com.marklysze.mygithub/icons/ba/ea17b21a8f1fe72d598fee3c6299c7.svg"
+ },
+ "com.matthart.sailing": {
+  "package_id": "com.matthart.sailing",
+  "name": "Sailing HUD",
+  "creator_name": "Matt Hart",
+  "tagline": "Sailboat HUD: heading, wind, depth & autopilot",
+  "icon": "prod/com.matthart.sailing/icons/d8/8ef0c22045b257f58aea6aa947ea32.svg"
+ },
+ "com.micky.homeassistant": {
+  "package_id": "com.micky.homeassistant",
+  "name": "HA",
+  "creator_name": "Michael Ah Leung",
+  "tagline": "Home Assistant in your glasses",
+  "icon": "prod/com.micky.homeassistant/icons/87/20ab5881235fcca18383a771ab04d7.svg"
+ },
+ "com.holoscope.app": {
+  "package_id": "com.holoscope.app",
+  "name": "HoloScope",
+  "creator_name": "Yuher Mitterrand",
+  "tagline": "Hololive streams, always in sight.",
+  "icon": "prod/com.holoscope.app/icons/b7/95e14e0c7668fe6a958a5934f424b3.svg"
+ },
+ "com.titancakee.hermesvoice": {
+  "package_id": "com.titancakee.hermesvoice",
+  "name": "Hermes Voice",
+  "creator_name": "Eduard R\u00f6hrig",
+  "tagline": "Connect your G2 to your Hermes Agent",
+  "icon": "prod/com.titancakee.hermesvoice/icons/ac/0f343b403aee52b4eb52a5e831095f.svg"
+ },
+ "com.koji.interviewtrainer": {
+  "package_id": "com.koji.interviewtrainer",
+  "name": "Interview Trainer",
+  "creator_name": "k.okazaki",
+  "tagline": "Practice interviews with eye contact, not screens.",
+  "icon": "prod/com.koji.interviewtrainer/icons/42/edead34389630c503fb1ef06adb22d.svg"
+ },
+ "com.contionmig.firefly": {
+  "package_id": "com.contionmig.firefly",
+  "name": "Firefly III",
+  "creator_name": "ContionMig",
+  "tagline": "Firefly III finances on your G2 glasses",
+  "icon": "prod/com.contionmig.firefly/icons/73/bf196ab29e2167523c15ae2860d65e.svg"
+ },
+ "com.jmdev.interpreter": {
+  "package_id": "com.jmdev.interpreter",
+  "name": "EZ Interpreter",
+  "creator_name": "enji0001",
+  "tagline": "Interpreter",
+  "icon": "prod/com.jmdev.interpreter/icons/ef/b0d51b6439aa51edc88708240a7f7b.svg"
+ },
+ "com.tomtomatl.infocusnext.app": {
+  "package_id": "com.tomtomatl.infocusnext.app",
+  "name": "InFocusGlance",
+  "creator_name": "Tom Chow",
+  "tagline": "Countdown of current or next meeting from iCal",
+  "icon": "prod/com.tomtomatl.infocusnext.app/icons/ad/3b2af0dcb435bfa3d0c20b089557ea.svg"
+ },
+ "com.j3llopancakes.ittoolkit": {
+  "package_id": "com.j3llopancakes.ittoolkit",
+  "name": "IT Toolkit",
+  "creator_name": "Highgard Studios",
+  "tagline": "Contains CLI References and a Subnet Calculator",
+  "icon": "prod/com.j3llopancakes.ittoolkit/icons/b8/561fa427a54a2e66ff866daa7c20b2.svg"
+ },
+ "com.kokyandrei.jokeapp": {
+  "package_id": "com.kokyandrei.jokeapp",
+  "name": "JokeApp",
+  "creator_name": "Stefan Andrei Closca",
+  "tagline": "Spanish and English jokes",
+  "icon": "prod/com.kokyandrei.jokeapp/icons/08/6965c4e57abd9cb35109d1f151aa58.svg"
+ },
+ "com.rhys.jokepocket": {
+  "package_id": "com.rhys.jokepocket",
+  "name": "Joke Pocket",
+  "creator_name": "Rhys Marshall",
+  "tagline": "Random jokes and favourites on your glasses",
+  "icon": "prod/com.rhys.jokepocket/icons/6a/32d59736969efcbbb2354fddfb378c.svg"
+ },
+ "com.stocktrackerpro.japanese": {
+  "package_id": "com.stocktrackerpro.japanese",
+  "name": "Japanese Study",
+  "creator_name": "Dwayne Anius",
+  "tagline": "Learn Japanese",
+  "icon": "prod/com.stocktrackerpro.japanese/icons/72/1c0449d0618dff765c199038c8306a.svg"
+ },
+ "com.contionmig.jellyfin": {
+  "package_id": "com.contionmig.jellyfin",
+  "name": "Jellyfin",
+  "creator_name": "ContionMig",
+  "tagline": "Jellyfin media control and eBooks on G2",
+  "icon": "prod/com.contionmig.jellyfin/icons/c1/76f606951c2f8f3b5f8d365b47baa5.svg"
+ },
+ "com.jusagora.conversa": {
+  "package_id": "com.jusagora.conversa",
+  "name": "JusAgora Conversa",
+  "creator_name": "Andr\u00e9 Badini",
+  "tagline": "Jurisprud\u00eancia com fontes durante a conversa",
+  "icon": "prod/com.jusagora.conversa/icons/61/4b8824a8a69451aa1d7ca7ad755f3a.svg"
+ },
+ "com.marcel.abfahrt": {
+  "package_id": "com.marcel.abfahrt",
+  "name": "Train Departures",
+  "creator_name": "Marcel",
+  "tagline": "Live train departures and delays for any German",
+  "icon": "prod/com.marcel.abfahrt/icons/db/343ecd8aa408849a71769039e212d1.svg"
+ },
+ "be.trainhud.app": {
+  "package_id": "be.trainhud.app",
+  "name": "Belgian Train Guide",
+  "creator_name": "Exorc1st",
+  "tagline": "Belgian Train Guide showing Belgian train travel",
+  "icon": "prod/be.trainhud.app/icons/66/272e4ca8bbeca1584c1bc01ea23e63.svg"
+ },
+ "com.weirdrebel.trakside": {
+  "package_id": "com.weirdrebel.trakside",
+  "name": "Trakside",
+  "creator_name": "Weird Rebel",
+  "tagline": "SEQTRAK button combos on your glasses, with the co",
+  "icon": "prod/com.weirdrebel.trakside/icons/20/64c762c24435e3b97e3036f164b4b0.svg"
+ },
+ "com.lolomolinari31.drumsight": {
+  "package_id": "com.lolomolinari31.drumsight",
+  "name": "DrumSheetReader",
+  "creator_name": "Lolomolinari31",
+  "tagline": "Lecture de partitions de batterie",
+  "icon": "prod/com.lolomolinari31.drumsight/icons/ab/c70a220530edfd5818a250a2f220d6.svg"
+ },
+ "net.lensmail.g2": {
+  "package_id": "net.lensmail.g2",
+  "name": "LensMail",
+  "creator_name": "Eddie Rivera",
+  "tagline": "M365 Mail Access For Even Realities",
+  "icon": "prod/net.lensmail.g2/icons/3e/0e1587c474b4da07b15a52a3390c13.svg"
+ },
+ "com.viceversawine.gmailalerts": {
+  "package_id": "com.viceversawine.gmailalerts",
+  "name": "Soveli Mail",
+  "creator_name": "Patrice Breton",
+  "tagline": "Read and reply to your Gmail on your G2 glasses.",
+  "icon": "prod/com.viceversawine.gmailalerts/icons/82/07fa6a936a6ea730286ce68eb74b19.svg"
+ },
+ "com.lucvankuppenveld.magicblueprint": {
+  "package_id": "com.lucvankuppenveld.magicblueprint",
+  "name": "Magic Blueprint",
+  "creator_name": "Luc Elson",
+  "tagline": "krijg de betekenis van de naam en astrologie",
+  "icon": "prod/com.lucvankuppenveld.magicblueprint/icons/00/d04b0a50e3df2a342a92d3154a51b7.svg"
+ },
+ "com.diceketh.btcdemotrader": {
+  "package_id": "com.diceketh.btcdemotrader",
+  "name": "BTC Market Simulator",
+  "creator_name": "daisukenosuke",
+  "tagline": "Experience Bitcoin, risk-free.",
+  "icon": "prod/com.diceketh.btcdemotrader/icons/02/a93341e0d88d7552f47a4a84467fe2.svg"
+ },
+ "com.shimadatetsuo.mountainmap": {
+  "package_id": "com.shimadatetsuo.mountainmap",
+  "name": "Mountain Trail",
+  "creator_name": "tetsuo",
+  "tagline": "View offline GPX hiking routes on Even G2",
+  "icon": "prod/com.shimadatetsuo.mountainmap/icons/a5/ac20fb1d4a0bacfea6599be6e22dd3.svg"
+ },
+ "jp.ne.alternative.calendar": {
+  "package_id": "jp.ne.alternative.calendar",
+  "name": "Calendar",
+  "creator_name": "mori",
+  "tagline": "The Calendar for Even G2",
+  "icon": "prod/jp.ne.alternative.calendar/icons/f8/ac449f9fd41d444677ddff4a703c25.svg"
+ },
+ "com.windy.calendarg2": {
+  "package_id": "com.windy.calendarg2",
+  "name": "Calendar G2",
+  "creator_name": "Ho Quang Anh",
+  "tagline": "Minimalist calendar that connects with Google Cale",
+  "icon": "prod/com.windy.calendarg2/icons/e0/63791682c09dd041a3f3414b9e7df0.svg"
+ },
+ "com.matte.g2calendar": {
+  "package_id": "com.matte.g2calendar",
+  "name": "G2 Calendar",
+  "creator_name": "Tulip",
+  "tagline": "A minimal, localized calendar viewer for your Even",
+  "icon": "prod/com.matte.g2calendar/icons/a9/07d034c36645a145c7c6234864c2e8.svg"
+ },
+ "dev.mizunoyuuta.icloudcalendar": {
+  "package_id": "dev.mizunoyuuta.icloudcalendar",
+  "name": "Calendar for G2",
+  "creator_name": "WATER",
+  "tagline": "Your calendars, at a glance on Even G2.",
+  "icon": "prod/dev.mizunoyuuta.icloudcalendar/icons/cd/5f4c2fe6d69e98b44b8e64fde3675f.svg"
+ },
+ "com.ldrer.calendar": {
+  "package_id": "com.ldrer.calendar",
+  "name": "Glance Calendar",
+  "creator_name": "ldrer",
+  "tagline": "A simple monthly calendar for Even G2 Glasses",
+  "icon": "prod/com.ldrer.calendar/icons/96/a417a59c2535c8aa522fbe13ab9c40.svg"
+ },
+ "app.tosya.clockcalendar": {
+  "package_id": "app.tosya.clockcalendar",
+  "name": "Calendar Clock Mix",
+  "creator_name": "tosya",
+  "tagline": "A five or six week calendar and the time.",
+  "icon": "prod/app.tosya.clockcalendar/icons/2f/4004d89c3a9d1e1ea127ee99d7f4c1.svg"
+ },
+ "ch.gafner.presentationnotes": {
+  "package_id": "ch.gafner.presentationnotes",
+  "name": "Presentation Notes",
+  "creator_name": "mgafner",
+  "tagline": "Your speaker notes on the G2, slide by slide",
+  "icon": "prod/ch.gafner.presentationnotes/icons/9d/60365c10f5f8b103f67fac9b083b71.svg"
+ },
+ "solutions.stratifai.presenternotes": {
+  "package_id": "solutions.stratifai.presenternotes",
+  "name": "Presenter Notes",
+  "creator_name": "StratifAI Solutions",
+  "tagline": "Speaker notes from PowerPoint on your glasses",
+  "icon": "prod/solutions.stratifai.presenternotes/icons/5a/c7373d6854cf23170e9b4876dd4a44.svg"
+ },
+ "com.benilehel.g2notes": {
+  "package_id": "com.benilehel.g2notes",
+  "name": "Simple Notes",
+  "creator_name": "Lehel Beni",
+  "tagline": "A simple notes app.",
+  "icon": "prod/com.benilehel.g2notes/icons/3c/bec6531e2acc3b161c454079c487ba.svg"
+ },
+ "com.onieum.ge2knews": {
+  "package_id": "com.onieum.ge2knews",
+  "name": "GE2K News",
+  "creator_name": "lucas",
+  "tagline": "IT Tech News on your glasses",
+  "icon": "prod/com.onieum.ge2knews/icons/a4/ba0e1db259b1a97f9da0e6705b76c1.svg"
+ },
+ "com.newslake.g2demo": {
+  "package_id": "com.newslake.g2demo",
+  "name": "NewsLake G2",
+  "creator_name": "epiSphere LLC",
+  "tagline": "Even G2 interface to NewsLake social news platform",
+  "icon": "prod/com.newslake.g2demo/icons/41/f8188b35a9910ee82591516e288f68.svg"
+ },
+ "com.example.hackernewsar": {
+  "package_id": "com.example.hackernewsar",
+  "name": "Hacker News HUD",
+  "creator_name": "Opin Sky",
+  "tagline": "a HackerNews reader for the G2 Glasses",
+  "icon": "prod/com.example.hackernewsar/icons/59/e3803cf486ba9262be399bbb2be6ef.svg"
+ },
+ "com.atzingen.tabnews": {
+  "package_id": "com.atzingen.tabnews",
+  "name": "TabNews",
+  "creator_name": "GUSTAVO VOLTANI VON ATZIN",
+  "tagline": "tabnews on even",
+  "icon": "prod/com.atzingen.tabnews/icons/f6/b56f6c4f5f371f0f6d652db6aa21a3.svg"
+ },
+ "com.chesly.g2": {
+  "package_id": "com.chesly.g2",
+  "name": "Chesly: All Messages",
+  "creator_name": "Nino",
+  "tagline": "Chats and email on your G2. No computer needed.",
+  "icon": "prod/com.chesly.g2/icons/e0/badbf792df63dca26a70934686e6f8.svg"
+ },
+ "com.auroraglance.glimpse": {
+  "package_id": "com.auroraglance.glimpse",
+  "name": "Aurora Glimpse",
+  "creator_name": "Aurora Glance",
+  "tagline": "Messages, weather & petrol prices on your G2",
+  "icon": "prod/com.auroraglance.glimpse/icons/2c/969ca9540d8b74249b517012c9a854.svg"
+ },
+ "app.fonepulse.gtwo": {
+  "package_id": "app.fonepulse.gtwo",
+  "name": "Fone Protocol",
+  "creator_name": "Ivan Likov",
+  "tagline": "Live stats and wallet balance details tracker",
+  "icon": "prod/app.fonepulse.gtwo/icons/71/0d322c8c6f33022ecac03ae87027e3.svg"
+ },
+ "com.jg.creaturequest": {
+  "package_id": "com.jg.creaturequest",
+  "name": "Creature Quest",
+  "creator_name": "Code Truck",
+  "tagline": "Walk, battle, catch \u2014 adventure on your glasses",
+  "icon": "prod/com.jg.creaturequest/icons/44/033c7aabecb97b8703d15da5efb76f.svg"
+ },
+ "com.bombygames.lensle": {
+  "package_id": "com.bombygames.lensle",
+  "name": "Lensle",
+  "creator_name": "BombyGames",
+  "tagline": "Daily puzzles for your G2. Play anywhere.",
+  "icon": "prod/com.bombygames.lensle/icons/72/642c8f1b21a279fe19d626db8dd2ef.svg"
+ },
+ "com.hejitech.fitloop.glasses": {
+  "package_id": "com.hejitech.fitloop.glasses",
+  "name": "FitLoop",
+  "creator_name": "HEJI TECHNOLOGY LLC",
+  "tagline": "Your agent's workout and meal plan, mid-set",
+  "icon": "prod/com.hejitech.fitloop.glasses/icons/a7/40733589143537e4604e127c2908e3.svg"
+ },
+ "com.stocktrackerpro.glasses": {
+  "package_id": "com.stocktrackerpro.glasses",
+  "name": "Stock Tracker Pro",
+  "creator_name": "Dwayne Anius",
+  "tagline": "StockTracker Pro for Even Reality",
+  "icon": "prod/com.stocktrackerpro.glasses/icons/69/58ec7b86315524a4d575657f150624.svg"
+ },
+ "com.jameelmiller.studiorack": {
+  "package_id": "com.jameelmiller.studiorack",
+  "name": "Studio Rack",
+  "creator_name": "Jameel Miller",
+  "tagline": "Your sound, organized.",
+  "icon": "prod/com.jameelmiller.studiorack/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "glass.quiet.shiftclock": {
+  "package_id": "glass.quiet.shiftclock",
+  "name": "ShiftClock",
+  "creator_name": "Alfred Aigner",
+  "tagline": "One-tap time tracking for projects and shifts.",
+  "icon": "prod/glass.quiet.shiftclock/icons/eb/0e2ab3d82b4baa1b3019b31e6a0d68.svg"
+ },
+ "com.evenmarket.g2": {
+  "package_id": "com.evenmarket.g2",
+  "name": "ER Market",
+  "creator_name": "F3TCH",
+  "tagline": "Live stocks & charts on your glasses",
+  "icon": "prod/com.evenmarket.g2/icons/cd/a84d80caeaafbecc240974ac9756e6.svg"
+ },
+ "com.dataminelab.translateglance": {
+  "package_id": "com.dataminelab.translateglance",
+  "name": "Two-Way Translate",
+  "creator_name": "Memplant",
+  "tagline": "Understand them. Answer in their language.",
+  "icon": "prod/com.dataminelab.translateglance/icons/6c/a29a415d902c8b6603d122b289b334.svg"
+ },
+ "com.fzw.sonioxtranslate": {
+  "package_id": "com.fzw.sonioxtranslate",
+  "name": "Soniox Translate",
+  "creator_name": "FZW",
+  "tagline": "Real-time speech translation for EVEN G2",
+  "icon": "prod/com.fzw.sonioxtranslate/icons/a9/7fbb39e6b228583bec432028c8f589.svg"
+ },
+ "com.brandonscott.translatereply": {
+  "package_id": "com.brandonscott.translatereply",
+  "name": "Translate + Reply",
+  "creator_name": "Brandon S",
+  "tagline": "Hear any language. Reply with confidence.",
+  "icon": "prod/com.brandonscott.translatereply/icons/b4/cf9e3a68c79fadf69757861895b41d.svg"
+ },
+ "com.lesmerovingians.g2lumen": {
+  "package_id": "com.lesmerovingians.g2lumen",
+  "name": "G2-Lumen Translate",
+  "creator_name": "Barry Duncan",
+  "tagline": "Realtime Camera Image Language translation",
+  "icon": "prod/com.lesmerovingians.g2lumen/icons/6d/75e50115566d1d3533ddd15531de9b.svg"
+ },
+ "com.example.translateassist": {
+  "package_id": "com.example.translateassist",
+  "name": "Translate Assist",
+  "creator_name": "Darshan Aswathappa",
+  "tagline": "Hear everything. Miss nothing.",
+  "icon": "prod/com.example.translateassist/icons/e1/ec31bd67b97ef1ea81876cada11a69.svg"
+ },
+ "com.evenmaps.nav": {
+  "package_id": "com.evenmaps.nav",
+  "name": "MapNavi",
+  "creator_name": "jpn_eagle",
+  "tagline": "Walking and transit navigation for your glasses.",
+  "icon": "prod/com.evenmaps.nav/icons/b8/69335961dbe6aec8ec5a9574974ab5.svg"
+ },
+ "com.sergiodisalvo.g2maps": {
+  "package_id": "com.sergiodisalvo.g2maps",
+  "name": "G2 Maps",
+  "creator_name": "Sergio Di Salvo",
+  "tagline": "Navigation App for G2 Smart Glasses",
+  "icon": "prod/com.sergiodisalvo.g2maps/icons/f0/f755c4abf0e5b28153048724f1b59a.svg"
+ },
+ "com.g2nav.navigation": {
+  "package_id": "com.g2nav.navigation",
+  "name": "Nav G2",
+  "creator_name": "B.Page",
+  "tagline": "A navigation app that will always be free.",
+  "icon": "prod/com.g2nav.navigation/icons/16/943ab750bfbd47f2b7742bb3c03384.svg"
+ },
+ "com.mk.routinetimer": {
+  "package_id": "com.mk.routinetimer",
+  "name": "Routine Timer",
+  "creator_name": "mkxultra",
+  "tagline": "routine timer",
+  "icon": "prod/com.mk.routinetimer/icons/b7/57ea2cdc8a96087543543af8d02051.svg"
+ },
+ "com.kraken.timerwatch": {
+  "package_id": "com.kraken.timerwatch",
+  "name": "TimerWatch",
+  "creator_name": "Noah",
+  "tagline": "A timer and a stopwatch all in one.",
+  "icon": "prod/com.kraken.timerwatch/icons/37/484caf95b121662295e911e1e0d4dd.svg"
+ },
+ "com.ldrer.matchtimer": {
+  "package_id": "com.ldrer.matchtimer",
+  "name": "Match Timer",
+  "creator_name": "ldrer",
+  "tagline": "A match timer for coaches, parents, and players.",
+  "icon": "prod/com.ldrer.matchtimer/icons/90/3c8bacad124f1125ddf5769b1cdbc7.svg"
+ },
+ "com.vailble.sheetmusic": {
+  "package_id": "com.vailble.sheetmusic",
+  "name": "Sheet Music lollo",
+  "creator_name": "Lorenz Wetscher",
+  "tagline": "Your Music. Right in Sight.",
+  "icon": "prod/com.vailble.sheetmusic/icons/60/c48ca997e502b89e55cbe869423ebe.svg"
+ },
+ "com.miyata.keydetector": {
+  "package_id": "com.miyata.keydetector",
+  "name": "Music Key Detector",
+  "creator_name": "MK",
+  "tagline": "Real-time musical key detection on your G2.",
+  "icon": "prod/com.miyata.keydetector/icons/7c/5b986682258fb4c6d61594e316d5f1.svg"
+ },
+ "jp.studiocloto.musicscore": {
+  "package_id": "jp.studiocloto.musicscore",
+  "name": "Sheet Music Viewer",
+  "creator_name": "Takuma Kawamura",
+  "tagline": "Band parts on your G2 glasses",
+  "icon": "prod/jp.studiocloto.musicscore/icons/68/2dae9b8f250c3720ebe89c982eb4ea.svg"
+ },
+ "app.fitcue.g2": {
+  "package_id": "app.fitcue.g2",
+  "name": "Fitness Cue",
+  "creator_name": "TheBilpin",
+  "tagline": "Personalised workouts on Even Glasses",
+  "icon": "prod/app.fitcue.g2/icons/a6/840e6c7d7870a4c9f69d11783d4106.svg"
+ },
+ "com.runningstory.ghostrunner": {
+  "package_id": "com.runningstory.ghostrunner",
+  "name": "Ghost Runner",
+  "creator_name": "Atlas Codes LTD",
+  "tagline": "race yourself",
+  "icon": "prod/com.runningstory.ghostrunner/icons/d7/5ffaec2cf9a747adaa7e9182bc7684.svg"
+ },
+ "com.sergiods.system": {
+  "package_id": "com.sergiods.system",
+  "name": "G2 System",
+  "creator_name": "Sergio Di Salvo",
+  "tagline": "G2 System turns your day into an RPG experience.",
+  "icon": "prod/com.sergiods.system/icons/51/94bd393a017a551b1172460a8d5583.svg"
+ },
+ "me.proton.evendev.epubreader": {
+  "package_id": "me.proton.evendev.epubreader",
+  "name": "ePub Book Reader",
+  "creator_name": "Andriy",
+  "tagline": "Read ePub books on your Even G2 glasses",
+  "icon": "prod/me.proton.evendev.epubreader/icons/df/1ce3bf450efb5880b103c64590dbf1.svg"
+ },
+ "com.joewypior.songbookproviewer": {
+  "package_id": "com.joewypior.songbookproviewer",
+  "name": "SongbookPro Viewer",
+  "creator_name": "Joel Wypior",
+  "tagline": "Displays imported sets and song libraries from SBP",
+  "icon": "prod/com.joewypior.songbookproviewer/icons/54/4be7c5f3ffa0d4582418982e6d28de.svg"
+ },
+ "com.liuchaoqun.evenhubcollection.vellum": {
+  "package_id": "com.liuchaoqun.evenhubcollection.vellum",
+  "name": "Vellum",
+  "creator_name": "Chaoqun Liu",
+  "tagline": "Read local books instantly on G2",
+  "icon": "prod/com.liuchaoqun.evenhubcollection.vellum/icons/57/d1a78af4a24338700f5fcee384558e.svg"
+ },
+ "com.nabireader.app": {
+  "package_id": "com.nabireader.app",
+  "name": "Nabi Reader",
+  "creator_name": "Sean",
+  "tagline": "Books float before your eyes - literally",
+  "icon": "prod/com.nabireader.app/icons/0a/efa41c3a46f1ed8cf162895f9533c9.svg"
+ },
+ "com.t3x.tamilprompter": {
+  "package_id": "com.t3x.tamilprompter",
+  "name": "Tamil Teleprompter",
+  "creator_name": "Justin",
+  "tagline": "Tamil Teleprompter",
+  "icon": "prod/com.t3x.tamilprompter/icons/3c/b458ee1396606e01278dccc7611ea9.svg"
+ },
+ "com.qmeprompter.g2": {
+  "package_id": "com.qmeprompter.g2",
+  "name": "QMe Teleprompter",
+  "creator_name": "Decor Works LLC",
+  "tagline": "Hands-free lyrics & chords that follow your voice",
+  "icon": "prod/com.qmeprompter.g2/icons/fe/82447b82529a8b376a6550b2c31e07.svg"
+ },
+ "com.yoni.hebrewcue": {
+  "package_id": "com.yoni.hebrewcue",
+  "name": "Hebrew Teleprompter",
+  "creator_name": "Yoni Ferdman",
+  "tagline": "Hebrew support",
+  "icon": "prod/com.yoni.hebrewcue/icons/a2/c2b132599329d257fed4b180b8d917.svg"
+ },
+ "glass.quiet.cueprompter": {
+  "package_id": "glass.quiet.cueprompter",
+  "name": "Cue Prompter",
+  "creator_name": "Alfred Aigner",
+  "tagline": "Teleprompter for talks: your script, at your pace.",
+  "icon": "prod/glass.quiet.cueprompter/icons/5e/5e370f45a26b128e08b2cfe889c4ee.svg"
+ },
+ "com.weirdrebel.meetingmap": {
+  "package_id": "com.weirdrebel.meetingmap",
+  "name": "Meeting Map",
+  "creator_name": "Weird Rebel",
+  "tagline": "Turn a meeting into a map of subjects, decisions a",
+  "icon": "prod/com.weirdrebel.meetingmap/icons/0c/2400944527270bc8c4f909bde90a86.svg"
+ },
+ "tech.limeng.meetingnotes": {
+  "package_id": "tech.limeng.meetingnotes",
+  "name": "Meeting Notes",
+  "creator_name": "Lim0513",
+  "tagline": "Live captions + recording. Needs your Soniox key",
+  "icon": "prod/tech.limeng.meetingnotes/icons/84/90ea84e4ae8acdfdd72639ab284f57.svg"
+ },
+ "com.ltrademark.muse": {
+  "package_id": "com.ltrademark.muse",
+  "name": "MuSe",
+  "creator_name": "Ltrademark",
+  "tagline": "Ambient music identification for Even G2",
+  "icon": "prod/com.ltrademark.muse/icons/44/093a6e7dfb8f610a16d04cf3a59499.svg"
+ },
+ "com.okazakitomoki.logiclens": {
+  "package_id": "com.okazakitomoki.logiclens",
+  "name": "Logic Lens",
+  "creator_name": "TOMO",
+  "tagline": "Structure live conversations\uff5c\u4f1a\u8a71\u3092\u30ea\u30a2\u30eb\u30bf\u30a4\u30e0\u306b\u69cb\u9020\u5316",
+  "icon": "prod/com.okazakitomoki.logiclens/icons/3d/767edbff2e03c6c2e13b5f1e814da1.svg"
+ },
+ "com.g2peripheral.challenge": {
+  "package_id": "com.g2peripheral.challenge",
+  "name": "Peripheral Challenge",
+  "creator_name": "KOKATO Labs",
+  "tagline": "Spot peripheral dots and aim for a high score.",
+  "icon": "prod/com.g2peripheral.challenge/icons/4a/a12340359b88e0b0f94c043786165f.svg"
+ },
+ "com.freelancer.g2btclive": {
+  "package_id": "com.freelancer.g2btclive",
+  "name": "BTC Maxi",
+  "creator_name": "Fr33Lanc3r",
+  "tagline": "BTC spot prices across currencies & exchanges",
+  "icon": "prod/com.freelancer.g2btclive/icons/be/b0508d0a47dce6d442f44eeb74c743.svg"
+ },
+ "com.okazakitomoki.slacklens": {
+  "package_id": "com.okazakitomoki.slacklens",
+  "name": "Slack Lens",
+  "creator_name": "TOMO",
+  "tagline": "Sort Slack unreads on glasses\uff5cSlack\u306e\u672a\u8aad\u3092\u30e1\u30ac\u30cd\u3067\u4ed5\u5206\u3051",
+  "icon": "prod/com.okazakitomoki.slacklens/icons/54/5ac1158fae382ed9c62af97d1813b0.svg"
+ },
+ "me.tqo.g2slackviewer": {
+  "package_id": "me.tqo.g2slackviewer",
+  "name": "G2 Slack Viewer",
+  "creator_name": "takuo..",
+  "tagline": "\u65e5\u672c\u8a9e\u306eSlack\u30ea\u30fc\u30c0\u30fc",
+  "icon": "prod/me.tqo.g2slackviewer/icons/ae/fa397a6433a217bb56649d5c16aaaa.svg"
+ },
+ "com.icedgrapefruit.worldclock": {
+  "package_id": "com.icedgrapefruit.worldclock",
+  "name": "Solar World Clock",
+  "creator_name": "IcedGrapeFruit",
+  "tagline": "Solar + Time zones at a glance + Photo hours",
+  "icon": "prod/com.icedgrapefruit.worldclock/icons/0f/76430a8d9a2797629dc6de85bfb1be.svg"
+ },
+ "com.ambers.dot.remote": {
+  "package_id": "com.ambers.dot.remote",
+  "name": "Dot Remote",
+  "creator_name": "jee-yk",
+  "tagline": "\ucf00\ubbf8\uc640 \ub9d0\ud558\uace0, \ub098\uc758 \uae30\ud68d\ud300\u00b7\uac1c\ubc1c\ud300\uc5d0\uac8c \uc694\uccad\ud558\uc138\uc694.",
+  "icon": "prod/com.ambers.dot.remote/icons/3f/e29ed0bdaa1380a0dc22e85a7ab5fb.svg"
+ },
+ "com.sixamo.discordlens": {
+  "package_id": "com.sixamo.discordlens",
+  "name": "Discord Lens",
+  "creator_name": "sixamo",
+  "tagline": "A lightweight Discord channel viewer for Even G2.",
+  "icon": "prod/com.sixamo.discordlens/icons/ea/20c02040212f01c4d36648d9171b2f.svg"
+ },
+ "company.takashi.even.jp": {
+  "package_id": "company.takashi.even.jp",
+  "name": "\u30a4\u30fc\u30d6\u30f3",
+  "creator_name": "takashicompany",
+  "tagline": "Even\u306b\u95a2\u3059\u308b\u30cb\u30e5\u30fc\u30b9\u3092\u65e5\u672c\u8a9e\u3067\u304a\u5c4a\u3051 & \u65e5\u672c\u8a9eDiscord\u516c\u8a8d\u30b5\u30fc\u30d0\u30fc\u3078\u306e\u30c1\u30e3\u30c3\u30c8\u6a5f\u80fd\u3092\u642d\u8f09",
+  "icon": "prod/company.takashi.even.jp/icons/08/5e2f8733e9afa09d8ce329f2983e75.svg"
+ },
+ "eu.culturelens.g2": {
+  "package_id": "eu.culturelens.g2",
+  "name": "CultureLens",
+  "creator_name": "Fr33Lanc3r",
+  "tagline": "Discover nearby landmarks with your G2 glasses",
+  "icon": "prod/eu.culturelens.g2/icons/57/ad19c3b332ae03cf2a84f9b39e4826.svg"
+ },
+ "com.example.tlmmissalhelper": {
+  "package_id": "com.example.tlmmissalhelper",
+  "name": "TLM Mass Companion",
+  "creator_name": "CJ",
+  "tagline": "A discreet guide for the Traditional Latin Mass",
+  "icon": "prod/com.example.tlmmissalhelper/icons/05/85881daf198655a718e74098bba9b3.svg"
+ },
+ "ai.asleep.dcconnect": {
+  "package_id": "ai.asleep.dcconnect",
+  "name": "DC Connect",
+  "creator_name": "Joonki Hong",
+  "tagline": "dcinside on your glasses",
+  "icon": "prod/ai.asleep.dcconnect/icons/ab/9465484cc88bdf7e4aa5778e29585a.svg"
+ },
+ "com.contionmig.notion": {
+  "package_id": "com.contionmig.notion",
+  "name": "Notion",
+  "creator_name": "ContionMig",
+  "tagline": "Browse your Notion databases on your G2 glasses",
+  "icon": "prod/com.contionmig.notion/icons/90/ee2856bf6a9e76e656d4ad0b26d1ea.svg"
+ },
+ "com.leevonabuan.notionvision": {
+  "package_id": "com.leevonabuan.notionvision",
+  "name": "Notion Vision",
+  "creator_name": "AInnovator",
+  "tagline": "Notion knowledge right before your eyes.",
+  "icon": "prod/com.leevonabuan.notionvision/icons/84/71e75d23dad41523dd70360e561afe.svg"
+ },
+ "com.leevonabuan.notiontalk": {
+  "package_id": "com.leevonabuan.notiontalk",
+  "name": "Notion Talk",
+  "creator_name": "AInnovator",
+  "tagline": "Talk to your Notion in your glasses",
+  "icon": "prod/com.leevonabuan.notiontalk/icons/19/a83945bb1d915c03e0b582a807e1d7.svg"
+ },
+ "com.d3hospitality.linguafranca": {
+  "package_id": "com.d3hospitality.linguafranca",
+  "name": "PolyGot",
+  "creator_name": "D3 Hospitality",
+  "tagline": "Live translation, Conversation & Language Learning",
+  "icon": "prod/com.d3hospitality.linguafranca/icons/1a/872d8d92f317a8acbdab28438ec400.svg"
+ },
+ "cc.machiavelli.clippings": {
+  "package_id": "cc.machiavelli.clippings",
+  "name": "Clippings",
+  "creator_name": "ellery",
+  "tagline": "Save articles. Read them on your glasses.",
+  "icon": "prod/cc.machiavelli.clippings/icons/30/2106f62325313628b01d23b5383dbd.svg"
+ },
+ "com.kishiyama.podcast": {
+  "package_id": "com.kishiyama.podcast",
+  "name": "Podcast Player",
+  "creator_name": "ishigami_d",
+  "tagline": "Simple Podcast Player",
+  "icon": "prod/com.kishiyama.podcast/icons/1e/07d2613e5c487b401967a1396dcaf4.svg"
+ },
+ "com.hxroh.spotifylyrics": {
+  "package_id": "com.hxroh.spotifylyrics",
+  "name": "Spotify Lyrics",
+  "creator_name": "Haroh",
+  "tagline": "Clean, synced lyrics for Spotify on Even Glasses",
+  "icon": "prod/com.hxroh.spotifylyrics/icons/90/962404580f8c55a8a91839322406ed.svg"
+ },
+ "com.karyzan.podlens": {
+  "package_id": "com.karyzan.podlens",
+  "name": "PodLens",
+  "creator_name": "karYzan",
+  "tagline": "YouTube & PodCast Player with Ai.",
+  "icon": "prod/com.karyzan.podlens/icons/fb/2f75e4346beb5ba9122a74b4387077.svg"
+ },
+ "com.razkom.popcornucopia": {
+  "package_id": "com.razkom.popcornucopia",
+  "name": "Popcornucopia",
+  "creator_name": "RAZKOM",
+  "tagline": "Pop your popcorn! Keeps popping while you're away",
+  "icon": "prod/com.razkom.popcornucopia/icons/d4/d816bc94198f7eaa1aa4d8a973ad40.svg"
+ },
+ "com.jmbj2457.chessg2": {
+  "package_id": "com.jmbj2457.chessg2",
+  "name": "Correspondence Chess",
+  "creator_name": "Mart\u00edn Bogar\u00edn",
+  "tagline": "Play correspondence chess with a friend.",
+  "icon": "prod/com.jmbj2457.chessg2/icons/75/4c860632caec695512589db8e3c2a2.svg"
+ },
+ "com.taniguchihayato.scouter": {
+  "package_id": "com.taniguchihayato.scouter",
+  "name": "Scouter",
+  "creator_name": "asage",
+  "tagline": "A scouter HUD that measures your power level",
+  "icon": "prod/com.taniguchihayato.scouter/icons/58/59e6680c5857150e3ae4b4b4840ef0.svg"
+ },
+ "jp.ne.alternative.pocketreference": {
+  "package_id": "jp.ne.alternative.pocketreference",
+  "name": "Pocket Reference",
+  "creator_name": "morik",
+  "tagline": "The tables from the back of your planner, in view",
+  "icon": "prod/jp.ne.alternative.pocketreference/icons/b6/4e352f4da3b8c2139297f46fc55b11.svg"
+ },
+ "app.stepcue.g2": {
+  "package_id": "app.stepcue.g2",
+  "name": "StepCue",
+  "creator_name": "TheBilpin",
+  "tagline": "Hands-free step-by-step cues on Even Realities G2.",
+  "icon": "prod/app.stepcue.g2/icons/52/f794da61f1ef71d03bce452036aa7d.svg"
+ },
+ "io.github.jstevens23.hevyglasses": {
+  "package_id": "io.github.jstevens23.hevyglasses",
+  "name": "SetSight for Hevy",
+  "creator_name": "Jay",
+  "tagline": "Your Hevy workout, in sight.",
+  "icon": "prod/io.github.jstevens23.hevyglasses/icons/74/70f312016efee35cfe2c4b6d7c1226.svg"
+ },
+ "je.canvas.lyrics": {
+  "package_id": "je.canvas.lyrics",
+  "name": "Stage Lyrics",
+  "creator_name": "Canvas.je",
+  "tagline": "Live lyrics from ProPresenter, right in your view.",
+  "icon": "prod/je.canvas.lyrics/icons/de/33ef850e9e2f0eee05f616c15a7a69.svg"
+ },
+ "nyc.wildcard.bikeshare": {
+  "package_id": "nyc.wildcard.bikeshare",
+  "name": "Bikeshare HUD",
+  "creator_name": "Chad Ozgur",
+  "tagline": "Nearest bikeshare stations, bikes and docks",
+  "icon": "prod/nyc.wildcard.bikeshare/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.chrissewell.pihole": {
+  "package_id": "com.chrissewell.pihole",
+  "name": "Pi-hole Hub",
+  "creator_name": "wootroot",
+  "tagline": "Ad-blocking stats and control, at a glance.",
+  "icon": "prod/com.chrissewell.pihole/icons/85/b01fa73c8e16769828ad96d44a1ae6.svg"
+ },
+ "com.hao.morsegpt": {
+  "package_id": "com.hao.morsegpt",
+  "name": "Morse GPT",
+  "creator_name": "Cykoe",
+  "tagline": "AI chatbot with Morse input",
+  "icon": "prod/com.hao.morsegpt/icons/52/4801281792f4270edd7d99ef2d9900.svg"
+ },
+ "com.ghostprotocol.game": {
+  "package_id": "com.ghostprotocol.game",
+  "name": "Ghost Protocol",
+  "creator_name": "Robert Lee",
+  "tagline": "A cinematic spy mission game for Even G2.",
+  "icon": "prod/com.ghostprotocol.game/icons/b6/d3a3c88ef043847ffdf47d2621dee2.svg"
+ },
+ "io.github.kuma0128.planetarium": {
+  "package_id": "io.github.kuma0128.planetarium",
+  "name": "G2 Planetarium",
+  "creator_name": "aeoux5",
+  "tagline": "Explore stars, constellations and planets on G2.",
+  "icon": "prod/io.github.kuma0128.planetarium/icons/c8/43a2bc875fbcd3bef916a2c9ef5a56.svg"
+ },
+ "com.g2shoppinglist": {
+  "package_id": "com.g2shoppinglist",
+  "name": "G2-Shopping-List",
+  "creator_name": "dorno",
+  "tagline": "Check off shopping list sorted by store.",
+  "icon": "prod/com.g2shoppinglist/icons/95/a2ee685dffad36f14e577c5fd81a1e.svg"
+ },
+ "studios.maalik.ccg2": {
+  "package_id": "studios.maalik.ccg2",
+  "name": "Claude Code G2",
+  "creator_name": "Maalik Noorzad",
+  "tagline": "Streams a Claude Code session from your Mac to you",
+  "icon": "prod/studios.maalik.ccg2/icons/af/37570b437feadcf43dbe0c02ddc9f2.svg"
+ },
+ "com.deltoslabs.clauderemoteko": {
+  "package_id": "com.deltoslabs.clauderemoteko",
+  "name": "Claude Remote KO",
+  "creator_name": "Deltoslabs",
+  "tagline": "\uc548\uacbd\uc73c\ub85c Claude Code \uc138\uc158 \uc2b9\uc778\u00b7\ud55c\uad6d\uc5b4 \uc74c\uc131 \uc9c0\uc2dc (\ube44\uacf5\uc2dd)",
+  "icon": "prod/com.deltoslabs.clauderemoteko/icons/69/d1d85b7d2076187bb09b423c65d9e6.svg"
+ },
+ "com.soran.kurokomonitor": {
+  "package_id": "com.soran.kurokomonitor",
+  "name": "Claude Code Remote",
+  "creator_name": "s0r4n",
+  "tagline": "\u30b0\u30e9\u30b9\u304b\u3089PC\u306eClaude Code\u3092\u76e3\u8996\u30fb\u64cd\u4f5c\uff08\u975e\u516c\u5f0f\uff09",
+  "icon": "prod/com.soran.kurokomonitor/icons/63/c334301bf501b7e969e6165a0e5672.svg"
+ },
+ "dev.bruce.quotalens": {
+  "package_id": "dev.bruce.quotalens",
+  "name": "QuotaLens",
+  "creator_name": "Dejavu",
+  "tagline": "Claude Code & Codex usage on G2, over Tailscale",
+  "icon": "prod/dev.bruce.quotalens/icons/eb/daa33157e25c2f222d3df98f4c6e0f.svg"
+ },
+ "com.evenrealities.agenthome": {
+  "package_id": "com.evenrealities.agenthome",
+  "name": "Agent Home",
+  "creator_name": "Abhinav Sharma",
+  "tagline": "Agent Home, Unified AI command center",
+  "icon": "prod/com.evenrealities.agenthome/icons/f2/a6e53d9ea552d54921f3d346114f49.svg"
+ },
+ "com.openclaw.g2client": {
+  "package_id": "com.openclaw.g2client",
+  "name": "Agent OC",
+  "creator_name": "AInnovator",
+  "tagline": "OpenClaw Voice Agent",
+  "icon": "prod/com.openclaw.g2client/icons/56/0bd25bbd42690b25837489ed0986b7.svg"
+ },
+ "com.demian.g2cameracontrol": {
+  "package_id": "com.demian.g2cameracontrol",
+  "name": "G2 Agent Cam",
+  "creator_name": "Demian",
+  "tagline": "lightweight camera-to-glasses visual stream",
+  "icon": "prod/com.demian.g2cameracontrol/icons/7f/57c8ae5e1ea80f21bee1d472258b81.svg"
+ },
+ "com.example.evenaudiopipe": {
+  "package_id": "com.example.evenaudiopipe",
+  "name": "Agent Audio Pipe",
+  "creator_name": "Aaron Rau",
+  "tagline": "Streams glasses audio and live replies back.",
+  "icon": "prod/com.example.evenaudiopipe/icons/de/1b4afa13f0a5aee885da6e5a8165c8.svg"
+ },
+ "com.leevonabuan.evenvision": {
+  "package_id": "com.leevonabuan.evenvision",
+  "name": "Agent Vision",
+  "creator_name": "AInnovator",
+  "tagline": "Translation and Vision",
+  "icon": "prod/com.leevonabuan.evenvision/icons/ae/9227eccfc24e6128a3778ee9561b0b.svg"
+ },
+ "com.hamada.g2voicerec": {
+  "package_id": "com.hamada.g2voicerec",
+  "name": "Local Voice Recorder",
+  "creator_name": "MichH",
+  "tagline": "Local voice recorder for Even G2.",
+  "icon": "prod/com.hamada.g2voicerec/icons/76/c0a3022547fbb23ce7739ff4a3e966.svg"
+ },
+ "com.gafug.csvvoicesearch": {
+  "package_id": "com.gafug.csvvoicesearch",
+  "name": "CSV Voice Search",
+  "creator_name": "SUPER_TESLAKUN",
+  "tagline": "\u81ea\u5206\u306e CSV \u3092\u58f0\u3067\u691c\u7d22\u3057\u3066\u3001\u30e1\u30ac\u30cd\u306b\u8868\u793a",
+  "icon": "prod/com.gafug.csvvoicesearch/icons/88/95b60bfaec732f66d76e0f4129288f.svg"
+ },
+ "com.wingchan.voicerecorder": {
+  "package_id": "com.wingchan.voicerecorder",
+  "name": "Voice Recorder",
+  "creator_name": "Wing chan",
+  "tagline": "Record microphone audio locally",
+  "icon": "prod/com.wingchan.voicerecorder/icons/e1/0c47838cde107cf4364618eb39ec8e.svg"
+ },
+ "com.kuramotokou.voicejump": {
+  "package_id": "com.kuramotokou.voicejump",
+  "name": "Voice Jump",
+  "creator_name": "ko",
+  "tagline": "Shout to Jump, Speak to Survive.",
+  "icon": "prod/com.kuramotokou.voicejump/icons/29/81bfebd461d7ab34d10bae15453340.svg"
+ },
+ "com.harbl.g2replyassist": {
+  "package_id": "com.harbl.g2replyassist",
+  "name": "G2 Reply Assist",
+  "creator_name": "Harbl",
+  "tagline": "Real-time Japanese reply suggestions",
+  "icon": "prod/com.harbl.g2replyassist/icons/16/b761568b1c5993e639f894e412a2ef.svg"
+ },
+ "world.slyos.glasses": {
+  "package_id": "world.slyos.glasses",
+  "name": "SlyOS",
+  "creator_name": "Emil Shirokikh",
+  "tagline": "Send the reply with your ring.",
+  "icon": "prod/world.slyos.glasses/icons/26/73de48b8e123ebb6c993fba00fb7e4.svg"
+ },
+ "com.timvance.broncoticker": {
+  "package_id": "com.timvance.broncoticker",
+  "name": "SportsScore",
+  "creator_name": "Vance Global Consulting",
+  "tagline": "Your games, one glance away.",
+  "icon": "prod/com.timvance.broncoticker/icons/39/238da4405020b38df2334bf70304f4.svg"
+ },
+ "com.sportglance.cricket": {
+  "package_id": "com.sportglance.cricket",
+  "name": "SportGlance",
+  "creator_name": "Pavan N",
+  "tagline": "Live cricket & football scores for Even G2",
+  "icon": "prod/com.sportglance.cricket/icons/f0/23f6cb46a57667e310c0301ebda0ff.svg"
+ },
+ "com.evenrealities.sportsscores": {
+  "package_id": "com.evenrealities.sportsscores",
+  "name": "Sports G2",
+  "creator_name": "Lou",
+  "tagline": "Display live game scores on your G2s",
+  "icon": "prod/com.evenrealities.sportsscores/icons/0f/05c9c1e00fb11810f1bef340ce47f1.svg"
+ },
+ "com.randy.sportsscoreg2": {
+  "package_id": "com.randy.sportsscoreg2",
+  "name": "Sports Score",
+  "creator_name": "Stanislav Oreshko",
+  "tagline": "Multi-sport scoreboard for your glasses.",
+  "icon": "prod/com.randy.sportsscoreg2/icons/b9/3d83b448ff187bfe2d4f00b34bf006.svg"
+ },
+ "tech.cenote.msslite.workbench": {
+  "package_id": "tech.cenote.msslite.workbench",
+  "name": "MetroStandardSupport",
+  "creator_name": "cenote.tech",
+  "tagline": "For better life in Tokyo, Weather, LineStatus, Map",
+  "icon": "prod/tech.cenote.msslite.workbench/icons/4d/ea10aadfbba321b24122f5d992a88c.svg"
+ },
+ "com.vlaevski.microlearning": {
+  "package_id": "com.vlaevski.microlearning",
+  "name": "Micro Learning",
+  "creator_name": "Ivan Vlaevski",
+  "tagline": "Micro Learning capture topics for research",
+  "icon": "prod/com.vlaevski.microlearning/icons/79/9e3ca28d48373baabd4171920818b2.svg"
+ },
+ "com.learnifications.local.v1": {
+  "package_id": "com.learnifications.local.v1",
+  "name": "Learnifications",
+  "creator_name": "Field Mode Labs",
+  "tagline": "Turn focused topics into hands-free learning",
+  "icon": "prod/com.learnifications.local.v1/icons/03/2455b55d9d39ed71902eb37dd09655.svg"
+ },
+ "com.litas615.eveng2englishreview": {
+  "package_id": "com.litas615.eveng2englishreview",
+  "name": "Learn English TOEIC",
+  "creator_name": "Litas",
+  "tagline": "Memorize TOEIC vocabulary \u3001Study example sentences",
+  "icon": "prod/com.litas615.eveng2englishreview/icons/ce/b7b91adad1294691be3762ff639f08.svg"
+ },
+ "com.charliejupp.duovoci": {
+  "package_id": "com.charliejupp.duovoci",
+  "name": "Duovoci DualView+AI",
+  "creator_name": "CJ DevLab",
+  "tagline": "Translate, learn & practise languages with AI",
+  "icon": "prod/com.charliejupp.duovoci/icons/85/885785e77e6e12c8c21d85a334088c.svg"
+ },
+ "com.cmarl.aac": {
+  "package_id": "com.cmarl.aac",
+  "name": "AAC - Text to Speech",
+  "creator_name": "C Marl",
+  "tagline": "G2 AAC TTS phrase catalogue + autocomplete typing",
+  "icon": "prod/com.cmarl.aac/icons/32/15222af7822a6cccce3b8238aeb213.svg"
+ },
+ "com.adam.cubetime": {
+  "package_id": "com.adam.cubetime",
+  "name": "CubeTime",
+  "creator_name": "awincu",
+  "tagline": "Speedcubing timer with scrambles and averages",
+  "icon": "prod/com.adam.cubetime/icons/97/7671af717bb9a544a755fc3e6d0711.svg"
+ },
+ "com.junichi.bettercc": {
+  "package_id": "com.junichi.bettercc",
+  "name": "BetterCC",
+  "creator_name": "Nox",
+  "tagline": "Better Claude Code. No speech needed.",
+  "icon": "prod/com.junichi.bettercc/icons/16/c4f1e6c826a476a29925d5dc64d0ae.svg"
+ },
+ "com.alexwang.opencaption": {
+  "package_id": "com.alexwang.opencaption",
+  "name": "Open Caption",
+  "creator_name": "Alex Wang",
+  "tagline": "Understand English conversations as they happen",
+  "icon": "prod/com.alexwang.opencaption/icons/e2/bdf498e0194ade6710e638fec1263c.svg"
+ },
+ "tech.limeng.hear": {
+  "package_id": "tech.limeng.hear",
+  "name": "Hear",
+  "creator_name": "Lim0513",
+  "tagline": "Live captions + translation. Needs Soniox key",
+  "icon": "prod/tech.limeng.hear/icons/90/a699704adefd32a424920f2d886686.svg"
+ },
+ "com.akkeylab.g2.danmaku": {
+  "package_id": "com.akkeylab.g2.danmaku",
+  "name": "Vocalens",
+  "creator_name": "AkkeyLab, Inc.",
+  "tagline": "Real-time voice, flowing across your lenses",
+  "icon": "prod/com.akkeylab.g2.danmaku/icons/2e/fff126f6466905519f6ef40cb9cfa7.svg"
+ },
+ "uk.egkhserver.factcheck": {
+  "package_id": "uk.egkhserver.factcheck",
+  "name": "G2 Fact Check",
+  "creator_name": "Elie",
+  "tagline": "Catch a wrong claim before it sticks.",
+  "icon": "prod/uk.egkhserver.factcheck/icons/77/c9c8d305dd8e242b84d9270fbcd96f.svg"
+ },
+ "tokyo.hummingbird.even.feedaglance": {
+  "package_id": "tokyo.hummingbird.even.feedaglance",
+  "name": "Feed a glance",
+  "creator_name": "humming-bird",
+  "tagline": "\u767b\u9332\u3057\u305fRSS\u306e\u65b0\u7740\u8a18\u4e8b\u3092\u81ea\u52d5\u3067\u30b9\u30e9\u30a4\u30c9\u8868\u793a",
+  "icon": "prod/tokyo.hummingbird.even.feedaglance/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.heyhuy.flighttracker": {
+  "package_id": "com.heyhuy.flighttracker",
+  "name": "Flight Tracker",
+  "creator_name": "Huy Le",
+  "tagline": "Track departures, arrivals, gates, and delays",
+  "icon": "prod/com.heyhuy.flighttracker/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.minimalgolfscore.app": {
+  "package_id": "com.minimalgolfscore.app",
+  "name": "Minimal GolfScore",
+  "creator_name": "Mark MindWhisperer",
+  "tagline": "Simple, Minimal UI for Golf Score Keeping",
+  "icon": "prod/com.minimalgolfscore.app/icons/5d/9919acdf90c8226b2a9f8ea5db3f3f.svg"
+ },
+ "com.badcaddie.g2": {
+  "package_id": "com.badcaddie.g2",
+  "name": "Bad Caddie",
+  "creator_name": "AcornWolf",
+  "tagline": "Live golf yardages and honest caddie banter",
+  "icon": "prod/com.badcaddie.g2/icons/90/937eca2c1f06b43bd843c2005d7ffd.svg"
+ },
+ "dev.serlic.pinsight": {
+  "package_id": "dev.serlic.pinsight",
+  "name": "PinSight",
+  "creator_name": "Simon Erlic",
+  "tagline": "Golf rangefinder and scorekeeper",
+  "icon": "prod/dev.serlic.pinsight/icons/a7/0b0443c8becf5c560517d874e0e586.svg"
+ },
+ "com.baykaldi.tradingapp": {
+  "package_id": "com.baykaldi.tradingapp",
+  "name": "Baykaldi Trading App",
+  "creator_name": "PS GROUP INC",
+  "tagline": "Live market HUD & AI copilot for day traders",
+  "icon": "prod/com.baykaldi.tradingapp/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.unicco.g2posture": {
+  "package_id": "com.unicco.g2posture",
+  "name": "Posture Cat",
+  "creator_name": "Kansai Takako",
+  "tagline": "A cat that goes limp from poor posture.",
+  "icon": "prod/com.unicco.g2posture/icons/26/525bc1f15f80474f05c794f4ac40e2.svg"
+ },
+ "com.patungin.authenticator": {
+  "package_id": "com.patungin.authenticator",
+  "name": "Authenticator",
+  "creator_name": "sanchryze",
+  "tagline": "google Authentificator in Your Glasses",
+  "icon": "prod/com.patungin.authenticator/icons/e5/d4ed89e064afa86e883b84c3479a76.svg"
+ },
+ "com.evenrun.g2v2": {
+  "package_id": "com.evenrun.g2v2",
+  "name": "RunG2",
+  "creator_name": "Morfeus_Session",
+  "tagline": "Track, share, and run on G2.",
+  "icon": "prod/com.evenrun.g2v2/icons/4c/b2f7bc1744bcd0e3ee25c959cf7276.svg"
+ },
+ "com.kishiyama.runningtracker": {
+  "package_id": "com.kishiyama.runningtracker",
+  "name": "Running Tracker",
+  "creator_name": "ishigami_d",
+  "tagline": "Real TIme pace on your G2 - GPS plus motion sensor",
+  "icon": "prod/com.kishiyama.runningtracker/icons/88/e71560ff5b20769f4bf152620d6aef.svg"
+ },
+ "com.xuyaowen.nodrunner": {
+  "package_id": "com.xuyaowen.nodrunner",
+  "name": "Nod Runner",
+  "creator_name": "Yaowen Xu",
+  "tagline": "Nod to run.",
+  "icon": "prod/com.xuyaowen.nodrunner/icons/da/ae4ed4511d23277f23aee5d07011b5.svg"
+ },
+ "it.guidogregori.walkhud": {
+  "package_id": "it.guidogregori.walkhud",
+  "name": "Walk & Run Tracker",
+  "creator_name": "Guido Gregori",
+  "tagline": "Live pace, distance and time on your glasses",
+  "icon": "prod/it.guidogregori.walkhud/icons/8e/51cd3fe6475e3d92b6aab674243936.svg"
+ },
+ "com.codrinrugina.bricksteps": {
+  "package_id": "com.codrinrugina.bricksteps",
+  "name": "Brick Steps",
+  "creator_name": "Codrin Rugina",
+  "tagline": "Building instructions, one step at a time",
+  "icon": "prod/com.codrinrugina.bricksteps/icons/ed/e80030c67f9db0437dcd59140e66e8.svg"
+ },
+ "com.tuxman.wikipidaa": {
+  "package_id": "com.tuxman.wikipidaa",
+  "name": "Wikipedia Glass",
+  "creator_name": "TuxMan",
+  "tagline": "Browse Wikipedia with ease",
+  "icon": "prod/com.tuxman.wikipidaa/icons/9d/61bd2befc4d61312b7a0b39697ebcb.svg"
+ },
+ "com.kentaromatsui.recipeimporter": {
+  "package_id": "com.kentaromatsui.recipeimporter",
+  "name": "Recipe Importer",
+  "creator_name": "Kentaro Matsui",
+  "tagline": "Import recipes to your G2 for hands-free cooking.",
+  "icon": "prod/com.kentaromatsui.recipeimporter/icons/49/871856b1f538d0998303c11d445838.svg"
+ },
+ "com.trainer.app": {
+  "package_id": "com.trainer.app",
+  "name": "Trainer",
+  "creator_name": "Sufi",
+  "tagline": "AI workouts and nutrition coaching on your lens.",
+  "icon": "prod/com.trainer.app/icons/8a/858d7bb7208e25fd08fc019bf995bb.svg"
+ },
+ "com.mizulab.gistviewer": {
+  "package_id": "com.mizulab.gistviewer",
+  "name": "Gist Viewer",
+  "creator_name": "MizuLab",
+  "tagline": "View any GitHub Gist on your G2.",
+  "icon": "prod/com.mizulab.gistviewer/icons/53/2d5572cdde7095c92fbdf0a7e20902.svg"
+ },
+ "com.homebuddy.evenextension": {
+  "package_id": "com.homebuddy.evenextension",
+  "name": "HomeBuddy",
+  "creator_name": "Filippos Pirpilidis",
+  "tagline": "Control Home Assistant from your Even G2.",
+  "icon": "prod/com.homebuddy.evenextension/icons/49/50eab537ea011025472f920968a340.svg"
+ },
+ "com.itsyhome.eveng2": {
+  "package_id": "com.itsyhome.eveng2",
+  "name": "Itsyhome",
+  "creator_name": "Nick Ustinov",
+  "tagline": "HomeKit \u2013 accessories, scenes, voice control",
+  "icon": "prod/com.itsyhome.eveng2/icons/c5/8828329c28511f892860b60929cdb2.svg"
+ },
+ "com.demian.g2home": {
+  "package_id": "com.demian.g2home",
+  "name": "G2Home",
+  "creator_name": "Demian",
+  "tagline": "Your smart home. In your sight.",
+  "icon": "prod/com.demian.g2home/icons/d8/16506c6f14811b3232816d68d8017a.svg"
+ },
+ "io.github.liquidazir.holdem": {
+  "package_id": "io.github.liquidazir.holdem",
+  "name": "Holdem Poker",
+  "creator_name": "Kevin Good",
+  "tagline": "Texas Hold'em vs intermediate bots",
+  "icon": "prod/io.github.liquidazir.holdem/icons/fe/18a1d45ce227830f154572e02a4696.svg"
+ },
+ "com.pulicar.alcoholmeter": {
+  "package_id": "com.pulicar.alcoholmeter",
+  "name": "Alcohol Meter",
+  "creator_name": "Ludek Pulicar",
+  "tagline": "Count your beers and see the estimate the alcohol.",
+  "icon": "prod/com.pulicar.alcoholmeter/icons/c0/c11189c4dd4abfdbd73f8edbb4a5fe.svg"
+ },
+ "it.guidogregori.spesatick": {
+  "package_id": "it.guidogregori.spesatick",
+  "name": "ShoppingTick",
+  "creator_name": "Guido Gregori",
+  "tagline": "Your shopping list, a glance and a tick.",
+  "icon": "prod/it.guidogregori.spesatick/icons/20/681e7c365f4c3351c82bf6c681c806.svg"
+ },
+ "com.blizdliz.shoppinglist": {
+  "package_id": "com.blizdliz.shoppinglist",
+  "name": "Shopping List",
+  "creator_name": "blizdliz",
+  "tagline": "Manage your shopping list on your phone and G2.",
+  "icon": "prod/com.blizdliz.shoppinglist/icons/45/b0ee7d96dbb06fb5326ed2469c9186.svg"
+ },
+ "com.babasan.g2todo": {
+  "package_id": "com.babasan.g2todo",
+  "name": "Shopping List G2",
+  "creator_name": "vavu",
+  "tagline": "\u30b0\u30e9\u30b9\u306b\u8cb7\u3044\u7269\u30ea\u30b9\u30c8\u3092\u8868\u793a",
+  "icon": "prod/com.babasan.g2todo/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.er.bacpacer": {
+  "package_id": "com.er.bacpacer",
+  "name": "Bacpacer",
+  "creator_name": "Ertehe",
+  "tagline": "Log your drinks and take control",
+  "icon": "prod/com.er.bacpacer/icons/45/99dd8aecb8eff4f4d755fd3590dadb.svg"
+ },
+ "com.kain.huilv": {
+  "package_id": "com.kain.huilv",
+  "name": "Exchange rate",
+  "creator_name": "Kain",
+  "tagline": "Tool",
+  "icon": "prod/com.kain.huilv/icons/05/1165e190a81880b9e0b7cb7e59d2c9.svg"
+ },
+ "com.bcsw.marketglimpse": {
+  "package_id": "com.bcsw.marketglimpse",
+  "name": "MarketGlimpse",
+  "creator_name": "Boulder County Skunkworks",
+  "tagline": "Displays market information on a timer",
+  "icon": "prod/com.bcsw.marketglimpse/icons/d0/e8ad8c14fcd2767a15fa16fd702adb.svg"
+ },
+ "com.kokyandrei.pokemoninfomarket": {
+  "package_id": "com.kokyandrei.pokemoninfomarket",
+  "name": "Pokemon InfoMarket",
+  "creator_name": "Stefan Andrei Closca",
+  "tagline": "Search your card, on display.",
+  "icon": "prod/com.kokyandrei.pokemoninfomarket/icons/15/bc20d41eb7c73c69ec9ee8d47dbfcf.svg"
+ },
+ "com.howard.invoicedraw": {
+  "package_id": "com.howard.invoicedraw",
+  "name": "TW Invoice Lottery",
+  "creator_name": "Howard Wu",
+  "tagline": "Taiwan's invoice lottery, both hands free",
+  "icon": "prod/com.howard.invoicedraw/icons/d9/e9553b1130eceec8ac796c71e59152.svg"
+ },
+ "com.chat.app": {
+  "package_id": "com.chat.app",
+  "name": "Chat",
+  "creator_name": "Sufi",
+  "tagline": "Your fans. On your glasses.",
+  "icon": "prod/com.chat.app/icons/58/98b9f31d887642a34dcf68c220d7f5.svg"
+ },
+ "com.hrdle.glasses": {
+  "package_id": "com.hrdle.glasses",
+  "name": "Hrdle",
+  "creator_name": "Makoto Abe",
+  "tagline": "Start and answer coding agents without a computer",
+  "icon": "prod/com.hrdle.glasses/icons/8f/7b189744830fa3b41e01f1f653b9e8.svg"
+ },
+ "com.contionmig.reddit": {
+  "package_id": "com.contionmig.reddit",
+  "name": "Reddit Browser",
+  "creator_name": "ContionMig",
+  "tagline": "Browse Reddit on your G2 glasses",
+  "icon": "prod/com.contionmig.reddit/icons/32/44af5310606bd818df05e96aac7d23.svg"
+ },
+ "com.amy.benefitstracker": {
+  "package_id": "com.amy.benefitstracker",
+  "name": "Credit Card Benefits",
+  "creator_name": "Stan",
+  "tagline": "Seemlesly track credit card benefits and usage",
+  "icon": "prod/com.amy.benefitstracker/icons/ad/2d435c2a83060346f976b28e41aa2e.svg"
+ },
+ "com.evenprojects.memefeed": {
+  "package_id": "com.evenprojects.memefeed",
+  "name": "Meme Stream",
+  "creator_name": "rigel-prime",
+  "tagline": "Read xkcd comics, reddit memes on the go",
+  "icon": "prod/com.evenprojects.memefeed/icons/11/d5bb0da31ef9e8560250e1da2a17e9.svg"
+ },
+ "com.liyiyuian.g2sidian": {
+  "package_id": "com.liyiyuian.g2sidian",
+  "name": "Gbsidian",
+  "creator_name": "Ian Lee",
+  "tagline": "Obsidian reader, editor on your glasses",
+  "icon": "prod/com.liyiyuian.g2sidian/icons/be/2154c34c52b58a80610c8b5aed393d.svg"
+ },
+ "dev.emmanuelcousin.glint": {
+  "package_id": "dev.emmanuelcousin.glint",
+  "name": "Glint",
+  "creator_name": "Emmanuel Cousin",
+  "tagline": "Smart glasses bridge for your private messages",
+  "icon": "prod/dev.emmanuelcousin.glint/icons/61/e99db70259494a3c194445e9a4f087.svg"
+ },
+ "com.zimmermann.signahead": {
+  "package_id": "com.zimmermann.signahead",
+  "name": "SignAhead Lyrics",
+  "creator_name": "ZInterpreting",
+  "tagline": "Pre-load song lyrics ahead of a concert.",
+  "icon": "prod/com.zimmermann.signahead/icons/af/452886e14d26d08b64e89f62cacc06.svg"
+ },
+ "app.edgeflare.glasses": {
+  "package_id": "app.edgeflare.glasses",
+  "name": "Edgeflare.app",
+  "creator_name": "magnificent",
+  "tagline": "Live crypto signals, entries& news on your glasses",
+  "icon": "prod/app.edgeflare.glasses/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "uk.dold.g2alexa": {
+  "package_id": "uk.dold.g2alexa",
+  "name": "G2Echo Alexa",
+  "creator_name": "Ian Holland",
+  "tagline": "To access your alexa smart home via your glasses",
+  "icon": "prod/uk.dold.g2alexa/icons/09/6045fb42fa440e08c95651b1770468.svg"
+ },
+ "com.gildror.sunsamatasks": {
+  "package_id": "com.gildror.sunsamatasks",
+  "name": "Tasks for Sunsama",
+  "creator_name": "Gil Dror",
+  "tagline": "Today's Sunsama tasks on your glasses. Tap to chec",
+  "icon": "prod/com.gildror.sunsamatasks/icons/94/1fdf918ea46fdf0e67a3eab3e6f478.svg"
+ },
+ "dev.oruka.taiwanbus": {
+  "package_id": "dev.oruka.taiwanbus",
+  "name": "Taiwan Bus Tracker",
+  "creator_name": "Oruka Lab",
+  "tagline": "Taiwan Bus Tracker",
+  "icon": "prod/dev.oruka.taiwanbus/icons/97/3494c0787db456e8fdca9285252be1.svg"
+ },
+ "com.zer0ney.glassker": {
+  "package_id": "com.zer0ney.glassker",
+  "name": "Glassker",
+  "creator_name": "zer0ney",
+  "tagline": "Trigger Tasker tasks directly from your glasses.",
+  "icon": "prod/com.zer0ney.glassker/icons/33/1280c86ba914030ac33ffd03d7948b.svg"
+ },
+ "net.reseed.focuscompanion": {
+  "package_id": "net.reseed.focuscompanion",
+  "name": "Focus Companion",
+  "creator_name": "Reseed",
+  "tagline": "Your Google Tasks, in view",
+  "icon": "prod/net.reseed.focuscompanion/icons/bc/bc2bc1af7b16a130250bc1f7b84d69.svg"
+ },
+ "com.evenlocal.dailyroutine": {
+  "package_id": "com.evenlocal.dailyroutine",
+  "name": "Routine",
+  "creator_name": "Southan",
+  "tagline": "Manage daily routines and tasks",
+  "icon": "prod/com.evenlocal.dailyroutine/icons/4e/de641aa65465619b29bd4df87b6afb.svg"
+ },
+ "com.labapps.lifepal": {
+  "package_id": "com.labapps.lifepal",
+  "name": "LifePal",
+  "creator_name": "Inka",
+  "tagline": "Calendar, task-managing, and habit-tracking",
+  "icon": "prod/com.labapps.lifepal/icons/fe/5688513cff133fb23a1cf772574ebb.svg"
+ },
+ "ai.nexcore.g2.focus": {
+  "package_id": "ai.nexcore.g2.focus",
+  "name": "NEXCORE Focus",
+  "creator_name": "Teo | NEXCORE",
+  "tagline": "Best focus and  Anti ADHD app for smart glasses",
+  "icon": "prod/ai.nexcore.g2.focus/icons/55/0040fdd2247097181d9e4103998e0a.svg"
+ },
+ "com.tarumzu.mypomodoro": {
+  "package_id": "com.tarumzu.mypomodoro",
+  "name": "My Pomodoro",
+  "creator_name": "tarumzu",
+  "tagline": "Customizable Pomodoro timer for focused work.",
+  "icon": "prod/com.tarumzu.mypomodoro/icons/53/93b944abeeee60d89453b56fe2f8db.svg"
+ },
+ "com.marcelo.pomodoro": {
+  "package_id": "com.marcelo.pomodoro",
+  "name": "Pomodoro",
+  "creator_name": "Marcelo Leda",
+  "tagline": "Focus timer with work/break cycles for Even G2.",
+  "icon": "prod/com.marcelo.pomodoro/icons/a8/dceafd4a7fef40e24a022512a3b87a.svg"
+ },
+ "sh.matic.sapling": {
+  "package_id": "sh.matic.sapling",
+  "name": "Sapling",
+  "creator_name": "J Yu",
+  "tagline": "Pomodoro focus timer that grows a forest.",
+  "icon": "prod/sh.matic.sapling/icons/96/b963ca0d68dc5e1dee4011fb003749.svg"
+ },
+ "com.promptlens.app": {
+  "package_id": "com.promptlens.app",
+  "name": "PromptLens",
+  "creator_name": "Robert Lee",
+  "tagline": "Better AI prompts, right when you need them.",
+  "icon": "prod/com.promptlens.app/icons/01/d26afbe1ee7f1c0e48875565c26ed1.svg"
+ },
+ "com.yourcompany.promptdeck": {
+  "package_id": "com.yourcompany.promptdeck",
+  "name": "PromptDeck",
+  "creator_name": "Andrew Beattie",
+  "tagline": "Advanced prompting for real speaking",
+  "icon": "prod/com.yourcompany.promptdeck/icons/fd/078fccbc41709e77dcacef97641f02.svg"
+ },
+ "com.createteleprompt.app": {
+  "package_id": "com.createteleprompt.app",
+  "name": "Create Teleprompt",
+  "creator_name": "even-g-apps",
+  "tagline": "Turn a spoken topic into a teleprompter script.",
+  "icon": "prod/com.createteleprompt.app/icons/fe/c4e501c75a849b00129f160fb988a2.svg"
+ }
+}

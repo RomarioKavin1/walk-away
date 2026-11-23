@@ -1,0 +1,3 @@
+TRENDING: ['com.nickustinov.weatherapp', 'com.akelu.ocuclaw', 'com.gaze.app', 'com.oliemanq.displayplusmusic', 'com.books.eveng2', 'com.mrvr.mirairadio', 'com.giova.timer', 'solutions.pleiades.evenmessages', 'company.takashi.visionote', 'com.samdavila.aside']
+FRESH: ['com.spinai.aisvi', 'it.matteopiras.deepsky', 'com.mune.classcaption', 'com.mune.livecaption', 'com.kfood.recipe', 'local.manfr.everreplytranslator', 'com.topcs.ytmlyrics', 'io.a1c.glance', 'com.quaklab.dragonscouter', 'com.jaketran.breathe']
+EDITORS: ['com.akelu.ocuclaw', 'solutions.pleiades.evenmessages', 'com.books.eveng2', 'com.mrvr.mirairadio', 'com.nickustinov.weatherapp']

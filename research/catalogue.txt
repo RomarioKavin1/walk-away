@@ -1,0 +1,441 @@
+107 Burst (com.weirdrebel.burst107)  | cat:- | Quick Part 107 drone exam practice on your glasses | 
+17track (com.track17.g2parcels)  | cat:- | Track your parcels on G2 | 
+2Factor (com.serocash.evenpass)  | cat:- | OTP codes right on your G2 | 
+A1C Glance (io.a1c.glance) [fresh] | cat:- | Your A1C energy, readiness and glucose at a glance | 
+AAC - Text to Speech (com.cmarl.aac)  | cat:- | G2 AAC TTS phrase catalogue + autocomplete typing | 
+Agent Audio Pipe (com.example.evenaudiopipe)  | cat:- | Streams glasses audio and live replies back. | 
+Agent Home (com.evenrealities.agenthome)  | cat:- | Agent Home, Unified AI command center | 
+Agent OC (com.openclaw.g2client)  | cat:- | OpenClaw Voice Agent | 
+Agent Vision (com.leevonabuan.evenvision)  | cat:- | Translation and Vision | 
+AI Chat (com.kaley.g2aichat)  | cat:- | Your own AI chat. Claude, OpenAI or any endpoint. | 
+AI Second Brain (com.constella.glasses)  | cat:- | Agent mode + smart meeting cues from your brain | 
+AI Wire JP (com.ownnewsgather.g2reader)  | cat:- | com.xiaotiantakumi.newswatch | 
+Air Alerts Ukraine (com.example.airalertsukraine)  | cat:- | A live Map of Alerts in Ukraine, with a side panel | 
+AISVI (com.spinai.aisvi) [fresh] | cat:- | Ask by voice, read short answers on your glasses | 
+Alcohol Meter (com.pulicar.alcoholmeter)  | cat:- | Count your beers and see the estimate the alcohol. | 
+AR Weather Bearing (dk.sandy.g2.arweatherbearing)  | cat:- | AR weather forecast | 
+Arabic Reader (com.arabicebook.reader)  | cat:- | Read Arabic ebooks on your glasses | 
+Arabic Teleprompter (com.nurwears.teleprompter)  | cat:- | Arabic Teleprompter | 
+ARC Event Timers (dev.kaq.eventtimer)  | cat:- | ARC Event schedule on your G2 glasses. | 
+Arcane Dice (com.samgijsbers.arcanedice)  | cat:- | DnD dice simulator | 
+Article Publisher (com.vlaevski.articlepublisher)  | cat:- | Draft and publish AI-powered WordPress posts | 
+Aside (com.samdavila.aside) [trending] | cat:- | Know everything. Quietly. | 
+Atlassian Viewer (com.kingatoki.atlassianviewer)  | cat:- | View Jira and Confluence on G2 | 
+Audience QA Cue (app.audiencecue.g2)  | cat:- | Live audience questions on your G2 | 
+Aurora Glimpse (com.auroraglance.glimpse)  | cat:- | Messages, weather & petrol prices on your G2 | 
+Authenticator (com.patungin.authenticator)  | cat:- | google Authentificator in Your Glasses | 
+Aviation Quiz (de.marcel.airportquiz)  | cat:- | Think you know your airports? Airport Quiz flashes | 
+AWE 2026 Guide (com.jeffxr.awe2026)  | cat:- | AWE 2026: sessions, expo, and speakers info | 
+AZA Notes (com.catofduty.azanotes)  | cat:- | Easy notes organization with import/export | 
+BabyTap (com.sterriar.babytap)  | cat:- | Log baby feeding, diaper & sleep on your glasses | 
+Bacpacer (com.er.bacpacer)  | cat:- | Log your drinks and take control | 
+Bad Caddie (com.badcaddie.g2)  | cat:- | Live golf yardages and honest caddie banter | 
+Baykaldi Trading App (com.baykaldi.tradingapp)  | cat:- | Live market HUD & AI copilot for day traders | 
+Belgian Train Guide (be.trainhud.app)  | cat:- | Belgian Train Guide showing Belgian train travel | 
+BetterCC (com.junichi.bettercc)  | cat:- | Better Claude Code. No speech needed. | 
+Biblia español (cl.icodeart.bible)  | cat:- | Biblia en español — RV1960 y NTV | 
+Bikeshare HUD (nyc.wildcard.bikeshare)  | cat:- | Nearest bikeshare stations, bikes and docks | 
+BikeShare Viewer (com.omedrano.citibikemap)  | cat:- | Check where your closest bikeshare station | 
+Blackjack Coach (com.philtullai.coach)  | cat:- | Maximize your odds in Black Jack | 
+Blender Notify (com.ryu.blendernotify)  | cat:- | Blender render progress & done on your glasses | 
+Books (com.books.eveng2) [trending] | cat:- | Read 70,000+ free classics or your own ePubs | 
+BPM Counter (com.jakub.bpmcounter)  | cat:- | A perfect DJ companion - automatic BPM counter | 
+Breathe (com.jaketran.breathe) [fresh] | cat:- | Breathing techniques, ranked by evidence | 
+Brick Steps (com.codrinrugina.bricksteps)  | cat:- | Building instructions, one step at a time | 
+BTC Market Simulator (com.diceketh.btcdemotrader)  | cat:- | Experience Bitcoin, risk-free. | 
+BTC Maxi (com.freelancer.g2btclive)  | cat:- | BTC spot prices across currencies & exchanges | 
+BUD for Grok Bot (tech.cmdlab.bud)  | cat:- | Bots Up Display for Grok Bot | 
+Calendar (jp.ne.alternative.calendar)  | cat:- | The Calendar for Even G2 | 
+Calendar Clock Mix (app.tosya.clockcalendar)  | cat:- | A five or six week calendar and the time. | 
+Calendar for G2 (dev.mizunoyuuta.icloudcalendar)  | cat:- | Your calendars, at a glance on Even G2. | 
+Calendar G2 (com.windy.calendarg2)  | cat:- | Minimalist calendar that connects with Google Cale | 
+Calorie Tracker (com.bsimendic.caltrack)  | cat:- | Tracks Meals, Calories and Weight not You | 
+Candles (com.fpirpilidis.cryptoindex)  | cat:- | Live crypto charts and prices on your G2 glasses. | 
+CestinoQui G2 (it.guidogregori.cestinoqui)  | cat:- | Find nearby waste baskets with your Even G2 | 
+CF Connect 2026 (net.walm.connectg2)  | cat:- | Cloudflare Connect 2026 - All Sessions | 
+Chat (com.chat.app)  | cat:- | Your fans. On your glasses. | 
+Checkin (dev.typester.checkin)  | cat:- | Check in to Swarm, hands-free. | 
+Checklist (com.ryanm.clearlist)  | cat:- | Your checklists, right before your eyes. | 
+Chesly: All Messages (com.chesly.g2)  | cat:- | Chats and email on your G2. No computer needed. | 
+Chess (com.harmon.chess)  | cat:- | Play vs Stockfish, try Bullet Blitz, or use the Ac | 
+Claude Code G2 (studios.maalik.ccg2)  | cat:- | Streams a Claude Code session from your Mac to you | 
+Claude Code HUD (io.comissar.clauderemote)  | cat:- | Claude Code Remote Control on your glasses | 
+Claude Code Remote (com.soran.kurokomonitor)  | cat:- | グラスからPCのClaude Codeを監視・操作（非公式） | 
+Claude Remote (com.thatcrispytoast.clauderemote)  | cat:- | Reverse-Engineered Claude /rc Controller | 
+Claude Remote KO (com.deltoslabs.clauderemoteko)  | cat:- | 안경으로 Claude Code 세션 승인·한국어 음성 지시 (비공식) | 
+Clippings (cc.machiavelli.clippings)  | cat:- | Save articles. Read them on your glasses. | 
+Code Rain (com.dmi3.coderain)  | cat:- | Matrix rain, now on your glasses. | 
+Correspondence Chess (com.jmbj2457.chessg2)  | cat:- | Play correspondence chess with a friend. | 
+Create Teleprompt (com.createteleprompt.app)  | cat:- | Turn a spoken topic into a teleprompter script. | 
+Creature Quest (com.jg.creaturequest)  | cat:- | Walk, battle, catch — adventure on your glasses | 
+Credit Card Benefits (com.amy.benefitstracker)  | cat:- | Seemlesly track credit card benefits and usage | 
+Crypto HUD (com.alphabuilderlab.cryptohud)  | cat:- | Crypto | 
+Crypto Ticker (com.eventicker.crypto)  | cat:- | Crypto in your eye. | 
+CS2 HUD (com.swarm.cs2hud)  | cat:- | HUD for Counter-Strike: 2 showing health, ammo etc | 
+CSV Voice Search (com.gafug.csvvoicesearch)  | cat:- | 自分の CSV を声で検索して、メガネに表示 | 
+CubeTime (com.adam.cubetime)  | cat:- | Speedcubing timer with scrambles and averages | 
+Cue Prompter (glass.quiet.cueprompter)  | cat:- | Teleprompter for talks: your script, at your pace. | 
+CultureLens (eu.culturelens.g2)  | cat:- | Discover nearby landmarks with your G2 glasses | 
+Cursor Agents (com.kingatoki.cursoragents)  | cat:- | Cursor agents on G2 | 
+CW Decoder (ca.dielectriccoder.cwg2)  | cat:- | HAM radio,  short wave listener , morse decoder | 
+Cycle Tracker (com.example.cycletracker)  | cat:- | Keep track of your period and get useful infos ♥ | 
+Daily Examen (uscabayaosj.daily.examen.app)  | cat:- | The Ignatian Examen on your glasses | 
+DC Connect (ai.asleep.dcconnect)  | cat:- | dcinside on your glasses | 
+Deen (io.ummahdevelopment.deen)  | cat:- | Your deen, right when needed. | 
+DeepSky (it.matteopiras.deepsky) [fresh] | cat:- | DeepSky brings tonight's sky to your G2 glasses | 
+Discord Lens (com.sixamo.discordlens)  | cat:- | A lightweight Discord channel viewer for Even G2. | 
+DisplayPlus Music (com.oliemanq.displayplusmusic) [trending] | cat:- | A music viewer with album art, lyrics, and more! | 
+DocCam (com.doccam.app)  | cat:- | Read any document. See the answer in your glasses. | 
+DocuLens (com.doculens.reader)  | cat:- | Document reader application with progress tracking | 
+Dot Remote (com.ambers.dot.remote)  | cat:- | 케미와 말하고, 나의 기획팀·개발팀에게 요청하세요. | 
+DRAGON Scouter (com.quaklab.dragonscouter) [fresh] | cat:- | A playful voice power scanner for Even G2 | 
+DrumSheetReader (com.lolomolinari31.drumsight)  | cat:- | Lecture de partitions de batterie | 
+Duovoci DualView+AI (com.charliejupp.duovoci)  | cat:- | Translate, learn & practise languages with AI | 
+EB Clock (com.chromesq.evenboard.clock)  | cat:- | A clock widget for your dashboard | 
+Edgeflare.app (app.edgeflare.glasses)  | cat:- | Live crypto signals, entries& news on your glasses | 
+Energy Prices (com.marcel.energytracker)  | cat:- | Live German electricity prices, and the cheapest | 
+ePub Book Reader (me.proton.evendev.epubreader)  | cat:- | Read ePub books on your Even G2 glasses | 
+ER Article Reader (com.bigdra50.erarticlereader)  | cat:- | ER Article Reader | 
+ER Kitchen (com.evenkitchen.g2)  | cat:- | Hands-free cooking with step-by-step guides | 
+ER Market (com.evenmarket.g2)  | cat:- | Live stocks & charts on your glasses | 
+ER Workout (com.evenworkout.g2)  | cat:- | Guided workouts with timers on your glasses | 
+Eurofurence (pink.cub.eurofurencehud)  | cat:- | Your favorited convention events right on your G2! | 
+EVA Translator (com.adam.evatranslator)  | cat:- | Real-time bilingual translation for Even G2 | 
+EverReply Translator (local.manfr.everreplytranslator) [fresh] | cat:- | Speak first. Understand. Prepare your reply. | 
+Exchange rate (com.kain.huilv)  | cat:- | Tool | 
+EZ Interpreter (com.jmdev.interpreter)  | cat:- | Interpreter | 
+F1 (com.thomas.f1)  | cat:- | Formula 1 calendar, standings, results and more! | 
+Feed a glance (tokyo.hummingbird.even.feedaglance)  | cat:- | 登録したRSSの新着記事を自動でスライド表示 | 
+Festival Confetti (com.jeffxr.festivalconfetti)  | cat:- | Your universal music festival guide | 
+Firefly III (com.contionmig.firefly)  | cat:- | Firefly III finances on your G2 glasses | 
+FitLoop (com.hejitech.fitloop.glasses)  | cat:- | Your agent's workout and meal plan, mid-set | 
+Fitness Cue (app.fitcue.g2)  | cat:- | Personalised workouts on Even Glasses | 
+Flashcards (glass.quiet.flashcards)  | cat:- | Learn with flashcards. Anki and CSV import. | 
+Flight Tracker (com.heyhuy.flighttracker)  | cat:- | Track departures, arrivals, gates, and delays | 
+Fluent (com.fluent.app)  | cat:- | Flashcards and speaking practice on your glasses | 
+Focus Companion (net.reseed.focuscompanion)  | cat:- | Your Google Tasks, in view | 
+Fone Protocol (app.fonepulse.gtwo)  | cat:- | Live stats and wallet balance details tracker | 
+Fortune 50 (com.ed1868.fortune50)  | cat:- | Fortune cookie wisdom on your Even Realities G2 gl | 
+Fortune Cookie (com.codrinrugina.fortunecookie)  | cat:- | Crack a cookie, catch a fortune. | 
+FretCue (com.fretcue.guitarpractice)  | cat:- | Guitar practice cues for Even G2 | 
+Fushopping List (com.fuschini.fushopping)  | cat:- | Simple shopping lists — by Fuscripts | 
+G2 Agent Cam (com.demian.g2cameracontrol)  | cat:- | lightweight camera-to-glasses visual stream | 
+G2 Calendar (com.matte.g2calendar)  | cat:- | A minimal, localized calendar viewer for your Even | 
+G2 Fact Check (uk.egkhserver.factcheck)  | cat:- | Catch a wrong claim before it sticks. | 
+G2 Lyrics (com.catofduty.g2lyrics)  | cat:- | G2 lyrics reader (LRCLIB) | 
+G2 Maps (com.sergiodisalvo.g2maps)  | cat:- | Navigation App for G2 Smart Glasses | 
+G2 Mentor (com.loreglasslabs.g2mentor)  | cat:- | a heads-up copilot for building on the Even G2s | 
+G2 Photo Viewer (com.g2photo.viewer)  | cat:- | View and customize photos on your Even G2 glasses | 
+G2 Planetarium (io.github.kuma0128.planetarium)  | cat:- | Explore stars, constellations and planets on G2. | 
+G2 Reply Assist (com.harbl.g2replyassist)  | cat:- | Real-time Japanese reply suggestions | 
+G2 Slack Viewer (me.tqo.g2slackviewer)  | cat:- | 日本語のSlackリーダー | 
+G2 System (com.sergiods.system)  | cat:- | G2 System turns your day into an RPG experience. | 
+G2 System Health (com.sergiods.systemhealth)  | cat:- | Apple Health data as daily quests on your lenses. | 
+G2 Telegram Viewer (com.hamada.g2telegram)  | cat:- | Read Telegram on Even G2 | 
+G2 Transit NL (nl.g2transit.hud)  | cat:- | Live public transport guidance in the Netherlands | 
+G2 Up Bank (AU) (com.matt.g2upbank)  | cat:- | Connect to the Up Banking API to load your balance | 
+G2 Writer Pro (io.thomas.g2writerpro)  | cat:- | A fully fledged text editor / writers program. | 
+G2-Lumen Translate (com.lesmerovingians.g2lumen)  | cat:- | Realtime Camera Image Language translation | 
+G2-Shopping-List (com.g2shoppinglist)  | cat:- | Check off shopping list sorted by store. | 
+G2Echo Alexa (uk.dold.g2alexa)  | cat:- | To access your alexa smart home via your glasses | 
+G2Grid F1 (uk.g2grid.f1)  | cat:- | F1 in your G2 | 
+G2Home (com.demian.g2home)  | cat:- | Your smart home. In your sight. | 
+G2oom - Loot & Shoot (com.g2oom.app)  | cat:- | Turn-based FPS dungeon crawler for your G2 glasses | 
+G2Telegram (com.demian.g2telegram)  | cat:- | Quick Telegram messaging directly from your G2 | 
+GameHub (com.randy.gamehub)  | cat:- | All games in one place | 
+Gbsidian (com.liyiyuian.g2sidian)  | cat:- | Obsidian reader, editor on your glasses | 
+GE2K News (com.onieum.ge2knews)  | cat:- | IT Tech News on your glasses | 
+Genesis Legal Assist (com.genesislegacy.legalassist)  | cat:- | Legal Conversate notes | 
+Ghost Protocol (com.ghostprotocol.game)  | cat:- | A cinematic spy mission game for Even G2. | 
+Ghost Runner (com.runningstory.ghostrunner)  | cat:- | race yourself | 
+Gist Viewer (com.mizulab.gistviewer)  | cat:- | View any GitHub Gist on your G2. | 
+github-glass (com.am7.githubglass)  | cat:- | GitHub for Even G2 | 
+Glance Calendar (com.ldrer.calendar)  | cat:- | A simple monthly calendar for Even G2 Glasses | 
+Glance Media (com.mediacontrol.mediaplugin)  | cat:- | A sleek media controller for your glasses. | 
+GlanceLingo (com.glancelingo.app)  | cat:- | Learn languages with daily smart-glasses practice | 
+Glappy Bird (io.usemagic.glappybird)  | cat:- | Tap your glasses to flap between the pipes. | 
+Glass Caption (com.atm.glasscaption)  | cat:- | Turn hearing into sight with 5 caption sizes. | 
+Glass Transit 511 (com.glasstransit.app)  | cat:- | Provides transit directions for BART and SF Muni | 
+GlassChat (com.kraken.glasschat)  | cat:- | An Even Reality Chat Plugin | 
+Glassker (com.zer0ney.glassker)  | cat:- | Trigger Tasker tasks directly from your glasses. | 
+Glint (dev.emmanuelcousin.glint)  | cat:- | Smart glasses bridge for your private messages | 
+Glint5 (com.mannandmachine.glint5)  | cat:- | A daily five-letter puzzle in your line of sight. | 
+Gmail Inbox (io.github.bruceleroyjr.evengmail)  | cat:- | Read your Gmail emails on Even G2 glasses | 
+GOTrain/UPX Schedule (com.example.evengotransit)  | cat:- | A GO Transit & Union Pearson Express Schedule | 
+HA (com.micky.homeassistant)  | cat:- | Home Assistant in your glasses | 
+Hacker News HUD (com.example.hackernewsar)  | cat:- | a HackerNews reader for the G2 Glasses | 
+Hangman (io.github.bruceleroyjr.hangman)  | cat:- | Classic hangman game | 
+Hear (tech.limeng.hear)  | cat:- | Live captions + translation. Needs Soniox key | 
+Hebrew Teleprompter (com.yoni.hebrewcue)  | cat:- | Hebrew support | 
+Hermes 00 (com.reck1355.hermes00)  | cat:- | Hermes companion app | 
+Hermes Lens (com.pb208.evenhermes)  | cat:- | Control Your Hermes via Glasses | 
+Hermes Voice (com.titancakee.hermesvoice)  | cat:- | Connect your G2 to your Hermes Agent | 
+HK Weather (com.addycheung.hkweather)  | cat:- | Hong Kong Weather and Forecast | 
+Holdem Poker (io.github.liquidazir.holdem)  | cat:- | Texas Hold'em vs intermediate bots | 
+HoloScope (com.holoscope.app)  | cat:- | Hololive streams, always in sight. | 
+HomeBuddy (com.homebuddy.evenextension)  | cat:- | Control Home Assistant from your Even G2. | 
+Hrdle (com.hrdle.glasses)  | cat:- | Start and answer coding agents without a computer | 
+In the Zone (com.naonari.inthezone)  | cat:- | Use it when you want to be in the zone | 
+InFocusGlance (com.tomtomatl.infocusnext.app)  | cat:- | Countdown of current or next meeting from iCal | 
+Intermittent Fasting (com.gael.intermittentfasting)  | cat:- | an intermittent fasting monitor | 
+Interview Trainer (com.koji.interviewtrainer)  | cat:- | Practice interviews with eye contact, not screens. | 
+IRIS (com.irispublic.assistant)  | cat:- | Your super-powered personal assistant. | 
+Ironman Kona 2026 (com.marcelspringer.konaraceday)  | cat:- | Ironman Kona World Champs: countdown, news, Top 10 | 
+IT Toolkit (com.j3llopancakes.ittoolkit)  | cat:- | Contains CLI References and a Subnet Calculator | 
+Itsyhome (com.itsyhome.eveng2)  | cat:- | HomeKit – accessories, scenes, voice control | 
+Japanese Study (com.stocktrackerpro.japanese)  | cat:- | Learn Japanese | 
+Jellyfin (com.contionmig.jellyfin)  | cat:- | Jellyfin media control and eBooks on G2 | 
+Joke Pocket (com.rhys.jokepocket)  | cat:- | Random jokes and favourites on your glasses | 
+JokeApp (com.kokyandrei.jokeapp)  | cat:- | Spanish and English jokes | 
+Jotodo (com.mizulab.jotodo)  | cat:- | Jot it. Check it. On your glasses. | 
+JP Weather (com.kjrminutes.jpweather2)  | cat:- | Weather focust in Japan | 
+JusAgora Conversa (com.jusagora.conversa)  | cat:- | Jurisprudência com fontes durante a conversa | 
+K-Food Recipe (com.kfood.recipe) [fresh] | cat:- | Step-by-step Korean cooking recipes for Even G2 | 
+Keentune Study (com.keentune.review)  | cat:- | Master 170+ skills. Practice or read, hands-free. | 
+Keymap Lens (com.rikuraka.keymaplens)  | cat:- | Your keymap, at a glance. | 
+KlipKommander (com.timb.klipkommander)  | cat:- | Controls Klipper based 3D printers. On yo face. | 
+Klipper Glance (glass.quiet.klipperglance)  | cat:- | Your 3D printer's progress at a glance. | 
+Korean Food Recipes (com.mune.koreanfood)  | cat:- | Korean home cooking, step by step on your glasses | 
+Korean Study (com.stocktrackerpro.korean)  | cat:- | Learn korean | 
+KVACH Glasses (com.kvtech.kvach.glasses)  | cat:- | Kvtech glass | 
+KvTech News (com.kvtech.newsapp)  | cat:- | KvachTech | 
+Learn English TOEIC (com.litas615.eveng2englishreview)  | cat:- | Memorize TOEIC vocabulary 、Study example sentences | 
+Learnifications (com.learnifications.local.v1)  | cat:- | Turn focused topics into hands-free learning | 
+Lensle (com.bombygames.lensle)  | cat:- | Daily puzzles for your G2. Play anywhere. | 
+LensMail (net.lensmail.g2)  | cat:- | M365 Mail Access For Even Realities | 
+Level Eye (com.xuyaowen.leveleye)  | cat:- | Your eyes are the level. | 
+LifePal (com.labapps.lifepal)  | cat:- | Calendar, task-managing, and habit-tracking | 
+Live Flight Tracker (com.kokyandrei.liveflighttracker)  | cat:- | Find your flight details | 
+Live News (com.mrvr.mirairadio) [trending] | cat:- | Weather / AI / Games & Tools — Streamed to You | 
+live_cast (com.am7.livecast.lass)  | cat:- | Web上のスポーツ実況テキストを取得し、Even G2 グラスにリアルタイム表示するアプリ。 | 
+Local Voice Recorder (com.hamada.g2voicerec)  | cat:- | Local voice recorder for Even G2. | 
+Logic Lens (com.okazakitomoki.logiclens)  | cat:- | Structure live conversations｜会話をリアルタイムに構造化 | 
+Luvolt Move (com.luvolt.g2)  | cat:- | Run or walk smarter. Real-time stats on your lens | 
+Mac Companion (com.metz.evencompanion)  | cat:- | Messages, reminders, notes and calendar from Mac | 
+Magic Blueprint (com.lucvankuppenveld.magicblueprint)  | cat:- | krijg de betekenis van de naam en astrologie | 
+Make⑮ (company.takashi.make15)  | cat:- | A 2048-style puzzle game for G2 | 
+MapNavi (com.evenmaps.nav)  | cat:- | Walking and transit navigation for your glasses. | 
+Market Dashboard (com.nurwears.market)  | cat:- | Crypto, Futures, Stocks | 
+Market News (com.nexvale.marketnews)  | cat:- | Live market news on your glasses | 
+MarketGlimpse (com.bcsw.marketglimpse)  | cat:- | Displays market information on a timer | 
+Mastermind (com.vinpavan.mastermind)  | cat:- | Game to Crack the secret 4-digit code | 
+Match Timer (com.ldrer.matchtimer)  | cat:- | A match timer for coaches, parents, and players. | 
+MD Viewer (com.kjrminutes.mdviewer)  | cat:- | Markdown document viewer | 
+Meeting Map (com.weirdrebel.meetingmap)  | cat:- | Turn a meeting into a map of subjects, decisions a | 
+Meeting Notes (tech.limeng.meetingnotes)  | cat:- | Live captions + recording. Needs your Soniox key | 
+Meme Stream (com.evenprojects.memefeed)  | cat:- | Read xkcd comics, reddit memes on the go | 
+Memo Wall (com.mike.memowall)  | cat:- | Memo in your glasses | 
+Memory Game (jp.ne.alternative.memorymatch)  | cat:- | Flip, match, remember — A classic memory game | 
+Messages (solutions.pleiades.evenmessages) [trending] | cat:- | View and answer to all your messages and socials | 
+MetroStandardSupport (tech.cenote.msslite.workbench)  | cat:- | For better life in Tokyo, Weather, LineStatus, Map | 
+Micro Learning (com.vlaevski.microlearning)  | cat:- | Micro Learning capture topics for research | 
+Minimal GolfScore (com.minimalgolfscore.app)  | cat:- | Simple, Minimal UI for Golf Score Keeping | 
+Morse GPT (com.hao.morsegpt)  | cat:- | AI chatbot with Morse input | 
+Mountain Trail (com.shimadatetsuo.mountainmap)  | cat:- | View offline GPX hiking routes on Even G2 | 
+MundiVue (com.mundivue.g2)  | cat:- | Know what you are looking at, and why it matters. | 
+MuSe (com.ltrademark.muse)  | cat:- | Ambient music identification for Even G2 | 
+Music Key Detector (com.miyata.keydetector)  | cat:- | Real-time musical key detection on your G2. | 
+Musical Score HUD (com.musiscore.hud)  | cat:- | Score on your eyes | 
+My G2 Dashboard (com.colli.even.g2dashboard)  | cat:- | New dashboard | 
+My GitHub (com.marklysze.mygithub)  | cat:- | Read GitHub Notifications, PRs, Review Requests | 
+My Markets (com.mo.mymarkets)  | cat:- | Track crypto and stock prices | 
+My Pomodoro (com.tarumzu.mypomodoro)  | cat:- | Customizable Pomodoro timer for focused work. | 
+myWeather (fr.freepower.myweather)  | cat:- | Local weather now and five hours ahead on G2 | 
+Nabi Reader (com.nabireader.app)  | cat:- | Books float before your eyes - literally | 
+NanoClaw Chat (com.nanoclaw.chat)  | cat:- | Chat channel/client for nanoclaw on your glasses | 
+Nav G2 (com.g2nav.navigation)  | cat:- | A navigation app that will always be free. | 
+Navigaze (com.gaze.app) [trending] | cat:- | Turn-by-turn directions for drive, bike and walk | 
+Near Me (com.nearme.app)  | cat:- | Find nearby food, transport, services and places. | 
+NewsLake G2 (com.newslake.g2demo)  | cat:- | Even G2 interface to NewsLake social news platform | 
+NEXCORE Focus (ai.nexcore.g2.focus)  | cat:- | Best focus and  Anti ADHD app for smart glasses | 
+Nexcore Markets (ai.nexcore.g2.cryptoticker)  | cat:- | Live cryptocurrency and stocks ticker for Even G2. | 
+Nextcloud Notes (de.jensewering.nextcloudnotes)  | cat:- | Notes App for NextCloud/WebDav. | 
+Nod Runner (com.xuyaowen.nodrunner)  | cat:- | Nod to run. | 
+Noor Quran (com.noor.quran)  | cat:- | Noor Quran | 
+Note by R1 ring (com.jmdev.memor1input4)  | cat:- | R1 ring input (  STT,  Morse, Character ) | 
+NotePal (com.labapps.paperpal)  | cat:- | Review Notes on an SRS Schedule or just browse | 
+Notes (com.notes.eveng2)  | cat:- | Hands-free notes, checklists, and voice memos | 
+Notion (com.contionmig.notion)  | cat:- | Browse your Notion databases on your G2 glasses | 
+Notion Talk (com.leevonabuan.notiontalk)  | cat:- | Talk to your Notion in your glasses | 
+Notion Vision (com.leevonabuan.notionvision)  | cat:- | Notion knowledge right before your eyes. | 
+OcuClaw (com.akelu.ocuclaw) [trending] | cat:- | Agentic AI for G2. Any model. Private. Yours. | 
+OEC CITY GHOST (net.tailstone.cityghost)  | cat:- | The building ahead of you, as a wireframe ghost | 
+Ooghoek (NU.nl) (io.ogerik.ooghoek)  | cat:- | De koppen van NU.nl in je ooghoek | 
+Open Caption (com.alexwang.opencaption)  | cat:- | Understand English conversations as they happen | 
+OpenClaw Node (com.solavrc.openclaweveng2node)  | cat:- | OpenClaw sessions on your glasses | 
+Optician G2 Demo (ch.discovereveng2.demo)  | cat:- | App for Optics | 
+Orca Glass (com.zero2one.orcaglass)  | cat:- | View and reply to Orca agent sessions | 
+Orca Glass (com.eugene8080.orcaglass)  | cat:- | Read your Orca sessions. Speak your next step. | 
+Oura Glance (com.tylermsellers.ouraglanceg2)  | cat:- | Get insights to your key Oura metrics on your G2 | 
+ParkPilot (com.glanceworks.parkpilot)  | cat:- | Glanceable Disney Park Help | 
+Passage Reader (com.patrickjosephdailey.passage)  | cat:- | Reading One Passage at a Time | 
+PasteList (com.jg.shoplist)  | cat:- | Got message with shopping list? Just copy paste it | 
+Pay Meter (net.blue.paymeter)  | cat:- | Watch your salary tick up in real time. | 
+Perch (sh.matic.perch)  | cat:- | Virtual pet that keeps you company while you work. | 
+Peripheral Challenge (com.g2peripheral.challenge)  | cat:- | Spot peripheral dots and aim for a high score. | 
+Photos (com.thomas.photos)  | cat:- | App to display your favorite photos and albums | 
+Pi-hole Hub (com.chrissewell.pihole)  | cat:- | Ad-blocking stats and control, at a glance. | 
+PinSight (dev.serlic.pinsight)  | cat:- | Golf rangefinder and scorekeeper | 
+PixelPet (com.evenrealities.tamagotchi)  | cat:- | A classic virtual pet on your Even G2 | 
+PLATEAU MVT VIEW (com.plateau.mvt.g2preview)  | cat:- | 3D viewer for PLATEAU buildings and MVT zoning. | 
+Pocket Nav (com.jerry.g2nav)  | cat:- | Heads-up navigation for Even G2 — OpenStreetMap-po | 
+Pocket Reference (jp.ne.alternative.pocketreference)  | cat:- | The tables from the back of your planner, in view | 
+Podcast Player (com.kishiyama.podcast)  | cat:- | Simple Podcast Player | 
+PodLens (com.karyzan.podlens)  | cat:- | YouTube & PodCast Player with Ai. | 
+PoGO Event Calendar (com.wichard.pogoraids)  | cat:- | Live PoGO events & raids on your G2. Swipe to brow | 
+Pokemon InfoMarket (com.kokyandrei.pokemoninfomarket)  | cat:- | Search your card, on display. | 
+Poker Odds (com.mattprice.pokerodds)  | cat:- | Gives your hand odds when playing Texas Holdem | 
+PolyGot (com.d3hospitality.linguafranca)  | cat:- | Live translation, Conversation & Language Learning | 
+Pomodoro (com.marcelo.pomodoro)  | cat:- | Focus timer with work/break cycles for Even G2. | 
+Pomodoro Timer (xyz.shibomb.evenpomodoro)  | cat:- | Simple Pomodoro Timer | 
+Popcornucopia (com.razkom.popcornucopia)  | cat:- | Pop your popcorn! Keeps popping while you're away | 
+Posture Cat (com.unicco.g2posture)  | cat:- | A cat that goes limp from poor posture. | 
+Powerslides (de.janjaap.powerslides)  | cat:- | Hands-Free Presentations made easy | 
+PR Lens (com.evenrealities.prlens)  | cat:- | Open GitHub pull requests on your lens | 
+Practica  2026 (de.rasche.practica2026)  | cat:- | Organisation der Practica-Vorträge | 
+Prague Transport (com.pulicar.pidodjezdy)  | cat:- | Live departure boards for Prague transportation. | 
+Pray Times (com.trexoft.praytimes)  | cat:- | Pray times on your glasses | 
+Presentation Notes (ch.gafner.presentationnotes)  | cat:- | Your speaker notes on the G2, slide by slide | 
+Presenter Notes (solutions.stratifai.presenternotes)  | cat:- | Speaker notes from PowerPoint on your glasses | 
+PromptDeck (com.yourcompany.promptdeck)  | cat:- | Advanced prompting for real speaking | 
+PromptLens (com.promptlens.app)  | cat:- | Better AI prompts, right when you need them. | 
+QMe Teleprompter (com.qmeprompter.g2)  | cat:- | Hands-free lyrics & chords that follow your voice | 
+QuotaLens (dev.bruce.quotalens)  | cat:- | Claude Code & Codex usage on G2, over Tailscale | 
+Quran Companion (com.taraweehcompanion.g2)  | cat:- | Real-time Quran verse translation for Even G2. | 
+Rain Forecast (com.marcel.rainforecast)  | cat:- | Minute-by-minute rain windows: when rain starts | 
+Recipe Importer (com.kentaromatsui.recipeimporter)  | cat:- | Import recipes to your G2 for hands-free cooking. | 
+Red Iris (com.rakan.rediris)  | cat:- | Send Http Request to Node-Red or custom scripts | 
+Reddit Browser (com.contionmig.reddit)  | cat:- | Browse Reddit on your G2 glasses | 
+Reddit Feed (com.plungarini.redditfeed)  | cat:- | Reddit. Now literally in front of you. | 
+RideFlow DLR (app.rideflow.dlr.waits)  | cat:- | Disneyland wait times at a glance | 
+Routine (com.evenlocal.dailyroutine)  | cat:- | Manage daily routines and tasks | 
+Routine Timer (com.mk.routinetimer)  | cat:- | routine timer | 
+RSVP Speed Reader (com.aurafriday.rsvpspeedreader)  | cat:- | Read any text one word at a time, at your speed | 
+RunG2 (com.evenrun.g2v2)  | cat:- | Track, share, and run on G2. | 
+Running Tracker (com.kishiyama.runningtracker)  | cat:- | Real TIme pace on your G2 - GPS plus motion sensor | 
+Sailing HUD (com.matthart.sailing)  | cat:- | Sailboat HUD: heading, wind, depth & autopilot | 
+Sapling (sh.matic.sapling)  | cat:- | Pomodoro focus timer that grows a forest. | 
+Sayvi (app.sayvi)  | cat:- | Listens to conversation, suggests what to say | 
+Schwarzes Café offen (com.scoffen.app)  | cat:- | Shows the next 5 opening times for Schwarzes Café | 
+Scouter (com.taniguchihayato.scouter)  | cat:- | A scouter HUD that measures your power level | 
+Sensemaker (com.sensemaker.sensemakerg2eh06020260402)  | cat:- | Make sense of notes-to-self, lists, meetings... | 
+Sentinel Ops (com.brandonstevens.sentinelops)  | cat:- | Offline IT security toolkit for G2 & R1 | 
+SetSight for Hevy (io.github.jstevens23.hevyglasses)  | cat:- | Your Hevy workout, in sight. | 
+Share My Location (com.ldrer.sharemylocation)  | cat:- | Shows the full Plus Code for your current location | 
+Sheet Music lollo (com.vailble.sheetmusic)  | cat:- | Your Music. Right in Sight. | 
+Sheet Music Viewer (com.mizulab.sheetmusic)  | cat:- | Show ABC formatted sheet music in your glasses. | 
+Sheet Music Viewer (jp.studiocloto.musicscore)  | cat:- | Band parts on your G2 glasses | 
+ShiftClock (glass.quiet.shiftclock)  | cat:- | One-tap time tracking for projects and shifts. | 
+Shopping List (pl.slabon.shoppinglist)  | cat:- | Hands-free shopping list for your smart glasses | 
+Shopping List (com.blizdliz.shoppinglist)  | cat:- | Manage your shopping list on your phone and G2. | 
+Shopping List G2 (com.babasan.g2todo)  | cat:- | グラスに買い物リストを表示 | 
+ShoppingTick (it.guidogregori.spesatick)  | cat:- | Your shopping list, a glance and a tick. | 
+SignAhead Lyrics (com.zimmermann.signahead)  | cat:- | Pre-load song lyrics ahead of a concert. | 
+Simple Notes (com.benilehel.g2notes)  | cat:- | A simple notes app. | 
+Simple Timer (com.example.evenhubtimer)  | cat:- | Timer | 
+SimpleZam (com.simplezametki.g2notes)  | cat:- | SimpleZam | 
+Sing with You (com.saqsaq.singwithyou)  | cat:- | Look up. Sing along. | 
+Slack Lens (com.okazakitomoki.slacklens)  | cat:- | Sort Slack unreads on glasses｜Slackの未読をメガネで仕分け | 
+SlyOS (world.slyos.glasses)  | cat:- | Send the reply with your ring. | 
+Sola Dosis (com.castech.soladosis)  | cat:- | Survival horror on a derelict starship. G2 | 
+Solar World Clock (com.icedgrapefruit.worldclock)  | cat:- | Solar + Time zones at a glance + Photo hours | 
+solo.note.1 (com.turbobeest.solonote)  | cat:- | no frills to-do list always in your face | 
+Song Request Queue (live.playthis.playthislive)  | cat:- | Your DJ request queue, right in your line of sight | 
+SongbookPro Viewer (com.joewypior.songbookproviewer)  | cat:- | Displays imported sets and song libraries from SBP | 
+Soniox Translate (com.fzw.sonioxtranslate)  | cat:- | Real-time speech translation for EVEN G2 | 
+Soveli Mail (com.viceversawine.gmailalerts)  | cat:- | Read and reply to your Gmail on your G2 glasses. | 
+SpeechSlide AI (com.speechslide.g2script)  | cat:- | Speaker notes for SpeechSlide AI on your G2 | 
+SportGlance (com.sportglance.cricket)  | cat:- | Live cricket & football scores for Even G2 | 
+Sports G2 (com.evenrealities.sportsscores)  | cat:- | Display live game scores on your G2s | 
+Sports Score (com.randy.sportsscoreg2)  | cat:- | Multi-sport scoreboard for your glasses. | 
+SportsScore (com.timvance.broncoticker)  | cat:- | Your games, one glance away. | 
+Spotify Lyrics (com.hxroh.spotifylyrics)  | cat:- | Clean, synced lyrics for Spotify on Even Glasses | 
+Stage Lyrics (je.canvas.lyrics)  | cat:- | Live lyrics from ProPresenter, right in your view. | 
+StepCue (app.stepcue.g2)  | cat:- | Hands-free step-by-step cues on Even Realities G2. | 
+Stock Tracker Pro (com.stocktrackerpro.glasses)  | cat:- | StockTracker Pro for Even Reality | 
+StrikeZone (com.strikezone.app)  | cat:- | Broadcast quality pitch data while at the game! | 
+Studio Rack (com.jameelmiller.studiorack)  | cat:- | Your sound, organized. | 
+SubwayLens (com.subwaylens.app)  | cat:- | NYC Subway arrivals on your Even Realities Glasses | 
+Surf & Kite (com.marcel.surfkite)  | cat:- | Wind, waves, tides and kite size at a glance | 
+Swahili to Chinese (com.rogertang.g2translator)  | cat:- | translate Swahili to Chinese | 
+T3 Code (com.t3code.g2)  | cat:- | T3 Code | 
+T3 Glasses (io.github.gerdums.t3glasses)  | cat:- | Connects to t3 Code | 
+t3code (how.raj.t3g2)  | cat:- | Pinned T3 threads, live, with voice replies | 
+TabNews (com.atzingen.tabnews)  | cat:- | tabnews on even | 
+Taipan Game (com.example.taipan)  | cat:- | a G2 recreation of the classic Taipan Game | 
+Taiwan Bus Tracker (dev.oruka.taiwanbus)  | cat:- | Taiwan Bus Tracker | 
+Talks - Telegram (com.kwaki.g2)  | cat:- | Telegram messanger for your G2 | 
+Tallinja Malta (dev.mediato.tallinjamalta)  | cat:- | Malta transport schedules on your glasses. | 
+Tamil Teleprompter (com.t3x.tamilprompter)  | cat:- | Tamil Teleprompter | 
+Tasks for Sunsama (com.gildror.sunsamatasks)  | cat:- | Today's Sunsama tasks on your glasses. Tap to chec | 
+Teams no G2 (com.example.teamsg2)  | cat:- | Teams no G2 | 
+TeleGlance (com.jalatif.telegram)  | cat:- | Telegram For G2 glasses | 
+Telepages (com.pasto.teleprompter)  | cat:- | Turn pages one by one instead of scrolling+Timer. | 
+TeleportForLondon (com.teleport.teleportforlondon)  | cat:- | Live London underground, bus, train timetable. | 
+Tesla Controls (com.theonlydoublee.tesla)  | cat:- | Free Tesla status and controls from your glasses | 
+The Bible (ph.maskpro.bible)  | cat:- | Offline Bible reading with AI search assistant. | 
+Thought Partner (com.rhysmarshall.onetoonecoach)  | cat:- | Real-time prompts for better thinking & decisions | 
+Timer (com.giova.timer) [trending] | cat:- | Countdown timer with layout control | 
+TimerWatch (com.kraken.timerwatch)  | cat:- | A timer and a stopwatch all in one. | 
+TLM Mass Companion (com.example.tlmmissalhelper)  | cat:- | A discreet guide for the Traditional Latin Mass | 
+TodoLens (com.redblue.todolens)  | cat:- | View and add Todoist tasks by voice on smart glass | 
+Train Departures (com.marcel.abfahrt)  | cat:- | Live train departures and delays for any German | 
+Trainer (com.trainer.app)  | cat:- | AI workouts and nutrition coaching on your lens. | 
+Trakside (com.weirdrebel.trakside)  | cat:- | SEQTRAK button combos on your glasses, with the co | 
+Trans VN Subtitles (com.example.vitranslator)  | cat:- | Dịch hội thoại tiếng Anh sang Việt thời gian thực | 
+Transit Nearby (com.metz.g2bvg)  | cat:- | Live nearby transit departures in many cities | 
+Transit Switzerland (net.tofubox.g2demo)  | cat:- | Train schedule in Switzerland | 
+TransitMate (길동무) (com.gitseonjeap.transitkr)  | cat:- | Korea & Tokyo transit: arrivals, transfers, walks | 
+TransitReality (com.liyiyuian.transit)  | cat:- | Your next bus or train, at a glance on your glasse | 
+Translate + Reply (com.brandonscott.translatereply)  | cat:- | Hear any language. Reply with confidence. | 
+Translate Assist (com.example.translateassist)  | cat:- | Hear everything. Miss nothing. | 
+Translate EN-JA (com.cnd.translateenja)  | cat:- | Live EN/JA translation with speaker labels | 
+TW Invoice Lottery (com.howard.invoicedraw)  | cat:- | Taiwan's invoice lottery, both hands free | 
+Twitch Chat (com.jurytan.twitchchat)  | cat:- | Read your Twitch chat on your G2 glasses! | 
+Twitch Chat (tv.jaku.twitchchat)  | cat:- | Twitch chat viewer and moderation app for Even G2! | 
+Two-Way Translate (com.dataminelab.translateglance)  | cat:- | Understand them. Answer in their language. | 
+Ultimate Brain (GTD) (dev.mediato.notionultimatebrain)  | cat:- | Notion's Ultimate Brain UI for Even Realities G2 | 
+Ultra DashBoard (co.untann.ultradashboard)  | cat:- | Always-on HUD: clock, weather, calendar & more | 
+UniFi4G2 (com.marcoschwaer.unifi4g2)  | cat:- | UniFi status & network controls for Even G2 | 
+US Clocks (info.kaatz.usclocks)  | cat:- | Check current time on all US timezones at once | 
+V2EX (me.jaspr.evenv2ex)  | cat:- | Browse V2EX threads on smart glasses | 
+Vellum (com.liuchaoqun.evenhubcollection.vellum)  | cat:- | Read local books instantly on G2 | 
+VineChart G2 (com.vinechart.g2)  | cat:- | VineChart - The Live Amazon Vine Tracker | 
+Visionote (company.takashi.visionote) [trending] | cat:- | Display your photos, illustrations, and note | 
+Vocalens (com.akkeylab.g2.danmaku)  | cat:- | Real-time voice, flowing across your lenses | 
+VocaTap Quiz (com.daisuke.evenvocabquiz)  | cat:- | English-Japanese vocab quiz / 英単語3択クイズ | 
+Voice Bridge (com.gorilladoll.voicebridge)  | cat:- | Ask your own AI endpoint from your G2 | 
+Voice Jump (com.kuramotokou.voicejump)  | cat:- | Shout to Jump, Speak to Survive. | 
+Voice Recorder (com.wingchan.voicerecorder)  | cat:- | Record microphone audio locally | 
+VoiceInk (com.zijiechen.voiceink)  | cat:- | Real-time bilingual speech-to-text app. | 
+Volume Meter (com.joewypior.volumemeter)  | cat:- | Live Volume Meter based on the glasses' mic | 
+VOX Asssitant (com.ablaka.vox)  | cat:- | SMS and Emails from your G2 | 
+vs.X 4v4 Match Clock (com.vsx.matchclock4v4)  | cat:- | 4v4 match timer and scoreboard for Even G2 | 
+vs.X Pickleball (com.vsx.pickleballscore)  | cat:- | Pickleball scores, serves and timers at a glance. | 
+Vélivert G2 (com.nous.velivert)  | cat:- | trouver la station  Vélivert  la plus proche | 
+Walk & Run Tracker (it.guidogregori.walkhud)  | cat:- | Live pace, distance and time on your glasses | 
+Walkie Talkie Pro (com.esteban.walkietalkiepro)  | cat:- | Walkie talkie on your glasses | 
+Wanderers Path (com.phipp.wandererspath)  | cat:- | A retro 8-bit D&D adventure for Even G2. Play as a | 
+Weather (com.nickustinov.weatherapp) [trending] | cat:- | Weather forecasts | 
+Weather Radar (com.jcrosario.weatherradar)  | cat:- | Satellite-powered precision weather radar | 
+Webnovel Reader (com.niwri.novelreaderofficial)  | cat:- | EPUB Reader for web novel readers | 
+WebReader (com.am7.webreader)  | cat:- | An app for reading web pages on Even G2 smart glas | 
+whats‑their‑face (com.jmdev.memor1input2)  | cat:- | Voiceprint recognition / Multilingual Ver. 1.9.6 | 
+Why Did You Look (com.threemintimer.whydidyoulook)  | cat:- | 気づきを声で残す / Give your curiosity a voice. | 
+Wikipedia Glass (com.tuxman.wikipidaa)  | cat:- | Browse Wikipedia with ease | 
+Window Runner (fm.kimizuka.windowrunner)  | cat:- | Turn your train window into a tiny adventure. | 
+WordLens (com.razkom.wordlens)  | cat:- | Guess the 5 letter word, and earn your streak | 
+X (com.sommohapatra.g2twitter)  | cat:- | Scroll your X feed on G2 (unaffiliated with X) | 
+XenoHUD (com.xenohud.app)  | cat:- | Something is moving. Good luck. | 
+XO Game (com.xogame.glasses)  | cat:- | Classic Tic-Tac-Toe for Even Realities G2. | 
+YT Captions (com.secretcmk.ytcaptions)  | cat:- | YouTube captions, now in your line of sight. | 
+YTM Lyrics (com.topcs.ytmlyrics) [fresh] | cat:- | YTM Lyrics sync | 
+ZEN Breath (com.hiro.breathg2)  | cat:- | It’s an app that guides your breathing to help you | 
+Zodiac Ranking (com.zodiacranking.app)  | cat:- | Today's fortune at a glance | 
+イーブン (company.takashi.even.jp)  | cat:- | Evenに関するニュースを日本語でお届け & 日本語Discord公認サーバーへのチャット機能を搭載 | 
+晩酌図鑑 HUD (com.banshakuzukan.hud)  | cat:- | 晩酌図鑑公式。銘柄名を話すだけ。8,000銘柄超の晩酌図鑑が目の前に開く、声で引く酒の辞典。 | 
+가까운 따릉이 Seoul Bike (com.mune.seoulbike)  | cat:- | 가까운 따릉이 대여소로 걷기 안내 · Walk to the nearest bike | 
+내게 맞는 자막, 대화 My STT (com.mune.livecaption) [fresh] | cat:- | 청각장애·난청인을 위한 대화 자막, 익숙한 STT로 | 
+일본어 기초 (com.jay.g2nihongo)  | cat:- | 히라가나·가타카나부터 기초 단어까지 — 플래시카드와 4지선다 | 
+한국어 뉴스 (com.jaehwa.knews)  | cat:- | K-news feed | 
+함께 보는 자막, 수업 Our STT (com.mune.classcaption) [fresh] | cat:- | 선생님 말을 받아 쓴 자막을 학생 글래스 모두에 똑같이 | 
