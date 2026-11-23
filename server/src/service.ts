@@ -7,7 +7,8 @@ import { IntentError, Intents } from './intents.ts'
 import { assess } from './risk.ts'
 import type { VenueState } from './types.ts'
 import { nullNotifier, type Notifier } from './telegram.ts'
-import { entryOffer, ProfitWatch, type EntryOffer } from './profit.ts'
+import { entryOffer, ProfitWatch, RESET_PROFIT_PCT, type EntryOffer } from './profit.ts'
+import { Store } from './store.ts'
 import { cardView, checkView, pack, pairView, price, type HoldAction, type View } from './view.ts'
 
 export interface VenuePort {
@@ -47,8 +48,7 @@ const IDLE_STOP_MS = 30_000
 const REFETCH_BETWEEN_ORDERS_MS = 2_000
 /** With the lens closed, refresh open orders this often so new stops are known before they fill. */
 const BACKGROUND_MS = 20_000
-/** A "move stop to entry" card expires after this. */
-const CARD_TTL_MS = 30 * 60 * 1000
+
 
 /** A stop counts as placed only on a status the venue documents as accepted (review B3). */
 export function accepted(status: unknown): boolean {
@@ -71,11 +71,9 @@ export class Service {
   private committing = false
   private readonly gate: Gate
   readonly intents = new Intents()
-  private readonly profitWatch = new ProfitWatch()
-  /** Coins with a pending "move stop to entry" card (pinged, not yet acted on or dismissed). */
-  private pendingCards = new Map<string, number>()
-  /** Stops Walk-Away itself placed: the only stops it may ever cancel (gate rule 7). */
-  private ownStops = new Set<number>()
+  private readonly profitWatch: ProfitWatch
+  /** Stops Walk-Away itself placed: the only stops it may ever cancel (gate rule 7). Persisted. */
+  private readonly ownStops: Set<number>
   readonly stopWatch: StopWatch
   private background: ReturnType<typeof setInterval> | null = null
 
@@ -83,9 +81,12 @@ export class Service {
     private readonly venue: VenuePort,
     private readonly clock: () => number = Date.now,
     private readonly notifier: Notifier = nullNotifier,
+    private readonly store: Store = new Store(null),
   ) {
     this.gate = new Gate(venue.sender)
     this.stopWatch = new StopWatch(s => notifier.stopFilled(s), clock)
+    this.ownStops = store.ownStops
+    this.profitWatch = new ProfitWatch(store.lastPing, () => store.save())
   }
 
   /**
@@ -139,26 +140,18 @@ export class Service {
     }
   }
 
-  /** New profit offers become a Telegram ping and a pending CARD; offers that no longer apply are dropped. */
+  /** New profit offers become a Telegram ping and a CARD. Read-only mode never offers (it can't act: review S6). */
   private updateOffers(s: VenueState): void {
-    const risks = assess(s).positions
-    for (const o of this.profitWatch.update(risks, s)) {
-      this.pendingCards.set(o.coin, this.clock())
-      this.notifier.profitOffer(o)
-    }
-    for (const [coin, at] of this.pendingCards) {
-      const r = risks.find(x => x.pos.coin === coin)
-      if (!r || !entryOffer(r, s) || this.clock() - at > CARD_TTL_MS) this.pendingCards.delete(coin)
-    }
+    if (!this.venue.canSign) return
+    for (const o of this.profitWatch.update(assess(s).positions, s, this.clock())) this.notifier.profitOffer(o)
   }
 
-  /** The pending card to show, if any (most recent first), with a fresh offer from this snapshot. */
+  /** The card to show, if any (most recent first). Valid down to RESET_PROFIT_PCT, so a dip doesn't drop it (B1). */
   private pendingOffer(s: VenueState): EntryOffer | null {
     const risks = assess(s).positions
-    const coins = [...this.pendingCards.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c)
-    for (const coin of coins) {
+    for (const coin of this.profitWatch.cards()) {
       const r = risks.find(x => x.pos.coin === coin)
-      const o = r ? entryOffer(r, s) : null
+      const o = r ? entryOffer(r, s, RESET_PROFIT_PCT) : null
       if (o) return o
     }
     return null
@@ -166,7 +159,12 @@ export class Service {
 
   /** Tap on the CARD: leave it. Nothing is sent to the venue. */
   dismiss(coin: string): void {
-    this.pendingCards.delete(coin)
+    this.profitWatch.dismiss(coin)
+  }
+
+  private rememberOwn(oid: number): void {
+    this.ownStops.add(oid)
+    this.store.save()
   }
 
   async view(): Promise<ViewResponse> {
@@ -265,7 +263,7 @@ export class Service {
           const oid = typeof st === 'object' && st && 'resting' in st ? (st as { resting: { oid: number } }).resting.oid : null
           if (oid !== null) {
             this.stopWatch.remember(oid, r.pos.coin, r.planned!.triggerPx)
-            this.ownStops.add(oid)
+            this.rememberOwn(oid)
           }
         }
         else failed.push(`${r.pos.coin} ${typeof st === 'object' && st && 'error' in st ? shortError((st as { error: string }).error) : 'unconfirmed'}`.slice(0, 30))
@@ -284,18 +282,18 @@ export class Service {
   }
 
   /**
-   * Places a full-size stop at entry FIRST, then cancels only the old stops Walk-Away placed on that coin,
-   * so the position is never without a stop. A user's own stop is left alone (the gate would refuse it anyway);
-   * the new, nearer stop fires first.
+   * Places a full-size stop at entry FIRST, then cancels only the replaced stops (worse than entry) that
+   * Walk-Away placed, so the position is never without a stop. Better stops and the user's own stops stay.
    */
   private async moveToEntry(ticket: HoldTicket, coin: string): Promise<Receipt> {
     const fresh = await this.refresh(true)
     if (!fresh) return { ok: false, lines: ["can't reach the exchange", 'nothing sent'] }
     const r = assess(fresh).positions.find(x => x.pos.coin === coin)
-    const offer = r ? entryOffer(r, fresh) : null
+    const offer = r ? entryOffer(r, fresh, RESET_PROFIT_PCT) : null
     if (!r || !offer) {
-      this.pendingCards.delete(coin)
-      return { ok: true, lines: [`${coin} · nothing to move`, 'stop is already at entry or better'] }
+      this.profitWatch.done(coin)
+      const why = !r ? 'position is closed' : r.covered && (r.pnlAtStops ?? -1) >= 0 ? 'stop already at entry or better' : 'profit too small right now'
+      return { ok: true, lines: [`${coin} · nothing moved`, why] }
     }
     let st: unknown
     try {
@@ -311,27 +309,34 @@ export class Service {
     if (!accepted(st)) return { ok: false, lines: [`NOT MOVED · ${coin}`, 'unconfirmed · check the exchange'] }
     const newOid = typeof st === 'object' && st && 'resting' in st ? (st as { resting: { oid: number } }).resting.oid : null
     if (newOid !== null) {
-      this.ownStops.add(newOid)
+      this.rememberOwn(newOid)
       this.stopWatch.remember(newOid, coin, offer.entryStop.triggerPx)
     }
-    // Second step: cancel the old stops on this coin that Walk-Away placed. A failure here is harmless.
-    const old = fresh.openOrders.filter(o => o.coin === coin && this.ownStops.has(o.oid) && o.oid !== newOid)
-    if (old.length) {
+    // Second step: cancel the replaced stops that are Walk-Away's own. A failure here is harmless (entry fires first).
+    const mine = offer.replacedOids.filter(o => this.ownStops.has(o))
+    let leftOver = offer.replacedOids.length - mine.length
+    if (mine.length) {
       try {
-        await this.gate.submit(ticket, { type: 'cancel', cancels: old.map(o => ({ a: r.pos.asset, o: o.oid })) }, {
+        await this.gate.submit(ticket, { type: 'cancel', cancels: mine.map(o => ({ a: r.pos.asset, o })) }, {
           state: fresh,
           now: this.clock(),
           ownCancellable: this.ownStops,
         })
-        for (const o of old) this.ownStops.delete(o.oid)
+        for (const o of mine) this.ownStops.delete(o)
+        this.store.save()
       } catch (e) {
-        console.warn('[move] old stop not cancelled (harmless, the entry stop fires first):', shortError(e))
+        leftOver += mine.length
+        console.warn('[move] replaced stop not cancelled (harmless, the entry stop fires first):', shortError(e))
       }
     }
-    this.pendingCards.delete(coin)
+    this.profitWatch.done(coin)
     await this.refresh(true)
     this.notifier.stopMoved(coin, offer.entryStop.triggerPx)
-    return { ok: true, lines: [`STOP MOVED · ${coin} ${price(offer.entryStop.triggerPx)}`, 'if it fills now you lose nothing'] }
+    // A user's own (or uncancelled) old stop stays on the book; say so instead of implying it was replaced (S5).
+    return {
+      ok: true,
+      lines: [`STOP MOVED · ${coin} ${price(offer.entryStop.triggerPx)}`, leftOver ? 'old stop stays · entry fires first' : 'break-even if it fills'],
+    }
   }
 
 }

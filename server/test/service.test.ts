@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { accepted, Service, shortError, type VenuePort } from '../src/service.ts'
 import { nullNotifier } from '../src/telegram.ts'
+import { Store } from '../src/store.ts'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { Position } from '../src/types.ts'
 import { eth, sol } from './fixtures.ts'
 import type { GateAction, VenueState } from '../src/types.ts'
@@ -206,7 +210,11 @@ describe('service: hold → stops', () => {
       fetchState: async () => ({ ...state({ positions: [{ ...pos, markPx: mark }], openOrders: orders }), fetchedAt: clock.now }),
       sender: async a => {
         sent.push(a)
-        if (a.type === 'order') return { response: { data: { statuses: [{ resting: { oid: 900 } }] } } }
+        if (a.type === 'order') {
+          orders = [...orders, { oid: 900, coin: 'ETH', side: 'A' as const, sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: 1659.9 }]
+          return { response: { data: { statuses: [{ resting: { oid: 900 } }] } } }
+        }
+        orders = orders.filter(o => !a.cancels.some(c => c.o === o.oid))
         return { response: { data: { statuses: ['success'] } } }
       },
     }
@@ -225,8 +233,9 @@ describe('service: hold → stops', () => {
     expect(r.lines[0]).toBe('STOP MOVED · ETH 1659.9')
     expect(sent[0]).toMatchObject({ type: 'order' })
     expect(sent[1]).toEqual({ type: 'cancel', cancels: [{ a: 4, o: 500 }] }) // stop first, then cancel the old one
+    expect(r.lines[1]).toBe('break-even if it fills')
     expect(moved).toEqual(['ETH'])
-    orders = [{ ...orders[0]!, oid: 900, triggerPx: 1659.9 }]
+    expect(orders.map(o => o.oid)).toEqual([900])
     expect((await svc.view()).view?.screen).toBe('check-covered')
   })
   it('a user\'s own stop is never cancelled when moving to entry', async () => {
@@ -240,7 +249,9 @@ describe('service: hold → stops', () => {
     const svc = new Service(venue, () => clock.now)
     const { intentId } = svc.prepare('lens', { kind: 'move_to_entry', coin: 'ETH' })
     clock.now += 1500
-    expect((await svc.commit('lens', intentId)).ok).toBe(true)
+    const r = await svc.commit('lens', intentId)
+    expect(r.ok).toBe(true)
+    expect(r.lines[1]).toBe('old stop stays · entry fires first') // honest: the user's stop is still on the book
     expect(sent.map(a => a.type)).toEqual(['order']) // no cancel of oid 77
   })
   it('uncovered risk beats a pending card; dismiss hides the card', async () => {
@@ -259,5 +270,51 @@ describe('service: hold → stops', () => {
     expect((await svc.view()).view?.screen).toBe('card')
     svc.dismiss('ETH')
     expect((await svc.view()).view?.screen).toBe('check-covered')
+  })
+  it('read-only mode never pings a profit offer (review S6)', async () => {
+    const offers: string[] = []
+    const pos = { ...eth, entryPx: 1659.9, markPx: 1698, liquidationPx: 1500 }
+    const venue: VenuePort = {
+      canSign: false,
+      fetchState: async () => ({ ...state({ positions: [pos], openOrders: [{ oid: 77, coin: 'ETH', side: 'A', sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: 1643.3 }] }), fetchedAt: clock.now }),
+      sender: async () => ({}),
+    }
+    const svc = new Service(venue, () => clock.now, { ...nullNotifier, profitOffer: (o: { coin: string }) => void offers.push(o.coin) })
+    await svc.refresh(true)
+    expect(offers).toEqual([])
+  })
+  it('own stops survive a restart, so a later move still cancels them (review S5)', async () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'wa-store-')), 'state.json')
+    const pos = { ...eth, entryPx: 1680, markPx: 1698, liquidationPx: 1500 } // 2% stop (1664) is below entry
+    let orders = [] as { oid: number; coin: string; side: 'A'; sz: number; reduceOnly: boolean; isTrigger: boolean; triggerPx: number }[]
+    const sent: GateAction[] = []
+    const venue: VenuePort = {
+      canSign: true,
+      fetchState: async () => ({ ...state({ positions: [pos], openOrders: orders }), fetchedAt: clock.now }),
+      sender: async a => {
+        sent.push(a)
+        if (a.type === 'order') {
+          const oid = 600 + sent.length
+          const tp = 'trigger' in a.orders[0]!.t ? Number(a.orders[0]!.t.trigger.triggerPx) : 0
+          orders = [...orders, { oid, coin: 'ETH', side: 'A', sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: tp }]
+          return { response: { data: { statuses: [{ resting: { oid } }] } } }
+        }
+        orders = orders.filter(o => !a.cancels.some(c => c.o === o.oid))
+        return { response: { data: { statuses: ['success'] } } }
+      },
+    }
+    // Run 1: protect places a 2% stop (below entry), recorded as Walk-Away's own.
+    const a = new Service(venue, () => clock.now, nullNotifier, new Store(file))
+    let { intentId } = a.prepare('lens', { kind: 'protect' })
+    clock.now += 1500
+    await a.commit('lens', intentId)
+    const first = orders[0]!.oid
+    // Run 2 (restart): the move to entry still knows that stop is ours and cancels it.
+    const b = new Service(venue, () => clock.now, nullNotifier, new Store(file))
+    ;({ intentId } = b.prepare('lens', { kind: 'move_to_entry', coin: 'ETH' }))
+    clock.now += 1500
+    const r = await b.commit('lens', intentId)
+    expect(r.lines[1]).toBe('break-even if it fills')
+    expect(orders.map(o => o.oid)).not.toContain(first)
   })
 })

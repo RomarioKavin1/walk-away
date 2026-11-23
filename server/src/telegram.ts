@@ -184,7 +184,7 @@ export class TelegramLink implements Notifier {
   }
 
   stopMoved(coin: string, triggerPx: number) {
-    this.notify(`🛡 ${coin} stop moved to entry ${price(triggerPx)} (${this.venueLabel})\nIf it fills now you lose nothing on ${coin}.`)
+    this.notify(`🛡 ${coin} stop moved to entry ${price(triggerPx)} (${this.venueLabel})\nIf it fills you break even on ${coin}.`)
   }
 }
 
@@ -192,7 +192,7 @@ export function formatOffer(o: EntryOffer, venue: string): string {
   const side = o.pos.szi > 0 ? 'long' : 'short'
   return [
     `📈 ${o.coin} ${side} up ${money(o.profitUsd)} · lock it in? (${venue})`,
-    `Your stop at ${price(o.stopNowPx)} would still lose ${money(-o.pnlAtStopNow).replace('-', '')}.`,
+    `Your stops would still lose ${money(-o.pnlAtStopNow).replace('-', '')} vs entry.`,
     `Open Walk-Away on your glasses and hold to move it to entry (${price(o.entryStop.triggerPx)}).`,
   ].join('\n')
 }

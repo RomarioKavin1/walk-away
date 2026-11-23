@@ -86,7 +86,11 @@ function positionRow(r: PositionRisk): Row {
     const level = r.liqDist !== null && r.liqDist < 0.1 ? 4 : 3
     return { text: `${label(r)} ${what.padEnd(9)} ${liq}`, level }
   }
-  return { text: `${label(r)} stop ${price(r.stopPx!).padEnd(7)} risk ${money(r.lossNow)}`, level: 1 }
+  const base = `${label(r)} stop ${price(r.stopPx!).padEnd(7)}`
+  // "BE": these stops lose nothing vs entry (risk is still profit given back from now).
+  const be = r.pnlAtStops !== null && r.pnlAtStops >= -0.5
+  const withBe = `${base} BE risk ${money(r.lossNow)}`
+  return { text: be && withBe.length <= MAX_COLS ? withBe : `${base} risk ${money(r.lossNow)}`, level: 1 }
 }
 
 /** Up to 3 rows. With more positions: the 2 riskiest, then "+N more · U without stop". */
@@ -172,17 +176,26 @@ export function pairView(code: string, bot: string, venue = 'testnet'): View {
   }
 }
 
-/** CARD: one position, one offer. Hold = move the stop to entry; tap = leave it (nothing sent). */
+/** Net result vs entry: "break-even" within 50 cents, else "net +$48" / "net -$113". */
+export function net(pnl: number): string {
+  if (Math.abs(pnl) < 0.5) return 'break-even'
+  return `net ${pnl > 0 ? '+' : ''}${money(pnl)}`
+}
+
+/**
+ * CARD: one position, one offer. Hold = move the stop to entry; tap = leave it (nothing sent).
+ * "risk" always means loss from now (as on CHECK); "net" is the result vs entry (review S3).
+ */
 export function cardView(o: EntryOffer, venue = 'testnet'): View {
-  const col = 18
+  const col = 15
   return {
     screen: 'card',
     header: `WALK-AWAY · ${venue}`,
     rows: [
       { text: `${label({ pos: o.pos }).trim()} · up ${money(o.profitUsd)}`, level: 3 },
-      { text: `${`mark ${price(o.pos.markPx)}`.padEnd(col)} entry ${price(o.pos.entryPx)}`, level: 2 },
-      { text: `${`stop now ${price(o.stopNowPx)}`.padEnd(col)} if hit ${money(o.pnlAtStopNow)}`, level: 2 },
-      { text: `${'stop at entry'.padEnd(col)} if hit $0`, level: 3 },
+      { text: `mark ${price(o.pos.markPx)} · entry ${price(o.pos.entryPx)}`, level: 2 },
+      { text: `${'stops now'.padEnd(col)}risk ${money(o.riskNow)} · ${net(o.pnlAtStopNow)}`.slice(0, MAX_COLS), level: 2 },
+      { text: `${'stop at entry'.padEnd(col)}risk ${money(o.riskAfter)} · ${net(o.pnlAfter)}`.slice(0, MAX_COLS), level: 3 },
       { text: '', level: 1 },
       { text: 'HOLD = move stop to entry', level: 4 },
       { text: 'tap = leave it · nothing sent', level: 1 },

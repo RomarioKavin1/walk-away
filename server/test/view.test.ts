@@ -104,15 +104,22 @@ describe('checkView', () => {
     lint(v)
     expect(v.rows.map(r => r.text)).toEqual([
       'ETH long 10x · up $91',
-      'mark 1698          entry 1659.9',
-      'stop now 1643.3    if hit -$40',
-      'stop at entry      if hit $0',
+      'mark 1698 · entry 1659.9',
+      'stops now      risk $131 · net -$40',
+      'stop at entry  risk $91 · break-even',
       '',
       'HOLD = move stop to entry',
       'tap = leave it · nothing sent',
     ])
     expect(v.hold?.action).toEqual({ kind: 'move_to_entry', coin: 'ETH' })
     expect(v.tap).toEqual({ kind: 'dismiss', coin: 'ETH' })
+  })
+  it('CHECK marks break-even stops with BE', () => {
+    const pos: Position = { ...eth, entryPx: 1659.9, markPx: 1698, liquidationPx: 1500 }
+    const st = state({ positions: [pos], openOrders: [{ oid: 11, coin: 'ETH', side: 'A', sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: 1659.9 }] })
+    const v = checkView(assess(st))
+    lint(v)
+    expect(v.rows[1]!.text).toMatch(/stop 1659\.9\s+BE risk \$91/)
   })
   it('formats money', () => {
     expect(money(-1240.4)).toBe('-$1,240')

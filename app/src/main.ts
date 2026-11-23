@@ -210,8 +210,12 @@ bridge.onEvenHubEvent(event => {
   // A release after the full hold time completes it, even if the bar timer was starved (seen in the simulator:
   // timer ticks can stall mid-hold while events still arrive).
   if (hold && t === OsEventTypeList.LONG_PRESS_RELEASE_EVENT && Date.now() - hold.start >= HOLD_MS) return void complete()
-  // While holding, every other event (early release, tap, scroll, exit, background) cancels the hold first.
-  if (hold) cancelHold(OsEventTypeList[t] ?? String(t))
+  // While holding, every other event (early release, tap, scroll, exit, background) cancels the hold, and
+  // only that: a tap that cancels a hold must not also dismiss the card (review S4). Double-tap still exits.
+  if (hold) {
+    cancelHold(OsEventTypeList[t] ?? String(t))
+    if (t !== OsEventTypeList.DOUBLE_CLICK_EVENT) return
+  }
   if (t === OsEventTypeList.DOUBLE_CLICK_EVENT) bridge.shutDownPageContainer(1)
   else if (t === OsEventTypeList.FOREGROUND_ENTER_EVENT) void poll()
   else if (t === OsEventTypeList.CLICK_EVENT && current()?.tap) {

@@ -40,7 +40,8 @@ if (process.env.TELEGRAM_BOT_TOKEN) {
   console.log('[telegram] STUB (fixture mode)')
 } else console.log('[telegram] off (no TELEGRAM_BOT_TOKEN)')
 
-const svc = new Service(venue, Date.now, notifier)
+const { Store } = await import('./store.ts')
+const svc = new Service(venue, Date.now, notifier, new Store(process.env.WALKAWAY_STATE_FILE ?? `data/state-${label}.json`))
 svc.startBackground()
 
 const app = Fastify({ logger: { level: 'info' } })

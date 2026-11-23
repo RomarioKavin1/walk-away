@@ -20,6 +20,9 @@ export interface PositionRisk {
   lossNowIsCeiling: boolean
   /** Loss from now after one hold, assuming the stop fills at its trigger. */
   lossAfter: number
+  /** For covered positions: the stops that would fill (nearest first) and the PnL vs entry if they all do. */
+  tranches: { oid: number; px: number; sz: number }[]
+  pnlAtStops: number | null
   /** The stop one hold would place: only set when the gate would accept it (review S5). */
   planned: { order: WireOrder; triggerPx: number; pct: number } | null
 }
@@ -57,7 +60,9 @@ export function assess(state: VenueState, stopPct = DEFAULT_STOP_PCT): Assessmen
       const liqDist = pos.liquidationPx === null ? null : Math.abs(pos.markPx - pos.liquidationPx) / pos.markPx
       if (cov.covered && cov.stopPx !== null) {
         const l = cov.lossToStops
-        return { pos, covered: true, stopPx: cov.stopPx, liqDist, lossNow: l, lossNowIsCeiling: false, lossAfter: l, planned: null }
+        const long = pos.szi > 0
+        const pnlAtStops = cov.tranches.reduce((s, t) => s + (long ? t.px - pos.entryPx : pos.entryPx - t.px) * t.sz, 0)
+        return { pos, covered: true, stopPx: cov.stopPx, liqDist, lossNow: l, lossNowIsCeiling: false, lossAfter: l, tranches: cov.tranches, pnlAtStops, planned: null }
       }
       // Uncovered (or only partly covered): risk runs to liquidation, or to the full notional without one.
       const ceiling = pos.liquidationPx === null
@@ -71,6 +76,8 @@ export function assess(state: VenueState, stopPct = DEFAULT_STOP_PCT): Assessmen
         lossNow,
         lossNowIsCeiling: ceiling,
         lossAfter: planned ? lossTo(pos, planned.triggerPx) : lossNow,
+        tranches: cov.tranches,
+        pnlAtStops: null,
         planned,
       }
     })

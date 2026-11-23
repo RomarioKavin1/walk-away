@@ -141,7 +141,7 @@ describe('profit offer message', () => {
     const st = state({ positions: [{ ...eth, entryPx: 1659.9, markPx: 1698, liquidationPx: 1500 }], openOrders: [{ oid: 1, coin: 'ETH', side: 'A', sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: 1643.3 }] })
     const o = entryOffer(assess(st).positions[0]!, st)!
     expect(formatOffer(o, 'testnet')).toBe(
-      '📈 ETH long up $91 · lock it in? (testnet)\nYour stop at 1643.3 would still lose $40.\nOpen Walk-Away on your glasses and hold to move it to entry (1659.9).',
+      '📈 ETH long up $91 · lock it in? (testnet)\nYour stops would still lose $40 vs entry.\nOpen Walk-Away on your glasses and hold to move it to entry (1659.9).',
     )
   })
 })
