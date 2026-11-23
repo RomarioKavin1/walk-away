@@ -25,20 +25,23 @@ if (process.env.WALKAWAY_FIXTURE === '1') {
 
 const label = venue.label ?? 'testnet'
 let notifier: Notifier = nullNotifier
+let stub: TelegramLink | null = null
 if (process.env.TELEGRAM_BOT_TOKEN) {
   try {
-    notifier = await startBot(process.env.TELEGRAM_BOT_TOKEN, process.env.TELEGRAM_STATE_FILE ?? 'data/telegram.json', label)
+    const owner = process.env.TELEGRAM_OWNER_ID ? Number(process.env.TELEGRAM_OWNER_ID) : null
+    // One state file per venue label: a fixture run can never leave a pairing behind for the testnet run (review S8).
+    notifier = await startBot(process.env.TELEGRAM_BOT_TOKEN, process.env.TELEGRAM_STATE_FILE ?? `data/telegram-${label}.json`, label, owner)
   } catch (e) {
     console.warn('[telegram] disabled:', (e as Error).message)
   }
 } else if (fixture) {
   // Dev only: a Telegram stand-in that logs messages; incoming messages arrive via POST /api/dev/tg.
-  notifier = new TelegramLink(async (chatId, text) => console.log(`[telegram:stub → ${chatId}] ${text.replace(/\n/g, ' | ')}`), '@walkaway_dev_bot', null, label)
+  notifier = stub = new TelegramLink(async (chatId, text) => console.log(`[telegram:stub → ${chatId}] ${text.replace(/\n/g, ' | ')}`), '@walkaway_dev_bot', null, label)
   console.log('[telegram] STUB (fixture mode)')
 } else console.log('[telegram] off (no TELEGRAM_BOT_TOKEN)')
 
 const svc = new Service(venue, Date.now, notifier)
-await svc.startBackground()
+svc.startBackground()
 
 const app = Fastify({ logger: { level: 'info' } })
 const deviceOf = (h: Record<string, unknown>) => String(h['x-device'] ?? 'lens')
@@ -61,8 +64,9 @@ app.post<{ Body: { intentId?: string } }>('/api/abort', async req => {
 if (fixture) {
   const fx = fixture
   app.post<{ Body: { coin?: string } }>('/api/dev/fill', async req => ({ ok: fx.simulateStopFill(String(req.body?.coin ?? '')) }))
-  if (notifier instanceof TelegramLink) {
-    const tg = notifier
+  // Only the stub, never a real bot that happens to run in fixture mode (review S8).
+  if (stub) {
+    const tg = stub
     app.post<{ Body: { chatId?: number; text?: string } }>('/api/dev/tg', async req => ({ reply: await tg.onMessage(Number(req.body?.chatId ?? 1), String(req.body?.text ?? '')) }))
   }
 }

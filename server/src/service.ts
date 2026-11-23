@@ -80,10 +80,13 @@ export class Service {
     this.stopWatch = new StopWatch(s => notifier.stopFilled(s), clock)
   }
 
-  /** Runs with the lens closed: watches fills and keeps the list of resting stops current. */
-  async startBackground(): Promise<void> {
-    await this.venue.watchFills?.(fills => this.stopWatch.ingest(fills))
-    await this.refresh(true)
+  /**
+   * Runs with the lens closed: watches fills and keeps the list of resting stops current.
+   * Never blocks boot: a WebSocket outage must not take CHECK and hold-to-protect down with it (review S2).
+   */
+  startBackground(): void {
+    this.venue.watchFills?.(fills => this.stopWatch.ingest(fills)).catch(e => console.warn('[fills] watcher not started:', (e as Error).message))
+    void this.refresh(true)
     this.background = setInterval(() => {
       if (!this.timer && !this.committing) void this.refresh(true)
     }, BACKGROUND_MS)
@@ -218,7 +221,9 @@ export class Service {
       }
     }
     const after = await this.refresh(true)
-    this.notifier.stopsPlaced(placedStops, failed, after ? assess(after).worstAfter : 0)
+    const a = after ? assess(after) : null
+    // The receipt states what is true NOW (worstNow of the fresh snapshot), not the "after one more hold" figure (review B2).
+    this.notifier.stopsPlaced(placedStops, failed, a ? { worstNow: a.worstNow, worstNowIsCeiling: a.worstNowIsCeiling, uncovered: a.uncovered } : null)
     const n = placed.length
     const lines = [n ? pack(`PLACED ${n} STOP${n === 1 ? '' : 'S'} · `, placed) : 'NO STOPS PLACED']
     if (failed.length) lines.push(pack('FAILED ', failed))

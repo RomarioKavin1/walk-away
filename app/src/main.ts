@@ -25,11 +25,28 @@ const lens = new Lens(bridge)
 await lens.init([{ text: 'WALK-AWAY', level: 1 }, { text: 'checking your positions…', level: 2 }])
 
 let last: { res: ViewResponse; receivedAt: number } | null = null
-/** Tap on the pairing screen skips it for this session. */
-let skipPair = false
+/** Tap on the pairing screen skips it; remembered on this phone (review S9). */
+const SKIP_KEY = 'walkaway.skipPair'
+let skipPair = (() => {
+  try {
+    return localStorage.getItem(SKIP_KEY) === '1'
+  } catch {
+    return false
+  }
+})()
 
-/** The screen to show: pairing first (until paired or skipped), otherwise CHECK. */
-const current = () => (last?.res.pair && !skipPair ? last.res.pair : last?.res.view ?? null)
+/**
+ * The screen to show. Uncovered risk always comes first (the lift story): pairing is offered only when nothing
+ * needs a hold, and only until paired or skipped.
+ */
+let pairEligible: boolean | null = null // decided once, on the first view of this session
+const current = () => {
+  const v = last?.res.view ?? null
+  // Decide at open only: never swap a CHECK the user is reading (e.g. right after a hold) for the pairing screen.
+  if (pairEligible === null && v) pairEligible = !!last?.res.pair && v.screen !== 'check-uncovered'
+  if (pairEligible && last?.res.pair && !skipPair) return last.res.pair
+  return v
+}
 let offlineSince: number | null = null
 const pinned = new Map<number, LensRow>()
 let pinTimer: ReturnType<typeof setTimeout> | null = null
@@ -199,6 +216,11 @@ bridge.onEvenHubEvent(event => {
   else if (t === OsEventTypeList.FOREGROUND_ENTER_EVENT) void poll()
   else if (t === OsEventTypeList.CLICK_EVENT && current()?.screen === 'pair') {
     skipPair = true // tap = skip; never sends anything
+    try {
+      localStorage.setItem(SKIP_KEY, '1')
+    } catch {
+      /* storage unavailable: skip for this session only */
+    }
     redraw()
   }
   // Any other CLICK: deliberately nothing. A tap never sends an order.

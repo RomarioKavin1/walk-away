@@ -8,10 +8,17 @@ import { dirname } from 'node:path'
 import type { StopFilled } from './fills.ts'
 import { money, price } from './view.ts'
 
+/** What is still at risk after a hold, from the post-commit snapshot. */
+export interface AfterHold {
+  worstNow: number
+  worstNowIsCeiling: boolean
+  uncovered: number
+}
+
 export interface Notifier {
   /** Pairing info for the lens while no chat is paired; null when paired or Telegram is off. */
   pairing(): { code: string; bot: string } | null
-  stopsPlaced(placed: { coin: string; triggerPx: number }[], failed: string[], worstAfter: number): void
+  stopsPlaced(placed: { coin: string; triggerPx: number }[], failed: string[], after: AfterHold | null): void
   stopFilled(s: StopFilled): void
 }
 
@@ -22,21 +29,40 @@ interface Stored {
   code: string
 }
 
+export interface MessageMeta {
+  /** Only private chats may pair: a group would send every alert to all its members (review S6). */
+  isPrivate: boolean
+  /** Telegram user id of the sender. */
+  userId?: number
+}
+
 // No 0/O/1/I: the code is read off a green lens and typed on a phone.
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 export const newCode = () => Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('')
 const normalise = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '')
 
+/** Wrong codes per chat before it is ignored, and in total before the code rotates (review S6). */
+const MAX_WRONG_PER_CHAT = 5
+const ROTATE_AFTER_WRONG = 20
+const SEND_ATTEMPTS = 3
+
 export type Send = (chatId: number, text: string) => Promise<unknown>
+
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 
 export class TelegramLink implements Notifier {
   private stored: Stored
+  private wrongByChat = new Map<number, number>()
+  private wrongTotal = 0
 
   constructor(
     private readonly send: Send,
     private readonly botName: string,
     private readonly file: string | null,
     private readonly venueLabel = 'testnet',
+    /** If set, only this Telegram user may pair (review B1). */
+    private readonly ownerId: number | null = null,
+    private readonly retryDelayMs = 1_000,
   ) {
     this.stored = this.load()
   }
@@ -56,7 +82,14 @@ export class TelegramLink implements Notifier {
   private save() {
     if (!this.file) return
     mkdirSync(dirname(this.file), { recursive: true })
-    writeFileSync(this.file, JSON.stringify(this.stored))
+    writeFileSync(this.file, JSON.stringify(this.stored), { mode: 0o600 })
+  }
+
+  private reset() {
+    this.stored = { chatId: null, code: newCode() }
+    this.wrongByChat.clear()
+    this.wrongTotal = 0
+    this.save()
   }
 
   get pairedChat(): number | null {
@@ -67,45 +100,75 @@ export class TelegramLink implements Notifier {
     return this.stored.chatId === null ? { code: this.stored.code, bot: this.botName } : null
   }
 
-  /** Handles one incoming text message. Returns the reply (also sent). Exposed for tests. */
-  async onMessage(chatId: number, text: string): Promise<string> {
+  /**
+   * Handles one incoming text message. Returns the reply, or null when the bot stays silent.
+   * Once paired, the bot never answers any other chat (no amplification, no disclosure).
+   */
+  async onMessage(chatId: number, text: string, meta: MessageMeta = { isPrivate: true }): Promise<string | null> {
+    const paired = this.stored.chatId
+    if (paired !== null && paired !== chatId) return null
+    if (!meta.isPrivate) return null
+    if (this.ownerId !== null && meta.userId !== this.ownerId) return null
+    if ((this.wrongByChat.get(chatId) ?? 0) >= MAX_WRONG_PER_CHAT) return null
+
     // The lens shows the code spaced ("K7M 2QX"), so the argument is everything after the command.
     const t = text.trim()
     const cut = t.search(/\s/)
-    const cmd = cut === -1 ? t : t.slice(0, cut)
+    const cmd = (cut === -1 ? t : t.slice(0, cut)).toLowerCase().replace(/@.*$/, '')
     const arg = cut === -1 ? '' : t.slice(cut + 1)
-    const c = cmd.toLowerCase().replace(/@.*$/, '')
-    const paired = this.stored.chatId
+
     let reply: string
-    if (c === '/pair') {
-      if (paired !== null && paired !== chatId) reply = 'This Walk-Away server is already paired with another chat.'
-      else if (normalise(arg) !== this.stored.code) reply = 'That code does not match. Check the code on your glasses and try again.'
-      else {
-        this.stored.chatId = chatId
-        this.save()
-        reply = `Paired. I'll message you here when Walk-Away places stops and when a stop fills (${this.venueLabel}).`
-      }
-    } else if (c === '/unpair' && paired === chatId) {
-      this.stored = { chatId: null, code: newCode() }
+    if (paired === chatId) {
+      if (cmd === '/unpair') {
+        this.reset()
+        reply = 'Unpaired. A new code is on your glasses.'
+      } else reply = 'Walk-Away is watching. Open it on your glasses to check your stops. /unpair to disconnect.'
+    } else if (cmd === '/pair' && normalise(arg) === this.stored.code) {
+      this.stored.chatId = chatId
       this.save()
-      reply = 'Unpaired. A new code is on your glasses.'
-    } else if (paired === chatId) {
-      reply = 'Walk-Away is watching. Open it on your glasses to check your stops. /unpair to disconnect.'
+      reply = `Paired. I'll message you here when Walk-Away places stops and when a stop fills (${this.venueLabel}).`
+    } else if (cmd === '/pair') {
+      this.wrongByChat.set(chatId, (this.wrongByChat.get(chatId) ?? 0) + 1)
+      if (++this.wrongTotal >= ROTATE_AFTER_WRONG) this.reset()
+      reply = 'That code does not match. Check the code on your glasses and try again.'
     } else {
       reply = 'Send /pair followed by the code shown on your Walk-Away glasses screen.'
     }
-    await this.send(chatId, reply).catch(() => {})
+    await this.deliver(chatId, reply)
     return reply
+  }
+
+  /**
+   * Sends with retries (429: honours retry_after). A 403 means the user blocked the bot: unpair so the
+   * lens shows the pairing screen again instead of silently dropping every alert (review S7).
+   */
+  private async deliver(chatId: number, text: string): Promise<boolean> {
+    for (let attempt = 1; attempt <= SEND_ATTEMPTS; attempt++) {
+      try {
+        await this.send(chatId, text)
+        return true
+      } catch (e) {
+        const err = e as { error_code?: number; parameters?: { retry_after?: number }; message?: string }
+        if (err.error_code === 403) {
+          if (this.stored.chatId === chatId) this.reset()
+          console.warn('[telegram] bot blocked by the paired chat: unpaired, new code on the lens')
+          return false
+        }
+        console.warn(`[telegram] send failed (attempt ${attempt}):`, err.message)
+        if (attempt < SEND_ATTEMPTS) await sleep(err.parameters?.retry_after ? err.parameters.retry_after * 1000 : this.retryDelayMs * attempt)
+      }
+    }
+    return false
   }
 
   private notify(text: string) {
     if (this.stored.chatId === null) return
-    void this.send(this.stored.chatId, text).catch(e => console.warn('[telegram] send failed', (e as Error).message))
+    void this.deliver(this.stored.chatId, text)
   }
 
-  stopsPlaced(placed: { coin: string; triggerPx: number }[], failed: string[], worstAfter: number) {
+  stopsPlaced(placed: { coin: string; triggerPx: number }[], failed: string[], after: AfterHold | null) {
     if (placed.length === 0 && failed.length === 0) return
-    this.notify(formatPlaced(placed, failed, worstAfter, this.venueLabel))
+    this.notify(formatPlaced(placed, failed, after, this.venueLabel))
   }
 
   stopFilled(s: StopFilled) {
@@ -113,11 +176,16 @@ export class TelegramLink implements Notifier {
   }
 }
 
-export function formatPlaced(placed: { coin: string; triggerPx: number }[], failed: string[], worstAfter: number, venue: string): string {
+/** The receipt states what is TRUE after the hold, from a fresh snapshot (review B2). */
+export function formatPlaced(placed: { coin: string; triggerPx: number }[], failed: string[], after: AfterHold | null, venue: string): string {
   const lines = [`🛡 Walk-Away placed ${placed.length} stop${placed.length === 1 ? '' : 's'} (${venue})`]
   for (const p of placed) lines.push(`${p.coin} stop ${price(p.triggerPx)}`)
   for (const f of failed) lines.push(`Not placed: ${f}`)
-  lines.push(`Worst case to stops ≈ ${money(-worstAfter)}`)
+  if (after) {
+    const worst = `${after.worstNowIsCeiling ? 'up to ' : '≈ '}${money(-after.worstNow)}`
+    if (after.uncovered > 0) lines.push(`${after.uncovered} still without a stop · worst case ${worst}`)
+    else lines.push(`All covered · worst case to stops ${worst}`)
+  }
   return lines.join('\n')
 }
 
@@ -126,15 +194,25 @@ export function formatFilled(s: StopFilled, venue: string): string {
   return [`⚠️ ${s.coin} stop filled (${venue})`, `Closed ${sz} @ ${price(s.avgPx)} · stop was ${price(s.triggerPx)}`, `Realised ${money(s.closedPnl)}`].join('\n')
 }
 
-/** Wires a TelegramLink to the Bot API with grammY long polling. */
-export async function startBot(token: string, file: string, venueLabel: string): Promise<TelegramLink> {
+/** Wires a TelegramLink to the Bot API with grammY long polling. Polling errors never crash the server (review S3). */
+export async function startBot(token: string, file: string, venueLabel: string, ownerId: number | null): Promise<TelegramLink> {
   const { Bot } = await import('grammy')
   const bot = new Bot(token)
   const me = await bot.api.getMe()
-  const link = new TelegramLink((chatId, text) => bot.api.sendMessage(chatId, text), `@${me.username}`, file, venueLabel)
-  bot.on('message:text', ctx => link.onMessage(ctx.chat.id, ctx.message.text).then(() => {}))
+  const link = new TelegramLink((chatId, text) => bot.api.sendMessage(chatId, text), `@${me.username}`, file, venueLabel, ownerId)
+  bot.on('message:text', ctx =>
+    link.onMessage(ctx.chat.id, ctx.message.text, { isPrivate: ctx.chat.type === 'private', userId: ctx.from?.id }).then(() => {}),
+  )
   bot.catch(e => console.warn('[telegram]', e.message))
-  void bot.start({ drop_pending_updates: true })
-  console.log(`[telegram] @${me.username} ${link.pairedChat ? 'paired' : `waiting for /pair ${link.pairing()!.code}`}`)
+  const poll = () =>
+    bot.start({ drop_pending_updates: true }).catch(e => {
+      console.warn('[telegram] polling stopped, retrying in 30 s:', (e as Error).message)
+      setTimeout(poll, 30_000)
+    })
+  void poll()
+  console.log(
+    `[telegram] @${me.username} ${link.pairedChat ? `paired with chat ${link.pairedChat}` : `waiting for /pair ${link.pairing()!.code}`}` +
+      (ownerId ? ` · owner-only (${ownerId})` : ' · TELEGRAM_OWNER_ID not set: anyone with the code can pair'),
+  )
   return link
 }

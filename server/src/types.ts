@@ -25,6 +25,8 @@ export interface OpenOrder {
   triggerPx?: number
   /** Position-level TP/SL: covers the whole position (its size field may read 0). */
   isPositionTpsl?: boolean
+  /** From the venue's order type: stop-loss vs take-profit (undefined when unknown). */
+  kind?: 'stop' | 'tp' | 'other'
 }
 
 export interface VenueState {

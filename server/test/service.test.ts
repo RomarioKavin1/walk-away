@@ -164,7 +164,7 @@ describe('service: hold → stops', () => {
     let paired = false
     const notifier = {
       pairing: () => (paired ? null : { code: 'K7M2QX', bot: '@b' }),
-      stopsPlaced: (p: unknown, f: unknown, w: number) => calls.push({ p, f, w }),
+      stopsPlaced: (p: unknown, f: unknown, w: unknown) => void calls.push({ p, f, w }),
       stopFilled: () => {},
     }
     const { venue } = fakeVenue(() => state())
@@ -177,5 +177,19 @@ describe('service: hold → stops', () => {
     await svc.commit('lens', intentId)
     expect(calls).toHaveLength(1)
     expect((calls[0] as { p: { coin: string }[] }).p.map(x => x.coin).sort()).toEqual(['ETH', 'SOL'])
+  })
+  it('the receipt reports what is still uncovered when a stop fails (review B2)', async () => {
+    const afters: unknown[] = []
+    const notifier = { pairing: () => null, stopsPlaced: (_p: unknown, _f: unknown, a: unknown) => void afters.push(a), stopFilled: () => {} }
+    const { venue } = fakeVenue(() => state())
+    let n = 0
+    const v2: VenuePort = { ...venue, sender: async a => (n++ === 0 ? { response: { data: { statuses: [{ error: 'boom' }] } } } : venue.sender(a)) }
+    const svc = new Service(v2, () => clock.now, notifier)
+    const { intentId } = svc.prepare('lens', { kind: 'protect' })
+    clock.now += 1500
+    await svc.commit('lens', intentId)
+    // The fake venue does not add stops, so the fresh snapshot still has 2 uncovered positions: the receipt must say so.
+    expect(afters[0]).toMatchObject({ uncovered: 2 })
+    expect((afters[0] as { worstNow: number }).worstNow).toBeGreaterThan(400)
   })
 })

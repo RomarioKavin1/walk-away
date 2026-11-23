@@ -106,6 +106,7 @@ export class Hyperliquid {
         isTrigger: o.isTrigger,
         triggerPx: o.isTrigger ? Number(o.triggerPx) : undefined,
         isPositionTpsl: o.isPositionTpsl,
+        kind: o.orderType.startsWith('Stop') ? ('stop' as const) : o.orderType.startsWith('Take Profit') ? ('tp' as const) : ('other' as const),
       }))
     }
 
@@ -119,14 +120,34 @@ export class Hyperliquid {
     }
   }
 
-  /** Live fills for the master account over the WebSocket (push, no rate-limit weight). Snapshot skipped. */
+  /**
+   * Fills for the master account over the WebSocket (push, no rate-limit weight). The SDK reconnects and
+   * resubscribes by itself; snapshots are passed through so fills during a disconnect are not lost (review S1).
+   * If the subscription itself dies, it is re-created with backoff (review S2).
+   */
   async watchFills(cb: (fills: Fill[]) => void): Promise<void> {
     const ws = new WebSocketTransport({ isTestnet: true })
     const subs = new SubscriptionClient({ transport: ws })
-    await subs.userFills({ user: this.cfg.masterAddress }, e => {
-      if (e.isSnapshot) return
-      cb(e.fills.map(f => ({ coin: f.coin, px: Number(f.px), sz: Number(f.sz), oid: f.oid, closedPnl: Number(f.closedPnl), time: f.time })))
-    })
+    const subscribe = async (attempt = 0): Promise<void> => {
+      try {
+        await subs.userFills(
+          { user: this.cfg.masterAddress },
+          e => cb(e.fills.map(f => ({ coin: f.coin, px: Number(f.px), sz: Number(f.sz), oid: f.oid, tid: f.tid, closedPnl: Number(f.closedPnl), time: f.time }))),
+          {
+            onError: (err: unknown) => {
+              console.warn('[fills] subscription failed, resubscribing:', (err as Error)?.message)
+              void subscribe(1)
+            },
+          },
+        )
+        if (attempt > 0) console.log('[fills] resubscribed')
+      } catch (err) {
+        const delay = Math.min(60_000, 2_000 * 2 ** attempt)
+        console.warn(`[fills] subscribe failed, retrying in ${delay / 1000}s:`, (err as Error).message)
+        setTimeout(() => void subscribe(attempt + 1), delay)
+      }
+    }
+    await subscribe()
   }
 
   /** The only function holding the agent key. Only reachable through Gate.submit. */
