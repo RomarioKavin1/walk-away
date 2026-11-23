@@ -1,6 +1,7 @@
 // Telegram: the doorbell and the receipt. One paired chat per server (one Hyperliquid account).
 // The only command a user needs is /pair <code>; the code is shown on the lens.
-// Telegram never places orders in this task: it only reports.
+// Telegram places orders in exactly one place: "Place stops?" -> Place -> Confirm (owner only, 30 s),
+// which runs the normal protect flow through the gate.
 
 import { randomBytes, randomInt } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -240,12 +241,20 @@ export class TelegramLink implements Notifier {
     }
     const nonce = randomBytes(6).toString('hex')
     const text = `${head}\nPlace ${stops} now? Reduce-only, 2% from mark (closer if near liquidation).`
-    void this.extras
+    // Register before sending, so a withdraw that races the send still closes it (final review S4).
+    const ask: Ask = { nonce, stage: 'ask', expires: this.clock() + ASK_TTL_MS, messageId: 0, n, coins, place }
+    this.ask = ask
+    const ex = this.extras
+    void ex
       .sendButtons(chatId, text, [{ text: `Place ${stops}`, data: `wa:place:${nonce}` }])
       .then(messageId => {
-        this.ask = { nonce, stage: 'ask', expires: this.clock() + ASK_TTL_MS, messageId, n, coins, place }
+        ask.messageId = messageId
+        if (this.ask !== ask) void ex.edit(chatId, messageId, 'Closed · nothing sent.').catch(() => {})
       })
-      .catch(e => console.warn('[telegram] question not sent:', (e as Error).message))
+      .catch(e => {
+        if (this.ask === ask) this.ask = null
+        console.warn('[telegram] question not sent:', (e as Error).message)
+      })
   }
 
   /**
@@ -274,7 +283,7 @@ export class TelegramLink implements Notifier {
       a.expires = this.clock() + CONFIRM_TTL_MS
       const stops = `${a.n} stop${a.n === 1 ? '' : 's'}`
       await ex
-        .edit(chatId, a.messageId, `Place ${stops} on ${a.coins.join(', ')}? Reduce-only, 2% from mark. Confirm within 30 s.`, [
+        .edit(chatId, a.messageId, `Place ${stops} on ${a.coins.join(', ')}? Reduce-only, 2% from mark (closer if near liquidation). Confirm within 30 s.`, [
           { text: 'Confirm', data: `wa:confirm:${a.nonce}` },
           { text: 'Cancel', data: `wa:cancel:${a.nonce}` },
         ])
@@ -304,7 +313,7 @@ export class TelegramLink implements Notifier {
     const a = this.ask
     const chatId = this.stored.chatId
     this.ask = null
-    if (!a || chatId === null || !this.extras) return
+    if (!a || chatId === null || !this.extras || a.messageId === 0) return // not sent yet: the send closes it
     void this.extras.edit(chatId, a.messageId, `${reason} Nothing sent.`).catch(() => {})
   }
 

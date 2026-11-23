@@ -16,9 +16,16 @@ if (process.env.WALKAWAY_FIXTURE === '1') {
 } else {
   const { loadConfig } = await import('./config.ts')
   const { Hyperliquid } = await import('./venue/hyperliquid.ts')
-  const cfg = loadConfig()
+  let cfg
+  try {
+    cfg = loadConfig()
+  } catch (e) {
+    console.error((e as Error).message) // one clear line, no stack (final review S2)
+    process.exit(1)
+  }
   const hl = new Hyperliquid(cfg)
-  await hl.loadMeta()
+  // A venue blip at boot must not crash the server; meta also loads lazily on the first fetch (S2).
+  await hl.loadMeta().catch(e => console.warn('[boot] venue meta not loaded yet, will retry:', (e as Error).message))
   venue = hl
   banner = `venue ${cfg.venueUrl} · ${hl.canSign ? 'SIGNING ENABLED' : 'read-only (no agent key)'}`
 }
@@ -28,7 +35,12 @@ let notifier: Notifier = nullNotifier
 let stub: TelegramLink | null = null
 if (process.env.TELEGRAM_BOT_TOKEN) {
   try {
-    const owner = process.env.TELEGRAM_OWNER_ID ? Number(process.env.TELEGRAM_OWNER_ID) : null
+    const rawOwner = (process.env.TELEGRAM_OWNER_ID ?? '').trim()
+    if (rawOwner && !/^\d+$/.test(rawOwner)) {
+      console.error('[boot] TELEGRAM_OWNER_ID must be your numeric Telegram user id (ask @userinfobot)')
+      process.exit(1)
+    }
+    const owner = rawOwner ? Number(rawOwner) : null
     // One state file per venue label: a fixture run can never leave a pairing behind for the testnet run (review S8).
     notifier = await startBot(process.env.TELEGRAM_BOT_TOKEN, process.env.TELEGRAM_STATE_FILE ?? `data/telegram-${label}.json`, label, owner)
   } catch (e) {
@@ -52,6 +64,25 @@ const svc = new Service(venue, Date.now, notifier, new Store(process.env.WALKAWA
 svc.startBackground()
 
 const app = Fastify({ logger: { level: 'info' } })
+
+// CORS + shared-secret auth for the lens API (final review B4/S1). Needed when the packaged app calls the
+// server cross-origin (tunnel), and so nobody else on the network can drive prepare/commit.
+const token = process.env.WALKAWAY_TOKEN
+app.addHook('onRequest', async (req, reply) => {
+  reply.header('access-control-allow-origin', '*')
+  if (req.method === 'OPTIONS') {
+    return reply
+      .header('access-control-allow-methods', 'GET, POST, OPTIONS')
+      .header('access-control-allow-headers', 'content-type, authorization, x-device')
+      .header('access-control-max-age', '86400')
+      .code(204)
+      .send()
+  }
+  if (token && req.url.startsWith('/api/') && req.headers.authorization !== `Bearer ${token}`) {
+    return reply.code(401).send({ error: 'unauthorized' })
+  }
+})
+if (!token) console.warn('[boot] WALKAWAY_TOKEN not set: the lens API is open to anyone who can reach this port (localhost dev only)')
 const deviceOf = (h: Record<string, unknown>) => String(h['x-device'] ?? 'lens')
 
 app.get('/api/view', async () => svc.view())
@@ -103,6 +134,10 @@ if (fixture) {
   }
 }
 
-const port = Number(process.env.PORT ?? 8787)
+const port = Number(process.env.PORT || 8787)
+if (!Number.isInteger(port)) {
+  console.error('[boot] PORT must be a number')
+  process.exit(1)
+}
 await app.listen({ port, host: '127.0.0.1' })
 console.log(`walk-away server on :${port} · ${banner}`)

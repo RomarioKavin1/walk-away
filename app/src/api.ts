@@ -30,6 +30,8 @@ export interface Receipt {
 }
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? ''
+/** Shared secret for your own Walk-Away server (not a venue key). Set in app/.env.production for a packaged build. */
+const TOKEN = import.meta.env.VITE_API_TOKEN as string | undefined
 const TIMEOUT_MS = 4_000
 /** Commit refetches state and places one order per position in sequence: give it room (review B2). */
 const COMMIT_TIMEOUT_MS = 20_000
@@ -40,7 +42,10 @@ async function call<T>(path: string, body?: unknown, timeoutMs = TIMEOUT_MS): Pr
   try {
     const res = await fetch(BASE + path, {
       method: body === undefined ? 'GET' : 'POST',
-      headers: body === undefined ? {} : { 'content-type': 'application/json' },
+      headers: {
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        ...(TOKEN ? { authorization: `Bearer ${TOKEN}` } : {}),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: ctl.signal,
     })

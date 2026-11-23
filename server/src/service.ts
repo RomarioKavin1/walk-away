@@ -111,7 +111,11 @@ export class Service {
     this.venue.watchFills?.(fills => this.stopWatch.ingest(fills)).catch(e => console.warn('[fills] watcher not started:', (e as Error).message))
     void this.refresh(true)
     this.background = setInterval(() => {
-      if (!this.timer && !this.committing) void this.refresh(true).then(() => this.checkLeftUncovered())
+      if (!this.timer && !this.committing) {
+        void this.refresh(true)
+          .then(() => this.checkLeftUncovered())
+          .catch(e => console.warn('[background]', (e as Error).message))
+      }
     }, BACKGROUND_MS)
   }
 

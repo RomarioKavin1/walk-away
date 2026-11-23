@@ -1,7 +1,7 @@
 // Boot configuration. Rule 1: refuse to start against anything but a testnet/demo venue.
 
 export const TESTNET_API = 'https://api.hyperliquid-testnet.xyz'
-const ALLOWED_HOSTS = new Set(['api.hyperliquid-testnet.xyz', 'api-demo.bybit.com'])
+const ALLOWED_HOSTS = new Set(['api.hyperliquid-testnet.xyz'])
 
 export function assertTestnetUrl(url: string): void {
   let host: string
@@ -11,6 +11,7 @@ export function assertTestnetUrl(url: string): void {
     throw new Error(`[boot] venue URL is not a URL: ${url}`)
   }
   if (!ALLOWED_HOSTS.has(host)) throw new Error(`[boot] refusing to start: ${host} is not a testnet/demo venue`)
+  if (!url.startsWith('https://')) throw new Error('[boot] refusing to start: the venue URL must be https')
 }
 
 export interface Config {

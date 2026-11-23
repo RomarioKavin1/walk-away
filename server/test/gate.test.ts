@@ -156,9 +156,9 @@ describe('addsExposure', () => {
 })
 
 describe('rule 1: boot refuses non-testnet venues', () => {
-  it('accepts testnet and Bybit demo', () => {
+  it('accepts the Hyperliquid testnet over https only', () => {
     expect(() => assertTestnetUrl('https://api.hyperliquid-testnet.xyz')).not.toThrow()
-    expect(() => assertTestnetUrl('https://api-demo.bybit.com')).not.toThrow()
+    expect(() => assertTestnetUrl('http://api.hyperliquid-testnet.xyz')).toThrow(/https/)
   })
   it('refuses mainnet and lookalikes', () => {
     for (const u of ['https://api.hyperliquid.xyz', 'https://api.hyperliquid-testnet.xyz.evil.com', 'http://localhost:1', 'nonsense']) {

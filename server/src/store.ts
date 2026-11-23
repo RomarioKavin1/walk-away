@@ -22,8 +22,8 @@ export class Store {
     if (file) {
       try {
         d = { ...d, ...(JSON.parse(readFileSync(file, 'utf8')) as Partial<Data>) }
-      } catch {
-        /* first run */
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'ENOENT') console.warn(`[store] ${file} unreadable, starting fresh:`, (e as Error).message)
       }
     }
     this.ownStops = new Set(d.ownStops)

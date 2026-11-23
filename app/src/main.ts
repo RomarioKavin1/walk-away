@@ -18,7 +18,9 @@ const BAR_CELLS = 14
 const RECEIPT_MS = 4_000
 const REPAINT_MS = 10_000
 
-const log = (m: string) => console.log(`[wa] ${m}`)
+const log = (m: string) => {
+  if (import.meta.env.DEV) console.log(`[wa] ${m}`)
+}
 
 const bridge = await waitForEvenAppBridge()
 const lens = new Lens(bridge)
@@ -104,9 +106,20 @@ async function poll() {
 }
 
 /** Chained, never overlapping: a late response can't replace a newer one. */
-/** False while the app is in the background: the server then sees the lens as away (task-5 review S5). */
+/** False after a real exit: the server then sees the lens as away (task-5 review S5). */
 let foreground = true
 let pollTimer: ReturnType<typeof setTimeout> | null = null
+const pause = () => {
+  foreground = false
+  if (pollTimer) clearTimeout(pollTimer)
+  pollTimer = null
+}
+/** Any later event proves the page is alive (the exit dialog was declined, or the OS menu closed). */
+const resume = () => {
+  if (foreground) return
+  foreground = true
+  if (!pollTimer) void pollLoop()
+}
 
 async function pollLoop() {
   pollTimer = null
@@ -222,22 +235,17 @@ bridge.onEvenHubEvent(event => {
     cancelHold(OsEventTypeList[t] ?? String(t))
     if (t !== OsEventTypeList.DOUBLE_CLICK_EVENT) return
   }
+  // Only a real exit pauses polling. FOREGROUND_EXIT also fires when the OS tap-then-hold menu closes while the
+  // page stays mounted (Even docs), so it must not pause (final review B3).
+  if (t === OsEventTypeList.SYSTEM_EXIT_EVENT || t === OsEventTypeList.ABNORMAL_EXIT_EVENT) return pause()
+  if (t !== OsEventTypeList.DOUBLE_CLICK_EVENT) resume()
   if (t === OsEventTypeList.DOUBLE_CLICK_EVENT) {
     // Exit: stop polling too. The WebView can outlive the lens page (seen in the simulator), and a lens that
     // keeps polling would never count as "away" for the left-uncovered question.
-    foreground = false
-    if (pollTimer) clearTimeout(pollTimer)
-    pollTimer = null
+    pause()
     bridge.shutDownPageContainer(1)
   }
-  else if (t === OsEventTypeList.FOREGROUND_ENTER_EVENT) {
-    foreground = true
-    if (!pollTimer) void pollLoop()
-  } else if (t === OsEventTypeList.FOREGROUND_EXIT_EVENT) {
-    foreground = false
-    if (pollTimer) clearTimeout(pollTimer)
-    pollTimer = null
-  }
+  else if (t === OsEventTypeList.FOREGROUND_ENTER_EVENT) void poll()
   else if (t === OsEventTypeList.CLICK_EVENT && current()?.tap && !committing) {
     // CARD: tap = leave it. A dismissal, never an order.
     const coin = current()!.tap!.coin
