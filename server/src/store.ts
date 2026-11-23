@@ -4,17 +4,21 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
+import type { SinceData } from './since.ts'
+
 interface Data {
   ownStops: number[]
   lastPing: Record<string, number>
+  since: SinceData
 }
 
 export class Store {
   readonly ownStops: Set<number>
   readonly lastPing: Map<string, number>
+  since: SinceData
 
   constructor(private readonly file: string | null) {
-    let d: Data = { ownStops: [], lastPing: {} }
+    let d: Data = { ownStops: [], lastPing: {}, since: { last: null, fills: [] } }
     if (file) {
       try {
         d = { ...d, ...(JSON.parse(readFileSync(file, 'utf8')) as Partial<Data>) }
@@ -24,6 +28,7 @@ export class Store {
     }
     this.ownStops = new Set(d.ownStops)
     this.lastPing = new Map(Object.entries(d.lastPing))
+    this.since = d.since
   }
 
   save(): void {
@@ -31,6 +36,6 @@ export class Store {
     // Keep the newest 500 own stops; older ones have long since filled or been cancelled.
     const own = [...this.ownStops].slice(-500)
     mkdirSync(dirname(this.file), { recursive: true })
-    writeFileSync(this.file, JSON.stringify({ ownStops: own, lastPing: Object.fromEntries(this.lastPing) }), { mode: 0o600 })
+    writeFileSync(this.file, JSON.stringify({ ownStops: own, lastPing: Object.fromEntries(this.lastPing), since: this.since }), { mode: 0o600 })
   }
 }

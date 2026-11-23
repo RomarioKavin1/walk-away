@@ -1,48 +1,63 @@
-// "since 13:05 · 2 stops placed · 1 filled": what happened while the lens was away. Doubles as the return card.
+// "since 13:05 · 2 stops placed · 1 filled": the receipt that stays on CHECK, and the return card.
+// Anchored on the last time Walk-Away placed or moved stops (not on lens sessions, which the server can't see
+// reliably: task-4 review B1/S2/S6). Says "0 filled", never "nothing changed": manual closes, TPs and
+// liquidations are not tracked here, so the line only claims what it knows.
 
-export type EventKind = 'placed' | 'filled' | 'moved'
+export type EventKind = 'placed' | 'moved' | 'filled'
 
-/** A gap this long between lens requests starts a new session. */
-export const SESSION_GAP_MS = 2 * 60 * 1000
-const KEEP_MS = 24 * 60 * 60 * 1000
+export interface SinceData {
+  last: { t: number; kind: 'placed' | 'moved'; n: number } | null
+  fills: number[]
+}
+
+/** Placements within this window of each other count as one action (e.g. retries). */
+const MERGE_MS = 60_000
+const MAX_COLS = 42
 
 export class Since {
-  private events: { t: number; kind: EventKind; n: number }[] = []
-  private lastSeen = 0
-  /** Start of "since": when the previous lens session ended. Null on the first session. */
-  private anchor: number | null = null
+  constructor(
+    private data: SinceData = { last: null, fills: [] },
+    private readonly onChange: () => void = () => {},
+  ) {}
 
-  /** Call on every lens request. */
-  seen(now: number): void {
-    if (this.lastSeen && now - this.lastSeen > SESSION_GAP_MS) this.anchor = this.lastSeen
-    this.lastSeen = now
+  get snapshot(): SinceData {
+    return this.data
   }
 
   record(kind: EventKind, now: number, n = 1): void {
-    this.events.push({ t: now, kind, n })
-    this.events = this.events.filter(e => now - e.t < KEEP_MS)
+    if (kind === 'filled') {
+      if (this.data.last && now >= this.data.last.t) this.data.fills.push(now)
+    } else if (this.data.last && this.data.last.kind === kind && now - this.data.last.t < MERGE_MS) {
+      this.data.last.n += n
+    } else {
+      this.data = { last: { t: now, kind, n }, fills: [] }
+    }
+    this.onChange()
   }
 
-  /** The line for the lens, or '' on the first session. `fmt` turns a timestamp into HH:MM. */
+  /** Fills since the last placement (for brightness). */
+  get filled(): number {
+    return this.data.fills.length
+  }
+
+  /** The line for the lens, or '' before Walk-Away has placed anything. `fmt` turns a timestamp into HH:MM. */
   line(fmt: (t: number) => string): string {
-    if (this.anchor === null) return ''
-    const after = this.events.filter(e => e.t > this.anchor!)
-    const count = (k: EventKind) => after.filter(e => e.kind === k).reduce((s, e) => s + e.n, 0)
-    const placed = count('placed')
-    const moved = count('moved')
-    const filled = count('filled')
-    const head = `since ${fmt(this.anchor)} · `
-    if (!placed && !moved && !filled) return head + 'nothing changed'
-    const long = [placed && `${placed} stop${placed === 1 ? '' : 's'} placed`, moved && `${moved} moved to entry`, filled && `${filled} filled`]
-    const short = [placed && `${placed} placed`, moved && `${moved} moved`, filled && `${filled} filled`]
-    // Longest readable form that fits 42 columns; last resort folds "moved" into "placed" (a move places a stop).
-    const forms = [long, short, [(placed || moved) && `${placed + moved} placed`, filled && `${filled} filled`]]
-    for (const f of forms) {
-      const line = head + f.filter(Boolean).join(' · ')
-      if (line.length <= 42) return line
+    const last = this.data.last
+    if (!last) return ''
+    const f = this.data.fills.length
+    const head = `since ${fmt(last.t)} · `
+    const tail = `${f} filled`
+    const what =
+      last.kind === 'placed'
+        ? [`${last.n} stop${last.n === 1 ? '' : 's'} placed`, `${last.n} placed`]
+        : [last.n === 1 ? 'stop moved to entry' : `${last.n} stops moved to entry`, `${last.n} moved`]
+    for (const w of what) {
+      const line = `${head}${w} · ${tail}`
+      if (line.length <= MAX_COLS) return line
     }
-    return (head + short.filter(Boolean).join(' · ')).slice(0, 42)
+    return `${head}${what[1]} · ${f} filled`.slice(0, MAX_COLS)
   }
 }
 
+/** HH:MM in the server's time zone; set TZ (e.g. TZ=Asia/Kolkata) when hosting elsewhere (review S7). */
 export const hhmm = (t: number) => new Date(t).toTimeString().slice(0, 5)

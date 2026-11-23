@@ -1,51 +1,51 @@
 import { describe, expect, it } from 'vitest'
-import { SESSION_GAP_MS, Since } from '../src/since.ts'
+import { Since } from '../src/since.ts'
 
-const fmt = (t: number) => `T${t}`
+const at = () => '13:05'
 
-describe('Since', () => {
-  it('is empty during the first session', () => {
+describe('Since (anchored on the last placement)', () => {
+  it('is empty before Walk-Away has placed anything; fills alone do not start it', () => {
     const s = new Since()
-    s.seen(1000)
-    s.record('placed', 1500, 2)
-    expect(s.line(fmt)).toBe('')
+    s.record('filled', 5)
+    expect(s.line(at)).toBe('')
   })
-  it('after a gap, reports what happened since the last session ended', () => {
+  it('is the receipt right after a hold, in the same session', () => {
     const s = new Since()
-    s.seen(1000)
-    s.seen(2000) // last request of session 1
-    s.record('placed', 1900, 2) // during session 1: not counted
-    s.record('filled', 5000)
-    s.seen(2000 + SESSION_GAP_MS + 1)
-    expect(s.line(fmt)).toBe('since T2000 · 1 filled')
+    s.record('placed', 1000, 2)
+    expect(s.line(at)).toBe('since 13:05 · 2 stops placed · 0 filled')
   })
-  it('says nothing changed when nothing did', () => {
+  it('counts fills after the placement, never "nothing changed" (review B1)', () => {
     const s = new Since()
-    s.seen(1)
-    s.seen(2 + SESSION_GAP_MS)
-    expect(s.line(fmt)).toBe('since T1 · nothing changed')
+    s.record('placed', 1000, 2)
+    s.record('filled', 2000)
+    expect(s.line(at)).toBe('since 13:05 · 2 stops placed · 1 filled')
+    expect(s.filled).toBe(1)
   })
-  it('long form when it fits, short form otherwise', () => {
+  it('a new placement starts over; placements within a minute merge', () => {
     const s = new Since()
-    s.seen(1)
-    s.record('placed', 10, 2)
-    s.record('filled', 11)
-    s.seen(20 + SESSION_GAP_MS)
-    expect(s.line(() => '13:05')).toBe('since 13:05 · 2 stops placed · 1 filled')
-    s.record('moved', 30 + SESSION_GAP_MS)
-    s.seen(40 + 2 * SESSION_GAP_MS + 100)
-    // A new session: anchor moved, so only the 'moved' event remains.
-    expect(s.line(() => '13:05')).toBe('since 13:05 · 1 moved to entry')
+    s.record('placed', 1000, 2)
+    s.record('filled', 2000)
+    s.record('placed', 200_000, 1)
+    expect(s.line(at)).toBe('since 13:05 · 1 stop placed · 0 filled')
+    s.record('placed', 210_000, 1)
+    expect(s.line(at)).toBe('since 13:05 · 2 stops placed · 0 filled')
   })
-  it('falls back to short words when all three happened', () => {
+  it('a move to entry reads naturally and fits', () => {
     const s = new Since()
-    s.seen(1)
-    s.record('placed', 10, 12)
-    s.record('moved', 11, 3)
-    s.record('filled', 12, 10)
-    s.seen(20 + SESSION_GAP_MS)
-    const line = s.line(() => '13:05')
-    expect(line.length).toBeLessThanOrEqual(42)
-    expect(line).toBe('since 13:05 · 15 placed · 10 filled')
+    s.record('moved', 1000)
+    expect(s.line(at)).toBe('since 13:05 · stop moved to entry · 0 filled'.length <= 42 ? 'since 13:05 · stop moved to entry · 0 filled' : 'since 13:05 · 1 moved · 0 filled')
+    expect(s.line(at).length).toBeLessThanOrEqual(42)
+  })
+  it('survives a restart through its data', () => {
+    const a = new Since()
+    a.record('placed', 1000, 3)
+    a.record('filled', 2000)
+    expect(new Since(structuredClone(a.snapshot)).line(at)).toBe('since 13:05 · 3 stops placed · 1 filled')
+  })
+  it('always fits 42 columns', () => {
+    const s = new Since()
+    s.record('placed', 1, 120)
+    for (let i = 0; i < 99; i++) s.record('filled', 2 + i)
+    expect(s.line(at).length).toBeLessThanOrEqual(42)
   })
 })

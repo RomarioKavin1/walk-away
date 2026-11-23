@@ -218,7 +218,7 @@ bridge.onEvenHubEvent(event => {
   }
   if (t === OsEventTypeList.DOUBLE_CLICK_EVENT) bridge.shutDownPageContainer(1)
   else if (t === OsEventTypeList.FOREGROUND_ENTER_EVENT) void poll()
-  else if (t === OsEventTypeList.CLICK_EVENT && current()?.tap) {
+  else if (t === OsEventTypeList.CLICK_EVENT && current()?.tap && !committing) {
     // CARD: tap = leave it. A dismissal, never an order.
     const coin = current()!.tap!.coin
     pin({ 7: { text: 'left as is · nothing sent', level: 2 } }, 1_500)

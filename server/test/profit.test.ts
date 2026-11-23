@@ -46,6 +46,15 @@ describe('entryOffer', () => {
   it('an off-tick entry rounds to the safe side, so "stop at entry" never loses (review S1)', () => {
     expect(roundStopSafe(1690.33, 4, true)).toBe(1690.4)
     expect(roundStopSafe(1690.33, 4, false)).toBe(1690.3)
+    // >= 100,000: integers are valid, 5 significant figures round to tens; never round to the losing side.
+    expect(roundStopSafe(104532.7, 5, true)).toBeGreaterThanOrEqual(104532.7)
+    expect(roundStopSafe(104532.7, 5, false)).toBeLessThanOrEqual(104532.7)
+    for (const px of [0.0123456, 1.23456, 99.9999, 9999.99, 99999.5, 100000.5, 123456.78]) {
+      for (const d of [0, 2, 4, 5]) {
+        expect(roundStopSafe(px, d, true)).toBeGreaterThanOrEqual(px - 1e-12)
+        expect(roundStopSafe(px, d, false)).toBeLessThanOrEqual(px + 1e-12)
+      }
+    }
     const off: Position = { ...ethUp, entryPx: 1690.33, markPx: 1720 }
     const o = offerFor(s([off], [stopAt(1650)]))!
     expect(o.entryStop.triggerPx).toBeGreaterThanOrEqual(1690.33)

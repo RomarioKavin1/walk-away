@@ -317,4 +317,22 @@ describe('service: hold → stops', () => {
     expect(r.lines[1]).toBe('break-even if it fills')
     expect(orders.map(o => o.oid)).not.toContain(first)
   })
+  it('after a hold, covered CHECK shows the since line as a receipt (review S2)', async () => {
+    let orders: { oid: number; coin: string; side: 'A' | 'B'; sz: number; reduceOnly: boolean; isTrigger: boolean; triggerPx: number }[] = []
+    const venue: VenuePort = {
+      canSign: true,
+      fetchState: async () => ({ ...state({ positions: [eth], openOrders: orders }), fetchedAt: clock.now }),
+      sender: async a => {
+        if (a.type === 'order') orders = [...orders, { oid: 1, coin: 'ETH', side: 'A', sz: 2.4, reduceOnly: true, isTrigger: true, triggerPx: 1643.3 }]
+        return { response: { data: { statuses: [{ resting: { oid: 1 } }] } } }
+      },
+    }
+    const svc = new Service(venue, () => clock.now)
+    const { intentId } = svc.prepare('lens', { kind: 'protect' })
+    clock.now += 1500
+    await svc.commit('lens', intentId)
+    const v = (await svc.view()).view!
+    expect(v.screen).toBe('check-covered')
+    expect(v.rows.some(r => /^since \d\d:\d\d · 1 stop placed · 0 filled$/.test(r.text))).toBe(true)
+  })
 })

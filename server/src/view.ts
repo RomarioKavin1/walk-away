@@ -33,6 +33,8 @@ export interface ViewOptions {
   /** No agent key: never offer a hold. */
   readOnly?: boolean
   since?: string
+  /** A stop filled since the last placement: the since line is brighter (the return card). */
+  sinceFilled?: boolean
 }
 
 const MAX_POSITION_ROWS = 3
@@ -113,7 +115,7 @@ export function checkView(a: Assessment, opts: ViewOptions = {}): View {
     return {
       screen: 'flat',
       header,
-      rows: pad([{ text: 'FLAT · nothing to cover', level: 2 }, { text: opts.since ?? '', level: 1 }, { text: 'double-tap exits', level: 1 }], 7),
+      rows: pad([{ text: 'FLAT · nothing to cover', level: 2 }, { text: opts.since ?? '', level: opts.sinceFilled ? 3 : 1 }, { text: 'double-tap exits', level: 1 }], 7),
     }
   }
 
@@ -128,8 +130,8 @@ export function checkView(a: Assessment, opts: ViewOptions = {}): View {
           { text: 'ALL COVERED · safe to walk away', level: 3 },
           ...posRows,
           { text: `Worst case to stops   ≈ ${money(-a.worstNow)}`, level: 2 },
-          // Brighter when something happened while away (the return card).
-          { text: opts.since ?? '', level: opts.since && !opts.since.endsWith('nothing changed') ? 2 : 1 },
+          // Brighter when a stop filled (the return card).
+          { text: opts.since ?? '', level: opts.sinceFilled ? 3 : 1 },
           { text: 'nothing to do · double-tap exits', level: 1 },
         ].slice(0, 7),
         7,

@@ -23,3 +23,4 @@
 - **Timers stall during a held press.** While an automated `long_press` is held, `setInterval` ticks stopped for about 1 s (906 → 1,896 ms) and resumed on release. The client therefore also completes a hold when `LONG_PRESS_RELEASE` arrives after ≥1.5 s. Check the bar animation on hardware.
 - **A tap can arrive with no event type.** It comes as `{"sysEvent":{"eventSource":1}}`, so treat a missing `eventType` as a tap (CLICK = 0 is omitted by protobuf).
 - **Font: `.` and `,` look nearly identical,** so prices have no thousands separators.
+- **Vite hot reload can wedge the simulator.** Editing the client while it runs triggered a reload, then about 1,200 bridge messages; timers and polling stopped for good, with the Tauri warning "app reloaded while Rust is running an asynchronous operation". Restart the simulator (`tools/smoke.sh`) after client edits; never edit during a recording.

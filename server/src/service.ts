@@ -76,7 +76,7 @@ export class Service {
   /** Stops Walk-Away itself placed: the only stops it may ever cancel (gate rule 7). Persisted. */
   private readonly ownStops: Set<number>
   readonly stopWatch: StopWatch
-  readonly since = new Since()
+  readonly since: Since
   private background: ReturnType<typeof setInterval> | null = null
 
   constructor(
@@ -91,6 +91,10 @@ export class Service {
       notifier.stopFilled(s)
     }, clock)
     this.ownStops = store.ownStops
+    this.since = new Since(store.since, () => {
+      store.since = this.since.snapshot
+      store.save()
+    })
     this.profitWatch = new ProfitWatch(store.lastPing, () => store.save())
   }
 
@@ -113,7 +117,6 @@ export class Service {
 
   /** Polls only while a lens is asking for views, so an idle server costs nothing. */
   private ensurePolling() {
-    this.since.seen(this.clock())
     this.lastViewRequest = this.clock()
     if (this.timer) return
     const loop = async () => {
@@ -193,7 +196,7 @@ export class Service {
   /** Uncovered risk first; then a pending CARD (if signing is possible); then CHECK. */
   private screenFor(s: VenueState, readOnly: boolean): View {
     const venue = this.venue.label ?? 'testnet'
-    const check = checkView(assess(s), { venue, readOnly, since: this.since.line(hhmm) })
+    const check = checkView(assess(s), { venue, readOnly, since: this.since.line(hhmm), sinceFilled: this.since.filled > 0 })
     if (check.screen === 'check-uncovered' || readOnly) return check
     const offer = this.pendingOffer(s)
     return offer ? cardView(offer, venue) : check
@@ -319,13 +322,17 @@ export class Service {
       this.rememberOwn(newOid)
       this.stopWatch.remember(newOid, coin, offer.entryStop.triggerPx)
     }
-    // Second step: cancel the replaced stops that are Walk-Away's own. A failure here is harmless (entry fires first).
-    const mine = offer.replacedOids.filter(o => this.ownStops.has(o))
-    let leftOver = offer.replacedOids.length - mine.length
+    // Second step: cancel the replaced stops that are Walk-Away's own and still resting (fresh orders; a stop that
+    // already fired is not "left over"). A failure here is harmless: the entry stop fires first.
+    const now = (await this.refresh(true)) ?? fresh
+    const resting = new Set(now.openOrders.map(o => o.oid))
+    const stillThere = offer.replacedOids.filter(o => resting.has(o))
+    const mine = stillThere.filter(o => this.ownStops.has(o))
+    let leftOver = stillThere.length - mine.length
     if (mine.length) {
       try {
         await this.gate.submit(ticket, { type: 'cancel', cancels: mine.map(o => ({ a: r.pos.asset, o })) }, {
-          state: fresh,
+          state: now,
           now: this.clock(),
           ownCancellable: this.ownStops,
         })

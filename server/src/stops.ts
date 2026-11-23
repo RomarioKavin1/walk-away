@@ -49,6 +49,10 @@ export function roundStopSafe(px: number, szDecimals: number, long: boolean): nu
   const tick = tickAt(px, szDecimals)
   if (long && r < px - 1e-12) r = roundPrice(r + tick, szDecimals)
   if (!long && r > px + 1e-12) r = roundPrice(r - tick, szDecimals)
+  // Last resort (e.g. non-integer prices >= 100,000, where 5 significant figures would round to tens):
+  // integers are always valid prices, so take the integer on the safe side (task-4 review S1).
+  if (long && r < px - 1e-12) r = Math.ceil(px)
+  if (!long && r > px + 1e-12) r = Math.floor(px)
   return r
 }
 
