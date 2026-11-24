@@ -117,6 +117,7 @@ cp .env.example .env        # fill HL_MASTER_ADDRESS, HL_AGENT_KEY, and optional
 npm test                    # 144 tests
 npm run spike:s1            # read-only dry run: shows your positions and the stop it would place
 npm run spike:s1 -- --send  # places one real reduce-only stop, reads it back, cancels it
+npm run demo:open -- BTC 500  # demo helper: opens a $500 testnet long with no stop (outside the gate; the app itself never opens positions)
 npm start                   # http://127.0.0.1:8787 (npm run dev = same with auto-restart)
 ```
 Without `HL_AGENT_KEY` the server runs **read-only**: it shows your real positions and never offers a hold.
@@ -173,11 +174,11 @@ Then run `cd app && npm run pack`. The server already answers CORS preflights. T
 - **Testnet only.** Thin testnet books can fill a stop-market past its trigger; the app says "≈" for that reason.
 - **Foreground-only.** The lens cannot be woken by the server, so Telegram is the wake-up channel. A glasses app cannot see phone notifications.
 - **Single-tenant.** One server per Hyperliquid account. Hyperliquid allows 10 users per IP on user WebSocket subscriptions, so a multi-user service would need more.
-- **Not yet tested on G2 hardware.** Everything has been verified in `evenhub-simulator` 0.9.5, against the dev fixture and a public testnet account read-only. The screenshots above are from the fixture, so the header reads `FIXTURE`. The signed testnet path is exercised by `npm run spike:s1 -- --send`. Simulator quirks are recorded in `docs/SPIKES.md`:
+- **Not yet tested on G2 hardware.** Everything has been verified in `evenhub-simulator` 0.9.5. The CHECK, hold and covered screenshots above are **live Hyperliquid testnet**: a real position protected by a real hold (see `docs/SPIKES.md`). The CARD and pairing screenshots come from the dev fixture, because a 1% move can't be forced on testnet. Simulator quirks are recorded in `docs/SPIKES.md`:
   - timers stall during a held press;
   - `.` and `,` look alike in the font, so prices have no thousands separators;
   - a hot reload wedges the simulator.
-- **Stop-filled matching** assumes a triggered stop's fills keep the stop's order id. Verify with `npm run spike:s1 -- --fire`, which closes the test position.
+- **Stop-filled matching** relies on a triggered stop's fills keeping the stop's order id. Verified on testnet: one stop closed in 3 fills, all with its oid (`docs/SPIKES.md`, S5).
 
 ## API feature requests (for Even Hub)
 
