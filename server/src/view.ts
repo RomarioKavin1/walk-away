@@ -41,8 +41,10 @@ const MAX_POSITION_ROWS = 3
 const LABEL_COLS = 14
 
 export function money(x: number): string {
-  const r = Math.round(Math.abs(x))
-  return `${x < 0 ? '-' : ''}$${r.toLocaleString('en-US')}`
+  const a = Math.abs(x)
+  // Under $10, show cents so a small but real amount never reads as "$0".
+  const body = a > 0.005 && a < 9.995 ? a.toFixed(2) : Math.round(a).toLocaleString('en-US')
+  return `${x < 0 && body !== '0' ? '-' : ''}$${body}`
 }
 
 /**
@@ -90,7 +92,9 @@ function positionRow(r: PositionRisk): Row {
   }
   const base = `${label(r)} stop ${price(r.stopPx!).padEnd(7)}`
   // "BE": these stops lose nothing vs entry (risk is still profit given back from now).
-  const be = r.pnlAtStops !== null && r.pnlAtStops >= -0.5
+  // Tolerance: rounding only (0.02% of notional, capped at $0.50), so a small position's real loss is never called BE.
+  const tol = Math.min(0.5, 0.0002 * Math.abs(r.pos.szi) * r.pos.entryPx)
+  const be = r.pnlAtStops !== null && r.pnlAtStops >= -tol
   const withBe = `${base} BE risk ${money(r.lossNow)}`
   return { text: be && withBe.length <= MAX_COLS ? withBe : `${base} risk ${money(r.lossNow)}`, level: 1 }
 }

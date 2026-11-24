@@ -121,8 +121,19 @@ describe('checkView', () => {
     lint(v)
     expect(v.rows[1]!.text).toMatch(/stop 1659\.9\s+BE risk \$91/)
   })
+  it('a small position with a stop just below entry is not BE (testnet 2026-11-25: 0.00169 BTC, stop 59037 < entry 59122)', () => {
+    const pos: Position = { ...btc, szi: 0.00169, entryPx: 59122, markPx: 59058, leverage: { type: 'cross', value: 20 } }
+    const st = state({ positions: [pos], openOrders: [{ oid: 9, coin: 'BTC', side: 'A', sz: 0.00169, reduceOnly: true, isTrigger: true, triggerPx: 59037 }] })
+    const v = checkView(assess(st))
+    lint(v)
+    expect(v.rows[1]!.text).not.toMatch(/BE/)
+    expect(v.rows[1]!.text).toMatch(/risk \$0\.04/)
+  })
   it('formats money', () => {
     expect(money(-1240.4)).toBe('-$1,240')
     expect(money(0)).toBe('$0')
+    expect(money(-0.14)).toBe('-$0.14')
+    expect(money(0.001)).toBe('$0')
+    expect(money(9.996)).toBe('$10')
   })
 })
