@@ -66,7 +66,9 @@ if (tgToken) {
   try {
     bot = await startGrammy(tgToken, () => router!)
   } catch (e) {
-    console.warn('[telegram] disabled:', (e as Error).message)
+    const err = e as Error & { error?: unknown }
+    const cause = err.error instanceof Error ? (err.error as Error & { cause?: unknown }).cause ?? err.error : err.error
+    console.warn('[telegram] disabled:', err.message, cause instanceof Error ? `(${cause.message})` : cause ?? '')
   }
 } else console.log('[telegram] off (no TELEGRAM_BOT_TOKEN)')
 const tenants = new Tenants(users, shared, bot)

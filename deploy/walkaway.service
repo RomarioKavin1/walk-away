@@ -11,7 +11,7 @@ EnvironmentFile=/etc/walkaway/env
 # Secrets stay out of env/argv (/proc/<pid>/environ): the server reads $CREDENTIALS_DIRECTORY/{master,telegram}.
 LoadCredential=master:/etc/walkaway/master.key
 LoadCredential=telegram:/etc/walkaway/telegram.token
-Environment=NODE_ENV=production NODE_OPTIONS=--max-old-space-size=256
+Environment=NODE_ENV=production NODE_OPTIONS="--max-old-space-size=256 --dns-result-order=ipv4first"
 StateDirectory=walkaway
 StateDirectoryMode=0700
 WorkingDirectory=/var/lib/walkaway
