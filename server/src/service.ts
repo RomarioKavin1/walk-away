@@ -25,7 +25,8 @@ export interface VenuePort {
 
 /** Polling cadence. Single-user defaults are the original ones; multi-user mode passes cheaper ones (plan B1). */
 export interface ServiceOptions {
-  tickMs?: number
+  /** A function lets multi-user mode stretch the tick as more lenses are open (review H2). */
+  tickMs?: number | (() => number)
   /** Refetch open orders (weight 20) every Nth tick. */
   ordersEvery?: number
   backgroundMs?: number
@@ -94,7 +95,8 @@ export class Service {
   private leftChecked = true
 
   private disposed = false
-  private readonly tickMs: number
+  private readonly tickMs: number | (() => number)
+  private lastFailedRefresh = 0
   private readonly ordersEvery: number
   private readonly backgroundMs: number
 
@@ -149,6 +151,11 @@ export class Service {
     void this.venue.unwatchFills?.().catch(() => {})
   }
 
+  /** A lens asked for a view in the last 30 s. */
+  get lensActive(): boolean {
+    return this.lastViewRequest > 0 && this.clock() - this.lastViewRequest < IDLE_STOP_MS
+  }
+
   get backgroundRunning(): boolean {
     return this.background !== null
   }
@@ -176,7 +183,8 @@ export class Service {
       }
       // Never race the commit's own refreshes (review N3).
       if (!this.committing) await this.refresh(this.tick++ % this.ordersEvery === 0)
-      this.timer = this.disposed ? null : setTimeout(loop, this.tickMs)
+      const tick = typeof this.tickMs === 'function' ? this.tickMs() : this.tickMs
+      this.timer = this.disposed ? null : setTimeout(loop, tick)
     }
     this.timer = setTimeout(loop, 0)
   }
@@ -195,6 +203,7 @@ export class Service {
       return s
     } catch (e) {
       if (seq > this.appliedSeq) this.lastError = shortError(e)
+      this.lastFailedRefresh = this.clock()
       return null
     }
   }
@@ -273,7 +282,8 @@ export class Service {
 
   async view(): Promise<ViewResponse> {
     this.ensurePolling()
-    if (!this.state) await this.refresh(true)
+    // Without data, fetch inline, but not again within 5 s of a failure: no 22-weight retry per request (review H2).
+    if (!this.state && this.clock() - this.lastFailedRefresh > 5_000) await this.refresh(true)
     const s = this.state
     const readOnly = !this.venue.canSign
     const pairing = this.notifier.pairing()

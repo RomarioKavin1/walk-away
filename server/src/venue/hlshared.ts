@@ -132,9 +132,12 @@ export class HlShared {
             },
           },
         )
+        // Unwatched while subscribing: release the slot instead of feeding a disposed tenant (review M8).
+        if (!this.fillUsers.has(key)) return void sub.unsubscribe().catch(() => {})
         this.fillUsers.set(key, sub)
         if (attempt > 0) console.log('[fills] resubscribed')
       } catch (err) {
+        if (!this.fillUsers.has(key)) return
         const delay = Math.min(60_000, 2_000 * 2 ** attempt)
         console.warn(`[fills] subscribe failed, retrying in ${delay / 1000}s:`, (err as Error).message)
         setTimeout(() => void subscribe(attempt + 1), delay)

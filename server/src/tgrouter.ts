@@ -55,15 +55,20 @@ export class TelegramRouter {
       this.startTokens.delete(key) // single use
       if (t && t.expires >= this.clock() && userId !== undefined) {
         const target = this.linkFor(t.address)
+        const other = this.ownerOf(chatId)
+        if (other && other[0] !== t.address) {
+          // Never move a chat away from another account on one tap: someone could send you their link (review M7).
+          await this.io
+            .send(chatId, `This chat is already linked to Walk-Away account ${other[0].slice(0, 6)}…${other[0].slice(-4)}. Send /unpair here first, then press the link again.`)
+            .catch(() => {})
+          return
+        }
         if (target) {
-          // Last pairing wins: this chat leaves any other account first.
-          for (const [address, link] of this.links()) {
-            if (address !== t.address && link.pairedChat === chatId) link.unpair('This chat is now linked to another Walk-Away account.')
-          }
-          await target.pairWith(chatId, userId)
+          await target.pairWith(chatId, userId, t.address)
           return
         }
       }
+      if (this.throttled(chatId)) return
       await this.io.send(chatId, `That link has expired. Open ${this.website} and press "Link Telegram" again.`).catch(() => {})
       return
     }
@@ -73,11 +78,17 @@ export class TelegramRouter {
       return
     }
     // Strangers: one static pointer, at most every 10 minutes per chat (no amplification).
+    if (this.throttled(chatId)) return
+    await this.io.send(chatId, `This is the Walk-Away bot. Set up at ${this.website}, then press "Link Telegram" there.`).catch(() => {})
+  }
+
+  /** True if this chat already got a static reply in the last 10 minutes (then stay silent). */
+  private throttled(chatId: number): boolean {
     const last = this.strangerLastReply.get(chatId)
-    if (last !== undefined && this.clock() - last < STRANGER_REPLY_EVERY_MS) return
+    if (last !== undefined && this.clock() - last < STRANGER_REPLY_EVERY_MS) return true
     this.strangerLastReply.set(chatId, this.clock())
     if (this.strangerLastReply.size > 10_000) this.strangerLastReply.clear()
-    await this.io.send(chatId, `This is the Walk-Away bot. Set up at ${this.website}, then press "Link Telegram" there.`).catch(() => {})
+    return false
   }
 
   async onCallback(chatId: number, data: string, userId: number): Promise<string> {
@@ -104,11 +115,19 @@ export async function startGrammy(
     },
   }
   const h = () => (typeof handlers === 'function' ? handlers() : handlers)
-  bot.on('callback_query:data', async ctx => {
-    const toast = ctx.chat ? await h().onCallback(ctx.chat.id, ctx.callbackQuery.data, ctx.from.id) : ''
-    await ctx.answerCallbackQuery(toast ? { text: toast } : undefined).catch(() => {})
+  // Handlers return at once: grammY processes updates one by one, and a Confirm that places stops (or a retried
+  // send) must not delay other users' updates past their 30 s windows (review M7).
+  bot.on('callback_query:data', ctx => {
+    void (async () => {
+      const toast = ctx.chat ? await h().onCallback(ctx.chat.id, ctx.callbackQuery.data, ctx.from.id) : ''
+      await ctx.answerCallbackQuery(toast ? { text: toast } : undefined).catch(() => {})
+    })().catch(e => console.warn('[telegram] callback failed:', (e as Error).message))
   })
-  bot.on('message:text', ctx => h().onMessage(ctx.chat.id, ctx.message.text, ctx.chat.type === 'private', ctx.from?.id))
+  bot.on('message:text', ctx => {
+    void h()
+      .onMessage(ctx.chat.id, ctx.message.text, ctx.chat.type === 'private', ctx.from?.id)
+      .catch(e => console.warn('[telegram] message failed:', (e as Error).message))
+  })
   bot.catch(e => console.warn('[telegram]', e.message))
   const poll = () =>
     bot.start({ drop_pending_updates: false }).catch(e => {

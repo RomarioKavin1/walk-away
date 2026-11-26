@@ -7,7 +7,7 @@ import type { GateAction, OpenOrder, Position, VenueState } from '../types.ts'
 
 export class FixtureVenue {
   readonly canSign = true
-  readonly label = 'FIXTURE'
+  readonly label: string
   private oid = 1000
   private positions: Position[] = [
     { coin: 'ETH', asset: 4, szi: 2.4, entryPx: 1690, markPx: 1676.8, liquidationPx: 1572.8, szDecimals: 4, marginUsed: 402, leverage: { type: 'cross', value: 10 } },
@@ -45,7 +45,12 @@ export class FixtureVenue {
     return true
   }
 
-  constructor(private readonly delayMs = Number(process.env.FIXTURE_DELAY_MS ?? 300)) {}
+  constructor(
+    private readonly delayMs = Number(process.env.FIXTURE_DELAY_MS ?? 300),
+    label = 'FIXTURE',
+  ) {
+    this.label = label
+  }
 
   private wait = () => new Promise(r => setTimeout(r, this.delayMs))
 

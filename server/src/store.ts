@@ -1,8 +1,9 @@
 // Small persistent state that must survive a restart (review S5/S2 of task 3):
 // which stops Walk-Away placed (the only ones it may cancel) and when each coin was last pinged.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { writeAtomic } from './users.ts'
 
 import type { SinceData } from './since.ts'
 
@@ -17,7 +18,11 @@ export class Store {
   readonly lastPing: Map<string, number>
   since: SinceData
 
-  constructor(private readonly file: string | null) {
+  /** `createDir: false` (multi-user): never recreate a user's directory after Disconnect deleted it (review LOW). */
+  constructor(
+    private readonly file: string | null,
+    private readonly createDir = true,
+  ) {
     let d: Data = { ownStops: [], lastPing: {}, since: { last: null, fills: [] } }
     if (file) {
       try {
@@ -35,7 +40,8 @@ export class Store {
     if (!this.file) return
     // Keep the newest 500 own stops; older ones have long since filled or been cancelled.
     const own = [...this.ownStops].slice(-500)
-    mkdirSync(dirname(this.file), { recursive: true })
-    writeFileSync(this.file, JSON.stringify({ ownStops: own, lastPing: Object.fromEntries(this.lastPing), since: this.since }), { mode: 0o600 })
+    if (this.createDir) mkdirSync(dirname(this.file), { recursive: true })
+    else if (!existsSync(dirname(this.file))) return
+    writeAtomic(this.file, JSON.stringify({ ownStops: own, lastPing: Object.fromEntries(this.lastPing), since: this.since }))
   }
 }

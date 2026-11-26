@@ -47,7 +47,7 @@ const ADDRESS = /^0x[0-9a-f]{40}$/
 
 export function normAddress(a: string): string {
   const x = a.toLowerCase()
-  if (!ADDRESS.test(x)) throw new Error('bad address')
+  if (!ADDRESS.test(x)) throw Object.assign(new Error('bad address'), { statusCode: 400 })
   return x
 }
 
@@ -66,7 +66,7 @@ export function encryptKey(master: Buffer, address: string, pk: Hex): Enc {
 }
 
 export function decryptKey(master: Buffer, address: string, e: Enc): Hex {
-  const d = createDecipheriv('aes-256-gcm', master, Buffer.from(e.iv, 'base64'))
+  const d = createDecipheriv('aes-256-gcm', master, Buffer.from(e.iv, 'base64'), { authTagLength: 16 })
   d.setAAD(Buffer.from(normAddress(address)))
   d.setAuthTag(Buffer.from(e.tag, 'base64'))
   const pk = Buffer.concat([d.update(Buffer.from(e.ct, 'base64')), d.final()])
@@ -81,6 +81,7 @@ export function writeAtomic(file: string, data: string): void {
 }
 
 const LAST_SEEN_SAVE_MS = 10 * 60 * 1000
+export const MAX_DEVICES = 3
 
 export class UserStore {
   private users = new Map<string, UserRec>()
@@ -117,9 +118,10 @@ export class UserStore {
     return [...this.users.values()]
   }
 
-  /** Users holding an approved agent (what the capacity cap counts). */
+  /** Users holding an approved, unexpired agent (what the capacity cap counts; review H4). */
   activeCount(): number {
-    return this.all().filter(u => u.agent?.status === 'active').length
+    const now = this.clock()
+    return this.all().filter(u => u.agent?.status === 'active' && u.agent.validUntil > now).length
   }
 
   getOrCreate(address: string): UserRec {
@@ -170,9 +172,10 @@ export class UserStore {
 
   // ---- devices (glasses)
 
-  /** Returns the raw token ONCE; only its hash is stored. */
+  /** Returns the raw token ONCE; only its hash is stored. At most MAX_DEVICES per account (review H2). */
   addDevice(address: string, name: string): { id: string; token: string } {
     const u = this.getOrCreate(address)
+    if (u.devices.length >= MAX_DEVICES) throw Object.assign(new Error(`at most ${MAX_DEVICES} glasses per account · remove one on the dashboard first`), { statusCode: 409 })
     const token = randomToken()
     const id = randomBytes(6).toString('hex')
     const rec: DeviceRec = { id, name: name.slice(0, 40) || 'Even G2', tokenHash: sha256(token), createdAt: this.clock(), lastSeen: this.clock() }

@@ -76,14 +76,18 @@ interface PendingDevice {
   /** Set when a signed-in user confirmed this code. The raw device token is handed to the lens ONCE. */
   token?: string
   address?: string
+  deviceId?: string
 }
 
 export class Auth {
   private nonces = new Map<string, PendingNonce>()
   private sessions = new Map<string, Session>()
-  private devices = new Map<string, PendingDevice>() // by code
-  private wrongBySession = new Map<string, number>()
+  private devices = new Map<string, PendingDevice>() // by code, insertion-ordered (oldest first)
+  /** Wrong code entries per ACCOUNT in the last 10 min (signing in again doesn't reset it: review M1). */
+  private wrongByAddress = new Map<string, number[]>()
   private wrongGlobal: number[] = []
+  /** Called for a confirmed code the lens never collected, so the account isn't left with a dead device (M2). */
+  onOrphan: (address: string, deviceId: string) => void = () => {}
 
   constructor(
     private readonly siwe: SiweParams,
@@ -108,7 +112,7 @@ export class Auth {
     const a = normAddress(address)
     if (!Number.isInteger(chainId) || chainId <= 0) throw new AuthError(400, 'bad chain id')
     if (this.nonces.size >= MAX_PENDING_NONCES) this.sweep()
-    if (this.nonces.size >= MAX_PENDING_NONCES) throw new AuthError(429, 'busy · try again in a minute')
+    if (this.nonces.size >= MAX_PENDING_NONCES) this.nonces.delete(this.nonces.keys().next().value!) // evict oldest (M6)
     const nonce = randomBytes(12).toString('hex')
     const now = this.clock()
     const message = [
@@ -141,6 +145,8 @@ export class Auth {
     if (!ok) throw new AuthError(401, 'signature does not match this wallet')
     const token = randomToken()
     const s = { address: p.address, expires: this.clock() + SESSION_TTL_MS }
+    const now = this.clock()
+    for (const [h, x] of this.sessions) if (x.expires < now) this.sessions.delete(h) // sweep (M5)
     this.sessions.set(sha256(token), s)
     this.persist()
     return { token, address: s.address, expires: s.expires }
@@ -154,8 +160,7 @@ export class Auth {
   }
 
   signOut(token: string): void {
-    this.sessions.delete(sha256(token))
-    this.persist()
+    if (this.sessions.delete(sha256(token))) this.persist() // no disk write for unknown tokens (M5)
   }
 
   /** Every session of an address (Disconnect). */
@@ -173,7 +178,11 @@ export class Auth {
   private sweep() {
     const now = this.clock()
     for (const [k, v] of this.nonces) if (v.expires < now) this.nonces.delete(k)
-    for (const [k, v] of this.devices) if (v.expires < now) this.devices.delete(k)
+    for (const [k, v] of this.devices) {
+      if (v.expires >= now) continue
+      this.devices.delete(k)
+      if (v.token && v.address && v.deviceId) this.onOrphan(v.address, v.deviceId)
+    }
   }
 
   // ---------------------------------------------------------------- glasses (device-code flow)
@@ -181,7 +190,14 @@ export class Auth {
   /** The lens asks for a code to show. The poll secret stays on the lens; the code is what the user types. */
   startDevice(): { code: string; pollSecret: string; expiresIn: number } {
     this.sweep()
-    if (this.devices.size >= MAX_PENDING_CODES) throw new AuthError(429, 'busy · try again in a minute')
+    if (this.devices.size >= MAX_PENDING_CODES) {
+      // Evict the oldest UNCONFIRMED code instead of refusing everyone (review M6).
+      for (const [k, v] of this.devices) if (!v.token) {
+        this.devices.delete(k)
+        break
+      }
+      if (this.devices.size >= MAX_PENDING_CODES) throw new AuthError(429, 'busy · try again in a minute')
+    }
     let code = newDeviceCode()
     while (this.devices.has(code)) code = newDeviceCode()
     const pollSecret = randomToken()
@@ -211,23 +227,25 @@ export class Auth {
    * A signed-in user confirms a code shown on THEIR glasses. Wrong codes are capped per session and server-wide
    * (review M1). `issue` creates the device record and returns its raw token.
    */
-  confirmDevice(sessionToken: string, address: string, code: string, issue: () => { id: string; token: string }): { id: string } {
-    const sh = sha256(sessionToken)
+  confirmDevice(_sessionToken: string, address: string, code: string, issue: () => { id: string; token: string }): { id: string } {
     const now = this.clock()
     this.wrongGlobal = this.wrongGlobal.filter(t => now - t < WRONG_WINDOW_MS)
-    if ((this.wrongBySession.get(sh) ?? 0) >= WRONG_PER_SESSION || this.wrongGlobal.length >= WRONG_GLOBAL) {
-      throw new AuthError(429, 'too many wrong codes · try again later')
-    }
+    const mine = (this.wrongByAddress.get(address) ?? []).filter(t => now - t < WRONG_WINDOW_MS)
+    this.wrongByAddress.set(address, mine)
+    if (mine.length >= WRONG_PER_SESSION) throw new AuthError(429, 'too many wrong codes · try again in 10 minutes')
     const d = this.devices.get(normCode(code))
     if (!d || d.expires < now || d.token) {
-      this.wrongBySession.set(sh, (this.wrongBySession.get(sh) ?? 0) + 1)
+      // The global cap only blocks GUESSING; a correct code from a clean account still works (review M1).
+      if (this.wrongGlobal.length >= WRONG_GLOBAL) throw new AuthError(429, 'too many wrong codes right now · try again shortly')
+      mine.push(now)
       this.wrongGlobal.push(now)
       throw new AuthError(404, 'no glasses are showing that code right now')
     }
     const dev = issue()
     d.token = dev.token
     d.address = address
-    d.expires = now + 60_000 // the lens collects it on its next poll
+    d.deviceId = dev.id
+    // Keep the code's own expiry: the lens may be backgrounded while the user types on a phone (review M2).
     return { id: dev.id }
   }
 }

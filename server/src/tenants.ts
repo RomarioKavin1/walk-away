@@ -12,7 +12,15 @@ import { nullNotifier, TelegramLink } from './telegram.ts'
 import type { BotIO } from './tgrouter.ts'
 import type { UserStore } from './users.ts'
 
-/** Lens open: positions every 2 s (weight 2), orders every 10 s (weight 20) ≈ 180 weight/min per lens. */
+/**
+ * Lens open: positions every tick (weight 2), orders every 5th tick (weight 20) = 360/tick_s weight per minute.
+ * With L open lenses the tick stretches to max(2 s, 0.6·L s), so all lenses together stay ≤ ~600/min of the
+ * 1,000 budget, leaving room for commits' refetches and background (review H2).
+ */
+export const LENS_BUDGET_PER_MIN = 600
+export function tickFor(openLenses: number): number {
+  return Math.max(2_000, Math.ceil((360 * Math.max(1, openLenses)) / LENS_BUDGET_PER_MIN) * 1_000)
+}
 export const MULTI_CADENCE: ServiceOptions = { tickMs: 2_000, ordersEvery: 5, backgroundMs: 60_000 }
 
 export interface Tenant {
@@ -37,6 +45,17 @@ export class Tenants {
 
   /** The tenant of an account with an active, unexpired agent; built on first use. Null otherwise. */
   get(address: string): Tenant | null {
+    try {
+      return this.build(address)
+    } catch (e) {
+      // One unreadable record (wrong master key, corrupt file) must not take the server down (review M4).
+      console.warn(`[tenants] ${address} unavailable:`, (e as Error).message)
+      this.drop(address)
+      return null
+    }
+  }
+
+  private build(address: string): Tenant | null {
     const u = this.users.get(address)
     const agent = u?.agent
     if (!u || !agent || agent.status !== 'active' || agent.validUntil <= this.clock()) {
@@ -53,7 +72,10 @@ export class Tenants {
     const tg = this.bot
       ? new TelegramLink(this.bot.send, `@${this.bot.username}`, join(dir, 'telegram.json'), 'testnet', null, 1_000, this.bot.extras, this.clock, false)
       : null
-    const svc = new Service(venue, this.clock, tg ?? nullNotifier, new Store(join(dir, 'state.json')), this.cadence)
+    // Two accounts must never share one chat (a stale telegram.json after re-authorizing): the newcomer yields (M7).
+    if (tg?.pairedChat != null && [...this.links()].some(([, l]) => l.pairedChat === tg.pairedChat)) tg.unpair()
+    const cadence = { ...this.cadence, tickMs: () => tickFor(this.openLenses()) }
+    const svc = new Service(venue, this.clock, tg ?? nullNotifier, new Store(join(dir, 'state.json'), false), cadence)
     const t: Tenant = { address: u.address, agentAddress: agent.address, venue, svc, tg }
     this.map.set(u.address, t)
     this.syncOne(t)
@@ -98,6 +120,13 @@ export class Tenants {
   stop(): void {
     if (this.syncTimer) clearInterval(this.syncTimer)
     for (const a of [...this.map.keys()]) this.drop(a)
+  }
+
+  /** Lenses that asked for a view in the last 30 s, across all accounts. */
+  openLenses(): number {
+    let n = 0
+    for (const t of this.map.values()) if (t.svc.lensActive) n++
+    return n
   }
 
   get size(): number {

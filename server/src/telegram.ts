@@ -4,11 +4,12 @@
 // which runs the normal protect flow through the gate.
 
 import { randomBytes, randomInt } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { StopFilled } from './fills.ts'
 import type { EntryOffer } from './profit.ts'
 import { money, price } from './view.ts'
+import { writeAtomic } from './users.ts'
 
 /** What is still at risk after a hold, from the post-commit snapshot. */
 export interface AfterHold {
@@ -125,11 +126,12 @@ export class TelegramLink implements Notifier {
   }
 
   /** Multi-user pairing from a one-time website link: this chat and this Telegram user become the owner. */
-  async pairWith(chatId: number, userId: number): Promise<void> {
+  async pairWith(chatId: number, userId: number, account = ''): Promise<void> {
     this.ask = null
     this.stored = { chatId, code: this.stored.code, ownerId: userId }
     this.save()
-    await this.deliver(chatId, `Linked to Walk-Away (${this.venueLabel}). I'll message you when stops are placed or filled, and if you leave positions without a stop.`)
+    const who = account ? ` account ${account.slice(0, 6)}…${account.slice(-4)}` : ''
+    await this.deliver(chatId, `Linked to Walk-Away${who} (${this.venueLabel}). I'll message you when stops are placed or filled, and if you leave positions without a stop. Send /unpair to disconnect.`)
   }
 
   /** Website "Unlink Telegram", or another account took this chat. */
@@ -159,7 +161,7 @@ export class TelegramLink implements Notifier {
   private save() {
     if (!this.file) return
     mkdirSync(dirname(this.file), { recursive: true })
-    writeFileSync(this.file, JSON.stringify(this.stored), { mode: 0o600 })
+    writeAtomic(this.file, JSON.stringify(this.stored))
   }
 
   private reset() {

@@ -128,7 +128,7 @@ export class Hyperliquid {
   /** The only function holding the agent key. Only reachable through Gate.submit. */
   readonly sender: Sender = async (action: GateAction) => {
     if (!this.exchange) throw new Error('read-only mode: no agent key configured')
-    await this.shared.limit(1)
+    // No budget wait here: sends are rare (gate rate limit), weight 1, and must never queue behind reads (review H1).
     if (action.type === 'order') return this.exchange.order({ orders: action.orders, grouping: action.grouping })
     if (action.type === 'cancel') return this.exchange.cancel({ cancels: action.cancels })
     throw new Error('unreachable: gate allows only order and cancel')

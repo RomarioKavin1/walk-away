@@ -6,7 +6,10 @@ Wants=network-online.target
 ConditionPathExists=/etc/walkaway/cloudflared.token
 
 [Service]
-ExecStart=/usr/bin/cloudflared --no-autoupdate tunnel run --token-file /etc/walkaway/cloudflared.token
+# Unprivileged throwaway user; the token arrives as a credential (review M9).
+DynamicUser=yes
+LoadCredential=tunnel:/etc/walkaway/cloudflared.token
+ExecStart=/bin/sh -c 'exec /usr/bin/cloudflared --no-autoupdate tunnel run --token-file "$CREDENTIALS_DIRECTORY/tunnel"'
 Restart=always
 RestartSec=5
 MemoryMax=120M

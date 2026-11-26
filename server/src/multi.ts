@@ -18,7 +18,7 @@ import { Store } from './store.ts'
 import { Tenants } from './tenants.ts'
 import { startGrammy, TelegramRouter, type BotIO } from './tgrouter.ts'
 import { parseMasterKey, UserStore } from './users.ts'
-import { HlShared } from './venue/hlshared.ts'
+import { HlShared, TokenBucket } from './venue/hlshared.ts'
 import { linkView, setupView } from './view.ts'
 import { FixtureVenue } from './venue/fixture.ts'
 
@@ -28,9 +28,14 @@ const fail = (msg: string): never => {
   process.exit(1)
 }
 
+process.on('unhandledRejection', e => console.warn('[unhandled]', (e as Error)?.message ?? e))
+
+// The master key comes from systemd LoadCredential (not the environment, which /proc exposes: review M9),
+// or WALKAWAY_MASTER_KEY in dev.
 let master: Buffer
 try {
-  master = parseMasterKey(env.WALKAWAY_MASTER_KEY)
+  const fromCred = env.CREDENTIALS_DIRECTORY ? await readFile(`${env.CREDENTIALS_DIRECTORY}/master`, 'utf8').catch(() => '') : ''
+  master = parseMasterKey(fromCred.trim() || env.WALKAWAY_MASTER_KEY)
 } catch (e) {
   fail((e as Error).message)
 }
@@ -47,6 +52,7 @@ const shared = new HlShared(env.HL_API_URL ?? TESTNET_API)
 await shared.loadMeta().catch(e => console.warn('[boot] meta not loaded yet, will retry:', (e as Error).message))
 const users = new UserStore(DATA, master!)
 const auth = new Auth({ domain: SITE_HOST, uri: SITE }, `${DATA}/sessions.json`)
+auth.onOrphan = (address, id) => void users.removeDevice(address, id)
 const io = hlAgentIo(shared)
 const agents = new AgentFlow(users, io.post, io.extraAgents, MAX_USERS)
 
@@ -68,19 +74,34 @@ if (bot) router = new TelegramRouter(bot, () => tenants.links(), a => tenants.li
 tenants.start()
 
 // ------------------------------------------------------------------ demo (fixture, per visitor, in memory)
-const demos = new Map<string, { svc: Service; expires: number }>()
+const demos = new Map<string, { svc: Service; venue: FixtureVenue; expires: number; ip: string }>()
 const DEMO_TTL_MS = 15 * 60 * 1000
+const DEMO_MAX = 200
+const DEMO_PER_IP = 3
+let demoIp = ''
 function demoFor(id: string): Service {
+  return demoEntry(id).svc
+}
+function demoEntry(id: string) {
   const now = Date.now()
   for (const [k, d] of demos) if (d.expires < now) (d.svc.dispose(), demos.delete(k))
   let d = demos.get(id)
   if (!d) {
-    if (demos.size >= 50) throw new AuthError(429, 'demo is busy · try again in a minute')
-    d = { svc: new Service(new FixtureVenue(150), Date.now, undefined, new Store(null)), expires: now + DEMO_TTL_MS }
-    demos.set(id, d)
+    // Per visitor: at most 3 demos per IP, oldest replaced; globally the least recently used goes (review H3).
+    const mine = [...demos].filter(([, x]) => x.ip === demoIp)
+    if (mine.length >= DEMO_PER_IP) evictDemo(mine[0]![0])
+    if (demos.size >= DEMO_MAX) evictDemo(demos.keys().next().value!)
+    const venue = new FixtureVenue(150, 'demo')
+    d = { svc: new Service(venue, Date.now, undefined, new Store(null)), venue, expires: now + DEMO_TTL_MS, ip: demoIp }
   }
+  demos.delete(id)
+  demos.set(id, d) // re-insert: Map order = least recently used first
   d.expires = now + DEMO_TTL_MS
-  return d.svc
+  return d
+}
+function evictDemo(id: string) {
+  demos.get(id)?.svc.dispose()
+  demos.delete(id)
 }
 
 // ------------------------------------------------------------------ http
@@ -92,7 +113,9 @@ function clientIp(req: FastifyRequest): string {
   const remote = req.socket.remoteAddress ?? ''
   const loop = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1'
   const cf = req.headers['cf-connecting-ip']
-  return loop && typeof cf === 'string' && cf ? cf : remote
+  const ip = loop && typeof cf === 'string' && cf ? cf : remote
+  // IPv6 users get a whole /64: key limits on it, not on one address (review M6).
+  return ip.includes(':') ? ip.split(':').slice(0, 4).join(':') + '::/64' : ip
 }
 const bearer = (req: FastifyRequest) => {
   const h = req.headers.authorization
@@ -130,7 +153,12 @@ app.setErrorHandler((err, _req, reply) => {
 
 const str = (v: unknown, max = 600) => (typeof v === 'string' && v.length <= max ? v : '')
 
-app.get('/healthz', async () => ({
+app.get('/healthz', async req => {
+  // Details only on the box itself (no Cloudflare header); the public sees ok (review LOW).
+  if (req.headers['cf-connecting-ip']) return { ok: true }
+  return healthDetails()
+})
+const healthDetails = () => ({
   ok: true,
   users: users.activeCount(),
   maxUsers: MAX_USERS,
@@ -138,7 +166,9 @@ app.get('/healthz', async () => ({
   wsUsers: shared.wsUsers,
   budget: Math.round(shared.bucket.available),
   telegram: bot ? `@${bot.username}` : null,
-}))
+  openLenses: tenants.openLenses(),
+  demos: demos.size,
+})
 
 // ---- website: sign-in
 app.post<{ Body: { address?: string; chainId?: number } }>('/auth/challenge', async req => {
@@ -150,6 +180,7 @@ app.post<{ Body: { message?: string; signature?: string } }>('/auth/verify', asy
   return auth.verify(str(req.body?.message, 2000), str(req.body?.signature, 200))
 })
 app.post('/auth/signout', async req => {
+  limit(`auth:${clientIp(req)}`, 20)
   const t = bearer(req)
   if (t) auth.signOut(t)
   return { ok: true }
@@ -163,13 +194,19 @@ function web(req: FastifyRequest): { address: string; token: string } {
   return { address, token: token! }
 }
 
-const accountCache = new Map<string, { at: number; v: { exists: boolean; accountValue: number; positions: number } }>()
-async function accountOf(address: string) {
+// Website reads have their OWN small budget, so page loads can never starve the lenses' reads (review H1).
+const webBucket = new TokenBucket(120, 2_000)
+type Account = { exists: boolean; accountValue: number; positions: number }
+const accountCache = new Map<string, { at: number; v: Promise<Account | null> }>()
+function accountOf(address: string): Promise<Account | null> {
   const c = accountCache.get(address)
-  if (c && Date.now() - c.at < 15_000) return c.v
-  await shared.limit(2)
-  const ch = await shared.info.clearinghouseState({ user: address as `0x${string}` })
-  const v = { exists: true, accountValue: Number(ch.marginSummary.accountValue), positions: ch.assetPositions.filter(p => Number(p.position.szi) !== 0).length }
+  if (c && Date.now() - c.at < 15_000) return c.v // single-flight + 15 s cache (errors cached too)
+  if (accountCache.size > 2_000) accountCache.clear()
+  const v = (async () => {
+    await webBucket.take(2)
+    const ch = await shared.info.clearinghouseState({ user: address as `0x${string}` })
+    return { exists: true, accountValue: Number(ch.marginSummary.accountValue), positions: ch.assetPositions.filter(p => Number(p.position.szi) !== 0).length }
+  })().catch(() => null)
   accountCache.set(address, { at: Date.now(), v })
   return v
 }
@@ -181,7 +218,7 @@ app.get('/me', async req => {
   const tg = t?.tg
   return {
     address,
-    account: await accountOf(address).catch(() => null),
+    account: await accountOf(address),
     agent: u?.agent?.status === 'active' ? { address: u.agent.address, validUntil: u.agent.validUntil } : null,
     devices: (u?.devices ?? []).map(d => ({ id: d.id, name: d.name, createdAt: d.createdAt, lastSeen: d.lastSeen })),
     telegram: { available: !!bot, bot: bot ? `@${bot.username}` : null, linked: !!tg?.pairedChat },
@@ -264,7 +301,7 @@ function lens(req: FastifyRequest, reply: FastifyReply) {
     return null
   }
   limit(`lens:${hit.device.id}`, 150)
-  return { address: hit.user.address, device: hit.device.id, t: tenants.get(hit.user.address) }
+  return { address: hit.user.address, device: 'lens', t: tenants.get(hit.user.address) }
 }
 const notReady = () => ({
   serverNow: Date.now(),
@@ -311,7 +348,8 @@ app.post<{ Body: { coin?: string } }>('/api/dismiss', async (req, reply) => {
 const demoId = (req: FastifyRequest) => {
   const id = req.headers['x-demo']
   if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{16,64}$/.test(id)) throw new AuthError(400, 'missing demo id')
-  limit(`demo:${clientIp(req)}`, 240)
+  demoIp = clientIp(req)
+  limit(`demo:${demoIp}`, 240)
   return id
 }
 app.get('/demo/view', async req => demoFor(demoId(req)).view())
@@ -326,6 +364,12 @@ app.post<{ Body: { intentId?: string } }>('/demo/commit', async req => demoFor(d
 app.post<{ Body: { intentId?: string } }>('/demo/abort', async req => {
   demoFor(demoId(req)).abort(str(req.body?.intentId, 100))
   return { ok: true }
+})
+// Demo only: nudge a fixture price (±5% max) so visitors can see the "lock in profit" card.
+app.post<{ Body: { coin?: string; pct?: number } }>('/demo/move', async req => {
+  const d = demoEntry(demoId(req))
+  const pct = Math.max(-0.05, Math.min(0.05, Number(req.body?.pct) || 0))
+  return { ok: d.venue.shiftMark(str(req.body?.coin, 10), pct) }
 })
 app.post<{ Body: { coin?: string } }>('/demo/dismiss', async req => {
   demoFor(demoId(req)).dismiss(str(req.body?.coin, 20))

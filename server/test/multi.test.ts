@@ -122,6 +122,42 @@ describe('auth: glasses device-code flow', () => {
   })
 })
 
+describe('review fixes', () => {
+  it('wrong-code count follows the account, not the session; a correct code survives a tripped global cap', () => {
+    const auth = new Auth(SITE)
+    const { code } = auth.startDevice()
+    for (let i = 0; i < 5; i++) expect(() => auth.confirmDevice(`s${i}`, '0xabc', 'ZZZZZZ', () => ({ id: 'x', token: 'x' }))).toThrow(/no glasses/)
+    expect(() => auth.confirmDevice('fresh-session', '0xabc', code, () => ({ id: 'x', token: 'x' }))).toThrow(/too many/)
+    const auth2 = new Auth(SITE)
+    const good = auth2.startDevice().code
+    for (let i = 0; i < 100; i++) expect(() => auth2.confirmDevice('s', `0x${i}`, 'ZZZZZZ', () => ({ id: 'x', token: 'x' }))).toThrow()
+    expect(() => auth2.confirmDevice('s', '0xclean', 'ZZZZZZ', () => ({ id: 'x', token: 'x' }))).toThrow(/right now/)
+    expect(auth2.confirmDevice('s', '0xclean', good, () => ({ id: 'ok', token: 't' }))).toEqual({ id: 'ok' })
+  })
+  it('a confirmed code the lens never collects removes the device again (M2)', () => {
+    let now = 0
+    const auth = new Auth(SITE, null, () => now)
+    const orphans: string[] = []
+    auth.onOrphan = (_a, id) => void orphans.push(id)
+    const { code } = auth.startDevice()
+    auth.confirmDevice('s', '0xabc', code, () => ({ id: 'dev1', token: 't' }))
+    now = 11 * 60 * 1000
+    auth.startDevice() // sweeps
+    expect(orphans).toEqual(['dev1'])
+  })
+  it('at most 3 glasses per account', () => {
+    const s = new UserStore(tmp(), MASTER)
+    const a = wallet().address
+    for (let i = 0; i < 3; i++) s.addDevice(a, `g${i}`)
+    expect(() => s.addDevice(a, 'g4')).toThrow(/at most 3/)
+  })
+  it('polling stretches with open lenses so the budget holds (H2)', async () => {
+    const { tickFor } = await import('../src/tenants.ts')
+    expect(tickFor(1)).toBe(2_000)
+    for (const n of [1, 3, 6, 10]) expect((n * 360) / (tickFor(n) / 1000)).toBeLessThanOrEqual(600)
+  })
+})
+
 describe('agent: one-signature authorization', () => {
   const setup = (max = 10, post = vi.fn(async (_b: unknown): Promise<{ status: string; response?: unknown }> => ({ status: 'ok' }))) => {
     const users = new UserStore(tmp(), MASTER)
@@ -131,7 +167,7 @@ describe('agent: one-signature authorization', () => {
       const r = await post(b)
       listed.push((b as { action: { agentAddress: string } }).action.agentAddress)
       return r
-    }, extra, max)
+    }, extra, max, Date.now, 1)
     return { users, flow, post, setListed: (l: string[]) => (listed = l) }
   }
   it('Testnet is server-built; signer checked; key activated after HL lists it', async () => {
@@ -166,6 +202,18 @@ describe('agent: one-signature authorization', () => {
     const p = flow.prepare(a, 1)
     await expect(flow.approve(a, await w.signTypedData(p.typedData as never))).rejects.toThrow(/Hyperliquid said: User has not deposited/)
     expect(users.agentKey(a)).toBeNull()
+  })
+  it('re-checks capacity at approve time and normalizes v (H4, M3)', async () => {
+    const { flow, post } = setup(1)
+    const w1 = wallet()
+    const w2 = wallet()
+    const a1 = w1.address.toLowerCase()
+    const a2 = w2.address.toLowerCase()
+    const p1 = flow.prepare(a1, 1)
+    const p2 = flow.prepare(a2, 1) // both prepared while 0/1 used
+    await flow.approve(a1, await w1.signTypedData(p1.typedData as never))
+    await expect(flow.approve(a2, await w2.signTypedData(p2.typedData as never))).rejects.toThrow(/full/)
+    expect(post).toHaveBeenCalledTimes(1)
   })
   it('enforces the beta capacity for new accounts only', async () => {
     const { flow } = setup(1)
@@ -210,11 +258,15 @@ describe('telegram router (one bot, many accounts)', () => {
     await r.onMessage(600, `/start ${token}`, true, 88) // single use
     expect(linkFor('0xa').pairedChat).toBe(500)
   })
-  it('last pairing wins across accounts; groups are ignored', async () => {
-    const { r, linkFor } = mk()
+  it("a chat linked to one account can't be taken by another's link; /unpair first (review M7)", async () => {
+    const { r, linkFor, sent } = mk()
     await r.onMessage(500, `/start ${r.startLink('0xa').split('start=')[1]}`, true, 77)
     await r.onMessage(500, `/start ${r.startLink('0xb').split('start=')[1]}`, true, 77)
-    expect(linkFor('0xa').pairedChat).toBeNull()
+    expect(linkFor('0xa').pairedChat).toBe(500)
+    expect(linkFor('0xb').pairedChat).toBeNull()
+    expect(sent.at(-1)![1]).toMatch(/already linked/)
+    await r.onMessage(500, '/unpair', true, 77)
+    await r.onMessage(500, `/start ${r.startLink('0xb').split('start=')[1]}`, true, 77)
     expect(linkFor('0xb').pairedChat).toBe(500)
     await r.onMessage(-100, `/start ${r.startLink('0xc').split('start=')[1]}`, false, 77)
     expect(linkFor('0xc').pairedChat).toBeNull()

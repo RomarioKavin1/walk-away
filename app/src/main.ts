@@ -5,7 +5,7 @@
 // so the body stays live under a receipt (review S9).
 
 import { OsEventTypeList, waitForEvenAppBridge } from '@evenrealities/even_hub_sdk'
-import { api, type Receipt, type ViewResponse } from './api.ts'
+import { api, device, Unlinked, type Receipt, type ViewResponse } from './api.ts'
 import { Lens, ROWS, type LensRow } from './lens.ts'
 
 const POLL_MS = 1_000
@@ -94,13 +94,59 @@ function redraw() {
   lens.draw(frame)
 }
 
-async function poll() {
-  try {
+// ── linking (multi-user server) ─────────────────────────────────────────────
+/** While set, the lens shows "Link these glasses · code" and waits for the user to confirm it on the website. */
+let linking: { pollSecret: string; expiresAt: number; lastPoll: number } | null = null
+const LINK_POLL_MS = 3_000
+
+async function startLink() {
+  const r = await api.linkStart()
+  linking = { pollSecret: r.pollSecret, expiresAt: Date.now() + r.expiresIn * 1000, lastPoll: Date.now() }
+  last = { res: { serverNow: Date.now(), venueTime: null, fetchedAt: null, readOnly: true, view: r.view }, receivedAt: Date.now() }
+  log(`linking: code ${r.code}`)
+}
+
+async function pollLink() {
+  const l = linking!
+  if (Date.now() > l.expiresAt) {
+    linking = null
+    return startLink() // codes last 10 min; show a fresh one
+  }
+  if (Date.now() - l.lastPoll < LINK_POLL_MS) return
+  l.lastPoll = Date.now()
+  const r = await api.linkPoll(l.pollSecret)
+  if (r.status === 'linked' && r.token) {
+    device.set(r.token)
+    linking = null
+    last = null
+    log('linked')
     const res = await api.view()
     last = { res, receivedAt: Date.now() }
+  } else if (r.status === 'expired') {
+    linking = null
+    await startLink()
+  }
+}
+
+async function poll() {
+  try {
+    if (linking) await pollLink()
+    else {
+      const res = await api.view()
+      last = { res, receivedAt: Date.now() }
+    }
     offlineSince = null
-  } catch {
-    offlineSince ??= Date.now()
+  } catch (e) {
+    if (e instanceof Unlinked) {
+      // Never linked, or removed on the website: forget the token and show a linking code.
+      device.clear()
+      try {
+        await startLink()
+        offlineSince = null
+      } catch {
+        offlineSince ??= Date.now()
+      }
+    } else offlineSince ??= Date.now()
   }
   redraw()
 }
