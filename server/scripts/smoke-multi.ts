@@ -52,7 +52,7 @@ token = 'not-a-real-token'
 ok('lens view with a bogus token → 401', (await call('GET', '/api/view')).status === 401)
 
 token = ''
-const demo = { 'x-demo': 'smoke-' + 'x'.repeat(20) }
+const demo = { 'x-demo': 'smoke-' + crypto.randomUUID() }
 const dv = await call('GET', '/demo/view', undefined, demo)
 ok('demo view renders the lens on the fixture', dv.status === 200 && String((dv.j.view as { header: string }).header).includes('FIXTURE'), dv)
 const dp = await call('POST', '/demo/prepare', { action: 'protect' }, demo)

@@ -1,0 +1,19 @@
+# /etc/systemd/system/walkaway-tunnel.service — Cloudflare named tunnel → 127.0.0.1:8790 (no open ports).
+[Unit]
+Description=Walk-Away Cloudflare tunnel
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/walkaway/cloudflared.token
+
+[Service]
+ExecStart=/usr/bin/cloudflared --no-autoupdate tunnel run --token-file /etc/walkaway/cloudflared.token
+Restart=always
+RestartSec=5
+MemoryMax=120M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

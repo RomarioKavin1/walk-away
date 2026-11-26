@@ -8,6 +8,7 @@
 //   /demo/*                                                     logged-out demo on the fixture venue
 //   /healthz
 
+import { readFile } from 'node:fs/promises'
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
 import { AgentFlow, hlAgentIo } from './agent.ts'
 import { Auth, AuthError, RateLimiter } from './auth.ts'
@@ -52,9 +53,12 @@ const agents = new AgentFlow(users, io.post, io.extraAgents, MAX_USERS)
 // Telegram is optional; the router is created after tenants exist (it needs their links).
 let router: TelegramRouter | null = null
 let bot: BotIO | null = null
-if (env.TELEGRAM_BOT_TOKEN) {
+// systemd LoadCredential puts the token at $CREDENTIALS_DIRECTORY/telegram (never in the environment or argv).
+const credDir = env.CREDENTIALS_DIRECTORY
+const tgToken = env.TELEGRAM_BOT_TOKEN || (credDir ? await readFile(`${credDir}/telegram`, 'utf8').then(s => s.trim(), () => '') : '')
+if (tgToken) {
   try {
-    bot = await startGrammy(env.TELEGRAM_BOT_TOKEN, () => router!)
+    bot = await startGrammy(tgToken, () => router!)
   } catch (e) {
     console.warn('[telegram] disabled:', (e as Error).message)
   }

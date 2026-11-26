@@ -1,0 +1,35 @@
+# /etc/systemd/system/walkaway.service — Walk-Away multi-user API (bundled single file, no node_modules).
+[Unit]
+Description=Walk-Away API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=walkaway
+Group=walkaway
+EnvironmentFile=/etc/walkaway/env
+# The bot token stays out of env/argv; the server reads $CREDENTIALS_DIRECTORY/telegram.
+LoadCredential=telegram:/etc/walkaway/telegram.token
+Environment=NODE_ENV=production NODE_OPTIONS=--max-old-space-size=256
+WorkingDirectory=/var/lib/walkaway
+ExecStart=/usr/bin/node /opt/walkaway/walkaway.mjs
+Restart=always
+RestartSec=3
+MemoryMax=350M
+CPUQuota=150%
+# Hardening (review M7)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/walkaway
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
