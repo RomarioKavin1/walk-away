@@ -10,7 +10,8 @@
     "spike:s1": "node --env-file=.env --import tsx scripts/spike-s1.ts",
     "demo:open": "node --env-file=.env --import tsx scripts/demo-open.ts",
     "spike:watch": "node --env-file=.env --import tsx scripts/watch-oid.ts",
-    "demo:gate": "node --env-file=.env --import tsx scripts/demo-gate.ts"
+    "demo:gate": "node --env-file=.env --import tsx scripts/demo-gate.ts",
+    "spike:approve": "node --import tsx scripts/spike-approve.ts"
   },
   "type": "module",
   "dependencies": {
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "esbuild": "^0.24.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.1"

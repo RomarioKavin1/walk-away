@@ -4,6 +4,7 @@
 |---|---|---|
 | S1: reduce-only stop via the agent key | **PASS** (2026-11-25, testnet) | Placed through the gate, rested, read back from `frontendOpenOrders` as `kind: stop`, cancelled. Details below |
 | S5: a triggered stop's fills carry the stop's oid | **PASS** (2026-11-25, testnet) | The stop-filled alert can match fills to stops. Details below |
+| S6: authorize a server-generated agent with one wallet signature | **PASS** (2026-11-26, testnet) | Browser wallet signed EIP-712 `ApproveAgent` (`signatureChainId` = wallet's chain, `hyperliquidChain: Testnet`); server verified the signer, submitted, `extraAgents` lists `wa-spike` with `validUntil`. Typed data matches the SDK's signer byte for byte |
 | Live end-to-end in the simulator | **PASS** (2026-11-25, testnet) | Real $500 BTC long → CHECK uncovered → hold → `PLACED 1 STOP · BTC 57865` → ALL COVERED; stop confirmed on the venue |
 | S4: simulator layout and gestures | **PASS** (2026-11-24) | Details below |
 
