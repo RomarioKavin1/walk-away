@@ -18,12 +18,12 @@ interface ViewResponse {
   error?: string
 }
 
-const OPACITY = [0.22, 0.5, 0.68, 0.86, 1]
+// Row brightness levels 0–4 are CSS classes (.lv0–.lv4), not inline styles, so the CSP can forbid inline styles.
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
 export function renderLens(el: HTMLElement, v: View | null, overlay?: { bar?: number; receipt?: string[] }) {
   if (!v) {
-    el.innerHTML = `<div class="lens-row" style="opacity:.5">connecting…</div>`
+    el.innerHTML = `<div class="lens-row lv1">connecting…</div>`
     return
   }
   const rows = v.rows.map(r => ({ ...r }))
@@ -38,7 +38,7 @@ export function renderLens(el: HTMLElement, v: View | null, overlay?: { bar?: nu
   }
   el.innerHTML =
     `<div class="lens-row lens-head">${esc(v.header)}</div>` +
-    rows.map(r => `<div class="lens-row" style="opacity:${OPACITY[Math.max(0, Math.min(4, r.level))]}">${esc(r.text) || '&nbsp;'}</div>`).join('')
+    rows.map(r => `<div class="lens-row lv${Math.max(0, Math.min(4, Math.round(r.level) || 0))}">${esc(r.text) || '&nbsp;'}</div>`).join('')
 }
 
 /** The interactive demo on the landing page: same server code, in-memory fixture venue, no wallet. */

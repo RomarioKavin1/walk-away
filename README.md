@@ -2,7 +2,8 @@
 
 **One hold puts a stop on everything.**
 
-**Demo video (2 min):** [`docs/demo/walkaway-demo.mp4`](docs/demo/walkaway-demo.mp4). Beats 1–4 run on a live Hyperliquid testnet account, with the real order book beside the lens. Beats 5–6 (Telegram, a +1% move) run on the dev fixture and are labelled as such. Recorded with no human input by `tools/demo/record.py`, which drives `evenhub-simulator` through its automation API.
+**Use it:** https://walkaway-g2.vercel.app. Sign in with your wallet, authorize with one signature, and link your glasses with a code. Without funds or glasses, the site's **demo mode** runs the real lens against a simulated account. The glasses app is in Even Hub beta: see [Beta](#beta).
+**Demo video (2 min):** [`docs/demo/walkaway-demo.mp4`](docs/demo/walkaway-demo.mp4) (the single-user build; a new video of the hosted product follows).
 
 Walk-Away is an app for the [Even Realities G2](https://www.evenrealities.com/) smart glasses. It reads your Hyperliquid account. The only thing it can ever sign is less risk.
 
@@ -27,7 +28,7 @@ On your phone you can do anything. On your face you can only get safer.
 | ![hold](docs/screens/hold.png) | **The hold bar.** The bar fills while the server prepares the exact orders. | Release before it fills to cancel. |
 | ![covered](docs/screens/check-since.png) | **ALL COVERED.** Each stop and its risk, plus the worst case to the stops. The *since* line is the receipt and the return card: `since 01:55 · 2 stops placed · 1 filled`. | Nothing to do. Double-tap exits. |
 | ![card](docs/screens/card.png) | **CARD.** A covered position is ≥1% in profit, but its stop would still lose money. It shows one position and one offer. | **Hold** moves the stop to entry. **Tap** leaves it, and nothing is sent. |
-| ![pair](docs/screens/pair.png) | **Pairing.** Link Telegram once. | Tap skips it. |
+| ![pair](docs/screens/pair.png) | **Pairing** (single-user build). In the hosted product the lens shows a link code instead, and Telegram is linked from the website. | Tap skips it. |
 
 **Telegram** is the doorbell and the receipt, because a glasses app cannot push to the lens while it is closed. It sends:
 - a receipt for every hold;
@@ -39,6 +40,26 @@ On your phone you can do anything. On your face you can only get safer.
 
 ---
 
+## Use it
+
+You need an existing Hyperliquid account with testnet funds (Hyperliquid's testnet faucet requires a prior mainnet deposit) and a browser wallet.
+
+1. Open https://walkaway-g2.vercel.app and press **Get started**.
+2. Connect your wallet and sign in (a free signature, no transaction).
+3. **Authorize:** one signature lets Walk-Away place stops for you. It can trade; it can never withdraw.
+4. Open Walk-Away on your G2 (Even Hub beta) and type the code from the lens into the site.
+5. Optional: **Link Telegram** for receipts, stop-filled alerts and "lock it in?".
+
+No funds or glasses? Press **Try the lens** on the site: the same lens and the same hold, on a simulated account.
+
+### Beta
+
+The glasses app is a private Even Hub beta while Walk-Away is on testnet. To join, send us the email of your Even Realities account (contact details are on the DoraHacks submission page) and we'll send an invite. Judges who prefer not to install it can use the website's demo mode, which runs the same server and lens screens.
+
+Walk-Away has been verified in `evenhub-simulator` and has not yet run on G2 hardware (see [Honest limits](#honest-limits)).
+
+---
+
 ## Safety model
 
 The server signs through a single function, [`server/src/gate.ts`](server/src/gate.ts). It refuses, whatever the source (lens, Telegram, or a bug):
@@ -46,25 +67,34 @@ The server signs through a single function, [`server/src/gate.ts`](server/src/ga
 | # | Rule |
 |---|---|
 | 1 | Boot fails unless the venue is `https://api.hyperliquid-testnet.xyz`. |
-| 2 | Only two action types are ever signed, `order` and `cancel`. No transfer, withdraw, leverage or approval code exists. |
+| 2 | The server's key signs only two action types, `order` and `cancel`. No transfer, withdraw or leverage code exists. The one `ApproveAgent` is signed by your wallet and only relayed. |
 | 3 | Every order is `reduceOnly: true`. |
 | 4 | The side must oppose the position, the total size must be ≤ the position, and an IOC close must be priced within 5% of mark. |
 | 5 | The coin must have an open position. |
 | 6 | A stop must be a stop-loss (never a TP), on the loss side of mark and before liquidation. |
 | 7 | Cancels are allowed only for orders that **add** exposure, or for stops Walk-Away placed itself. It never cancels your own stop or take-profit. |
-| 8 | A hold must commit 1.2–10 s after it starts, from the same device, once. |
+| 8 | A hold must commit 1.2–10 s after it starts, from the same account, once. |
 | 9 | Venue state older than 3 s is refused; the server refetches before every order. |
-| 10 | Every order traces to one hold, or to Place + Confirm from the paired owner in Telegram. Timers and pings only *offer*. |
-| 11 | Telegram only answers the paired private chat. Placing from Telegram needs `TELEGRAM_OWNER_ID`. Pairing codes rotate after wrong guesses. |
-| 12 | At most 6 holds per device per minute. |
+| 10 | Every order traces to one hold, or to Place + Confirm from that account's linked Telegram chat. Timers and pings only *offer*. |
+| 11 | Telegram is linked from the signed-in website with a one-time link; each account answers only its own private chat, and a chat linked to another account is refused. |
+| 12 | At most 6 holds per account per minute. |
 
 Below the gate sit two venue-side layers:
-- The signing key is a **Hyperliquid agent wallet**: it can trade and **cannot withdraw**. It lives only in the server's `.env`, never in this repo or the glasses app.
+- The signing key is a **Hyperliquid agent wallet**: it can trade and **cannot withdraw**. Hyperliquid itself enforces that. The reduce-only rule above is Walk-Away's server policy, not a protocol guarantee.
 - Hyperliquid itself rejects a TP/SL order that is not reduce-only.
 
-Every rule above is covered by tests: [`gate.test.ts`](server/test/gate.test.ts) for rules 1–7, 9 and 12, `intents.test.ts` for rule 8, and `ask.test.ts` / `telegram.test.ts` for rules 10–11. There are 144 server tests in all.
+Every rule above is covered by tests: [`gate.test.ts`](server/test/gate.test.ts) for rules 1–7, 9 and 12, `intents.test.ts` for rule 8, and `ask.test.ts`, `telegram.test.ts` and `tgrouter.test.ts` for rules 10–11. There are 171 server tests in all.
 
-**API access.** Set `WALKAWAY_TOKEN` whenever the server is reachable beyond localhost. Without it, anyone who can reach the port can read positions and drive prepare/commit, still only through the gate.
+### Accounts, keys and sign-in
+
+- **Sign-in** is Sign-In with Ethereum (EIP-4361). The server builds the message, which names the site's domain, a one-time nonce and a 5-minute expiry. A session lasts 12 h.
+- **Authorize** is one wallet signature of Hyperliquid's `ApproveAgent` (EIP-712). The server generates the agent key and builds the payload. The chain is hard-coded to Testnet, the key expires after 170 days, and the server checks that the signer is the signed-in address before submitting. The site states the network, the permissions and the expiry before you sign; the agent address and `Testnet` appear in the wallet prompt itself. SIWE verification accepts EOA signatures only (no ERC-1271 smart-contract wallets).
+- **At rest**, agent keys are encrypted with AES-256-GCM. The master key is generated on the server and never leaves it, and the account address is bound in as associated data, so one account's ciphertext can't be swapped into another's. The private key is never sent to the browser or the glasses.
+- **Glasses** link with a device code: the lens shows 6 characters and you confirm them on the signed-in site, where you tick "This code is on my glasses right now". Wrong guesses are capped. At most 3 glasses per account; each gets its own token, stored on the server only as a hash and kept in the glasses app's local storage. Tokens don't expire; remove a device from the dashboard to revoke it. The website session is likewise a bearer token in the browser's local storage (12 h, no cookies).
+- **Telegram** links through a one-time `t.me` link valid for 10 minutes. Whoever presses Start with it becomes the account's chat, so treat the link like a password.
+- **Disconnect** deletes the account's data on the server (agent key, devices, Telegram link) and ends its sessions. Nightly encrypted backups on the same disk age out within 7 days. Disconnect does not revoke the agent on Hyperliquid: with its key deleted it is unusable, but it stays listed until it expires or you remove it on Hyperliquid's API page.
+- **Rate limits** are per IP for sign-in and linking, per account for the website, and per device for the lens. The server binds to loopback behind a Cloudflare tunnel; no inbound API port is open.
+- **Threat model.** "Can only get safer" is the server's policy, not a Hyperliquid guarantee. The master key and the encrypted agent keys sit on one VM: whoever compromises it could trade (never withdraw) on linked accounts until each agent is revoked or expires. Each account gets its own gate, Hyperliquid client and key (`tenants.ts`), so a bug in one account's state can't send for another.
 
 **Numbers are honest:**
 - *If you leave now* reads **up to** when it is a ceiling (no liquidation price, or capped at account value).
@@ -76,14 +106,16 @@ Every rule above is covered by tests: [`gate.test.ts`](server/test/gate.test.ts)
 ## How it works
 
 ```
-G2 lens ⇄ BLE ⇄ Even app WebView (app/, no keys)  ⇄ HTTP(S) ⇄  server/  ⇄  Hyperliquid testnet (REST + WebSocket)
-                                                                ⇅
-                                                         Telegram Bot API
+Website (web/, Vercel) ──┐                        ┌── Hyperliquid testnet (REST + one shared WebSocket)
+                         ├─ HTTPS ─ Cloudflare ─ server/ (OCI, loopback) ┤
+G2 lens ⇄ Even app (app/)┘        tunnel          └── Telegram Bot API (one bot, routed by chat)
 ```
 
-**`app/`** is a Vite + TypeScript client. It draws 8 server-rendered rows, shows the data age, and runs the hold bar (prepare → 1.5 s → commit). It holds no keys and talks only to the Walk-Away server.
+**`web/`** is the website: landing page, demo mode, the onboarding wizard (connect wallet → sign in → check account → authorize → link glasses → link Telegram) and a small dashboard. Vite + TypeScript, no framework, injected wallets via EIP-6963.
 
-**`server/`** is Node ≥ 22.12, Fastify and [`@nktkas/hyperliquid`](https://github.com/nktkas/hyperliquid):
+**`app/`** is the glasses client. It shows a link code until the device is linked, then draws 8 server-rendered rows, the data age and the hold bar (prepare → 1.5 s → commit). It holds a device token and nothing else.
+
+**`server/`** is Node ≥ 22.12, Fastify and [`@nktkas/hyperliquid`](https://github.com/nktkas/hyperliquid). `src/multi.ts` is the hosted service; `src/index.ts` is the original single-user server.
 
 | Module | Job |
 |---|---|
@@ -94,81 +126,36 @@ G2 lens ⇄ BLE ⇄ Even app WebView (app/, no keys)  ⇄ HTTP(S) ⇄  server/  
 | `profit.ts` | The "lock it in" offer, with hysteresis and a cooldown. |
 | `fills.ts` | Stop-fill detection from the `userFills` WebSocket. It survives reconnects and dedupes by trade id. |
 | `since.ts` | The receipt and return line. |
-| `telegram.ts` | Pairing, alerts, and the Place → Confirm question (grammY). |
+| `auth.ts` | SIWE sessions and the glasses device-code flow. |
+| `agent.ts` | Builds and verifies the one-signature `ApproveAgent` and submits it to Hyperliquid. |
+| `users.ts` | One directory per account: encrypted agent key, hashed device tokens, Telegram link. |
+| `tenants.ts` | Builds each account's own {Hyperliquid → service → gate} stack on demand. |
+| `venue/hlshared.ts` | What all accounts share per IP: one info client and meta cache, one fills WebSocket (up to 10 users), and a 1,000-weight-per-minute read budget. Lens polling slows down as more lenses are open. |
+| `telegram.ts`, `tgrouter.ts` | Alerts and the Place → Confirm question; one bot, routed by chat to its account. |
 | `store.ts` | Persists the stops Walk-Away placed, the ping cooldowns and the *since* line across restarts. |
-| `venue/hyperliquid.ts` | REST state and WebSocket fills for the **master** address. Signing uses the **agent** key. |
-| `venue/fixture.ts` | **Dev only.** An in-memory venue. The lens header reads `FIXTURE`. |
+| `venue/fixture.ts` | An in-memory venue, used by demo mode and dev. The lens header reads `FIXTURE`. |
 
 ---
 
-## Setup
+## Run it yourself
 
-### 1. Accounts (Hyperliquid testnet)
-1. Use a wallet that has made a mainnet deposit on Hyperliquid; the testnet faucet requires one. Claim test USDC at `app.hyperliquid-testnet.xyz`.
-2. On the testnet **API** page, create a **named agent wallet** with an expiry (for example 14 days). Copy its private key into `.env` only.
-3. Open a small position (≥ $10 notional) to have something to protect.
-4. Optional, for Telegram:
-   - create a bot with [@BotFather](https://t.me/BotFather);
-   - get your numeric user id from [@userinfobot](https://t.me/userinfobot).
-
-### 2. Server
 ```bash
-cd server
-npm install
-cp .env.example .env        # fill HL_MASTER_ADDRESS, HL_AGENT_KEY, and optionally TELEGRAM_BOT_TOKEN, TELEGRAM_OWNER_ID
-npm test                    # 144 tests
-npm run spike:s1            # read-only dry run: shows your positions and the stop it would place
-npm run spike:s1 -- --send  # places one real reduce-only stop, reads it back, cancels it
-npm run demo:gate             # tries 5 risky actions through the real gate on live state; all refused, nothing sent
-npm run demo:open -- BTC 500  # demo helper: opens a $500 testnet long with no stop (outside the gate; the app itself never opens positions)
-npm start                   # http://127.0.0.1:8787 (npm run dev = same with auto-restart)
+# server (multi-user)
+cd server && npm install && npm test        # 171 tests
+WALKAWAY_MASTER_KEY=$(openssl rand -hex 32) WALKAWAY_DATA_DIR=/tmp/wa \
+  WALKAWAY_SITE=http://localhost:5174 npm run multi          # 127.0.0.1:8790
+# website
+cd web && npm install && VITE_API_BASE=http://127.0.0.1:8790 npm run dev
+# glasses, in the simulator
+cd app && npm install && VITE_API_BASE=http://127.0.0.1:8790 npm run dev
+evenhub-simulator http://localhost:5173 --automation-port 9898
 ```
-Without `HL_AGENT_KEY` the server runs **read-only**: it shows your real positions and never offers a hold.
 
-### 3. Glasses app
-```bash
-cd app
-npm install
-npm run dev                 # Vite on :5173, proxies /api to the server
-```
-- **Simulator:** start the simulator from a regular terminal (macOS mic note in `docs/HACKATHON.md`; simulator quirks in `docs/SPIKES.md`).
-  ```bash
-  evenhub-simulator http://localhost:5173 --automation-port 9898
-  ```
-- **G2 hardware:**
-  ```bash
-  npx evenhub qr --url http://<your-LAN-IP>:5173
-  ```
-- **Package:** `npm run pack` produces `out.ehpk`. See [Packaged build](#packaged-build).
+`TELEGRAM_BOT_TOKEN` enables the bot. `npm run smoke:multi` runs 17 HTTP checks against a running server (`BASE=...`).
 
-### Try it without an account (dev fixture)
-```bash
-cd server && npm run fixture          # in-memory venue + Telegram stand-in; the lens says FIXTURE
-```
-Dev-only endpoints, which exist only in fixture mode:
-| Endpoint | Body | Effect |
-|---|---|---|
-| `POST /api/dev/move` | `{"coin":"ETH","pct":0.025}` | Moves a price, triggering the lock-it-in card. |
-| `POST /api/dev/fill` | `{"coin":"SOL"}` | Fires a stop, triggering the stop-filled alert. |
-| `POST /api/dev/tg` | `{"text":"/pair CODE"}` | Pairs the Telegram stand-in. |
-| `POST /api/dev/left` | none | Triggers the "you left uncovered" question. |
-| `POST /api/dev/tgbutton` | `{"data":"wa:place:<nonce>"}` | Presses a Telegram button. |
+**Production** runs one esbuild bundle under systemd on a 1 GB VM, with secrets passed as systemd credentials: `deploy/deploy.sh <host>` typechecks, tests, bundles, copies, restarts and checks `/healthz`. The site deploys to Vercel with `VITE_API_BASE` set at build time. A packaged glasses build needs the API origin in `app/app.json` → `permissions` → `network` → `whitelist`, then `VITE_API_BASE=https://<api> npm run pack`.
 
-Fixture mode never touches Hyperliquid. The demo video uses the real testnet.
-
-### Packaged build
-In dev the lens calls `/api` on its own origin and Vite proxies it. A packaged `.ehpk` runs inside the Even app and must call your server directly. It needs four things:
-
-1. **An HTTPS address for the server.** For example, `cloudflared tunnel --url http://127.0.0.1:8787` gives you a public HTTPS origin without changing the server.
-2. **A shared token.** Set the same random string as `WALKAWAY_TOKEN` in `server/.env` and as `VITE_API_TOKEN` in the app, so the tunnel isn't an open door.
-3. **`app/.env.production`** (copy `app/.env.example`):
-   ```
-   VITE_API_BASE=https://<your-tunnel-host>
-   VITE_API_TOKEN=<same as WALKAWAY_TOKEN>
-   ```
-4. **The whitelist entry in `app/app.json`.** Replace the placeholder origin under `permissions` → `network` → `whitelist` with your tunnel origin. One full origin per entry, no wildcards.
-
-Then run `cd app && npm run pack`. The server already answers CORS preflights. The token is baked into **your** `.ehpk`. It only grants access to your own Walk-Away server (it is not a venue key), but don't commit or share the package.
+**Single-user mode** (the original hackathon build, tag `hackathon-single-user`): `cd server && cp .env.example .env && npm start` with your own agent key, or `npm run fixture` for an in-memory venue with `/api/dev/*` endpoints to move prices, fire stops and press Telegram buttons.
 
 ---
 
@@ -176,7 +163,8 @@ Then run `cd app && npm run pack`. The server already answers CORS preflights. T
 
 - **Testnet only.** Thin testnet books can fill a stop-market past its trigger; the app says "≈" for that reason.
 - **Foreground-only.** The lens cannot be woken by the server, so Telegram is the wake-up channel. A glasses app cannot see phone notifications.
-- **Single-tenant.** One server per Hyperliquid account. Hyperliquid allows 10 users per IP on user WebSocket subscriptions, so a multi-user service would need more.
+- **10 accounts per server.** Hyperliquid allows 10 users per IP on user WebSocket subscriptions, so the hosted service caps authorized accounts at 10 (anyone can sign in and try the demo). More users need more egress IPs.
+- **Revocation lag.** If you revoke the agent on Hyperliquid's site instead of pressing Disconnect, holds fail until you Disconnect and authorize again.
 - **Not yet tested on G2 hardware.** Everything has been verified in `evenhub-simulator` 0.9.5. The CHECK, hold and covered screenshots above are **live Hyperliquid testnet**: a real position protected by a real hold (see `docs/SPIKES.md`). The CARD and pairing screenshots come from the dev fixture, because a 1% move can't be forced on testnet. Simulator quirks are recorded in `docs/SPIKES.md`:
   - timers stall during a held press;
   - `.` and `,` look alike in the font, so prices have no thousands separators;
@@ -193,7 +181,7 @@ Then run `cd app && npm run pack`. The server already answers CORS preflights. T
 
 ## What existed before kickoff (Nov 23 2026, 13:30 IST)
 
-Everything in the first commit (`da4fef4`) predates the hackathon:
+Everything in the first commit (`da4fef4`, committed just after kickoff to start the repo) was written before the hackathon:
 - `app/` started as the official Even Hub `minimal` template.
 - `tools/smoke.sh` is a simulator test driver.
 - `research/` holds the ecosystem analysis and the idea council.
@@ -205,8 +193,10 @@ All later commits are hackathon work. Design reviews from each build step are in
 
 ```
 app/        glasses client (Vite + TS)
-server/     Walk-Away server (Fastify, gate, risk, Telegram) + tests + scripts/spike-s1.ts
-docs/       PLAN, SPIKES (simulator findings), reviews/, screens/
+web/        website: landing, demo mode, onboarding wizard, dashboard (Vite + TS, Vercel)
+server/     Walk-Away server (Fastify, gate, risk, auth, tenants, Telegram) + tests + scripts
+deploy/     deploy.sh, systemd units (API + cloudflared tunnel)
+docs/       PLAN, PRODUCT-PLAN, HANDOFF, SPIKES (simulator findings), reviews/, screens/
 research/   pre-kickoff research and idea council
 tools/      smoke.sh (simulator automation)
 ```

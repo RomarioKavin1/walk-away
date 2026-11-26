@@ -109,3 +109,10 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 20px 40px; border-top:
   .pill { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* lens row brightness (levels 0–4) */
+.lens-row.lv0 { opacity: .22 }
+.lens-row.lv1 { opacity: .5 }
+.lens-row.lv2 { opacity: .68 }
+.lens-row.lv3 { opacity: .86 }
+.lens-row.lv4 { opacity: 1 }
