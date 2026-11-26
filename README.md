@@ -2,6 +2,8 @@
 
 **One hold puts a stop on everything.**
 
+**Demo video (2 min):** [`docs/demo/walkaway-demo.mp4`](docs/demo/walkaway-demo.mp4). Beats 1–4 run on a live Hyperliquid testnet account, with the real order book beside the lens. Beats 5–6 (Telegram, a +1% move) run on the dev fixture and are labelled as such. Recorded with no human input by `tools/demo/record.py`, which drives `evenhub-simulator` through its automation API.
+
 Walk-Away is an app for the [Even Realities G2](https://www.evenrealities.com/) smart glasses. It reads your Hyperliquid account. The only thing it can ever sign is less risk.
 
 > You open an ETH long before dinner. In the lift you remember it has no stop.
@@ -117,6 +119,7 @@ cp .env.example .env        # fill HL_MASTER_ADDRESS, HL_AGENT_KEY, and optional
 npm test                    # 144 tests
 npm run spike:s1            # read-only dry run: shows your positions and the stop it would place
 npm run spike:s1 -- --send  # places one real reduce-only stop, reads it back, cancels it
+npm run demo:gate             # tries 5 risky actions through the real gate on live state; all refused, nothing sent
 npm run demo:open -- BTC 500  # demo helper: opens a $500 testnet long with no stop (outside the gate; the app itself never opens positions)
 npm start                   # http://127.0.0.1:8787 (npm run dev = same with auto-restart)
 ```

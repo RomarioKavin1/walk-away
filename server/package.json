@@ -9,7 +9,8 @@
     "typecheck": "tsc",
     "spike:s1": "node --env-file=.env --import tsx scripts/spike-s1.ts",
     "demo:open": "node --env-file=.env --import tsx scripts/demo-open.ts",
-    "spike:watch": "node --env-file=.env --import tsx scripts/watch-oid.ts"
+    "spike:watch": "node --env-file=.env --import tsx scripts/watch-oid.ts",
+    "demo:gate": "node --env-file=.env --import tsx scripts/demo-gate.ts"
   },
   "type": "module",
   "dependencies": {
