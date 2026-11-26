@@ -93,7 +93,7 @@ Every rule above is covered by tests: [`gate.test.ts`](server/test/gate.test.ts)
 - **Glasses** link with a device code: the lens shows 6 characters and you confirm them on the signed-in site, where you tick "This code is on my glasses right now". Wrong guesses are capped. At most 3 glasses per account; each gets its own token, stored on the server only as a hash and kept in the glasses app's local storage. Tokens don't expire; remove a device from the dashboard to revoke it. The website session is likewise a bearer token in the browser's local storage (12 h, no cookies).
 - **Telegram** links through a one-time `t.me` link valid for 10 minutes. Whoever presses Start with it becomes the account's chat, so treat the link like a password.
 - **Disconnect** deletes the account's data on the server (agent key, devices, Telegram link) and ends its sessions. Nightly encrypted backups on the same disk age out within 7 days. Disconnect does not revoke the agent on Hyperliquid: with its key deleted it is unusable, but it stays listed until it expires or you remove it on Hyperliquid's API page.
-- **Rate limits** are per IP for sign-in and linking, per account for the website, and per device for the lens. The server binds to loopback behind a Cloudflare tunnel; no inbound API port is open.
+- **Rate limits** are per IP for sign-in and linking, per account for the website, and per device for the lens. The API binds to loopback. Caddy terminates HTTPS on 443 (the only open port besides SSH), overwrites any client-supplied IP header with the real peer address, and caps request bodies. The site has a strict Content-Security-Policy.
 - **Threat model.** "Can only get safer" is the server's policy, not a Hyperliquid guarantee. The master key and the encrypted agent keys sit on one VM: whoever compromises it could trade (never withdraw) on linked accounts until each agent is revoked or expires. Each account gets its own gate, Hyperliquid client and key (`tenants.ts`), so a bug in one account's state can't send for another.
 
 **Numbers are honest:**
@@ -107,8 +107,8 @@ Every rule above is covered by tests: [`gate.test.ts`](server/test/gate.test.ts)
 
 ```
 Website (web/, Vercel) ──┐                        ┌── Hyperliquid testnet (REST + one shared WebSocket)
-                         ├─ HTTPS ─ Cloudflare ─ server/ (OCI, loopback) ┤
-G2 lens ⇄ Even app (app/)┘        tunnel          └── Telegram Bot API (one bot, routed by chat)
+                         ├─ HTTPS ─ Caddy :443 ─ server/ (OCI, loopback) ┤
+G2 lens ⇄ Even app (app/)┘                         └── Telegram Bot API (one bot, routed by chat)
 ```
 
 **`web/`** is the website: landing page, demo mode, the onboarding wizard (connect wallet → sign in → check account → authorize → link glasses → link Telegram) and a small dashboard. Vite + TypeScript, no framework, injected wallets via EIP-6963.
@@ -133,7 +133,7 @@ G2 lens ⇄ Even app (app/)┘        tunnel          └── Telegram Bot API
 | `venue/hlshared.ts` | What all accounts share per IP: one info client and meta cache, one fills WebSocket (up to 10 users), and a 1,000-weight-per-minute read budget. Lens polling slows down as more lenses are open. |
 | `telegram.ts`, `tgrouter.ts` | Alerts and the Place → Confirm question; one bot, routed by chat to its account. |
 | `store.ts` | Persists the stops Walk-Away placed, the ping cooldowns and the *since* line across restarts. |
-| `venue/fixture.ts` | An in-memory venue, used by demo mode and dev. The lens header reads `FIXTURE`. |
+| `venue/fixture.ts` | An in-memory venue, used by demo mode and dev. The lens header reads `demo` on the website and `FIXTURE` in dev. |
 
 ---
 
@@ -153,7 +153,7 @@ evenhub-simulator http://localhost:5173 --automation-port 9898
 
 `TELEGRAM_BOT_TOKEN` enables the bot. `npm run smoke:multi` runs 17 HTTP checks against a running server (`BASE=...`).
 
-**Production** runs one esbuild bundle under systemd on a 1 GB VM, with secrets passed as systemd credentials: `deploy/deploy.sh <host>` typechecks, tests, bundles, copies, restarts and checks `/healthz`. The site deploys to Vercel with `VITE_API_BASE` set at build time. A packaged glasses build needs the API origin in `app/app.json` → `permissions` → `network` → `whitelist`, then `VITE_API_BASE=https://<api> npm run pack`.
+**Production** runs one esbuild bundle under systemd on a 1 GB VM, with secrets passed as systemd credentials: `deploy/deploy.sh <host>` typechecks, tests, bundles, copies, restarts and checks `/healthz`. Caddy (`deploy/Caddyfile`) serves it at `https://129-159-20-231.sslip.io` with a Let's Encrypt certificate. The site deploys to Vercel with `VITE_API_BASE` set at build time. A packaged glasses build needs the API origin in `app/app.json` → `permissions` → `network` → `whitelist`, then `VITE_API_BASE=https://<api> npm run pack`.
 
 **Single-user mode** (the original hackathon build, tag `hackathon-single-user`): `cd server && cp .env.example .env && npm start` with your own agent key, or `npm run fixture` for an in-memory venue with `/api/dev/*` endpoints to move prices, fire stops and press Telegram buttons.
 
@@ -195,7 +195,7 @@ All later commits are hackathon work. Design reviews from each build step are in
 app/        glasses client (Vite + TS)
 web/        website: landing, demo mode, onboarding wizard, dashboard (Vite + TS, Vercel)
 server/     Walk-Away server (Fastify, gate, risk, auth, tenants, Telegram) + tests + scripts
-deploy/     deploy.sh, systemd units (API + cloudflared tunnel)
+deploy/     deploy.sh, systemd units, Caddyfile (HTTPS front)
 docs/       PLAN, PRODUCT-PLAN, HANDOFF, SPIKES (simulator findings), reviews/, screens/
 research/   pre-kickoff research and idea council
 tools/      smoke.sh (simulator automation)

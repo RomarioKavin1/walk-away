@@ -7,7 +7,7 @@
 
 ```bash
 cd app
-VITE_API_BASE=https://<api-host> npm run pack
+VITE_API_BASE=https://129-159-20-231.sslip.io npm run pack
 npx evenhub create out.ehpk --name "Walk-Away" --tagline "One hold puts a stop on everything." \
   --description-file store/description.md --icon store/icon.png
 ```

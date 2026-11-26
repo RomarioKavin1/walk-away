@@ -1,0 +1,23 @@
+# /etc/caddy/Caddyfile on OCI_AMD_1: public HTTPS for the Walk-Away API without a domain.
+# sslip.io resolves 129-159-20-231.sslip.io to 129.159.20.231; Caddy gets a Let's Encrypt cert via TLS-ALPN on :443.
+# Only 443 is open (OCI security list + iptables); port 80 stays closed, so no HTTP redirect listener.
+{
+	auto_https disable_redirects
+	admin off
+}
+
+129-159-20-231.sslip.io {
+	request_body {
+		max_size 16KB
+	}
+	reverse_proxy 127.0.0.1:8790 {
+		# The API trusts CF-Connecting-IP only from loopback (multi.ts clientIp). Overwrite whatever the client
+		# sent with the real peer address, so rate limits key on the true client IP.
+		header_up CF-Connecting-IP {remote_host}
+		header_up -X-Forwarded-For
+	}
+	header -Server
+	log {
+		output discard
+	}
+}

@@ -54,7 +54,7 @@ ok('lens view with a bogus token → 401', (await call('GET', '/api/view')).stat
 token = ''
 const demo = { 'x-demo': 'smoke-' + crypto.randomUUID() }
 const dv = await call('GET', '/demo/view', undefined, demo)
-ok('demo view renders the lens on the fixture', dv.status === 200 && String((dv.j.view as { header: string }).header).includes('FIXTURE'), dv)
+ok('demo view renders the lens on the fixture', dv.status === 200 && String((dv.j.view as { header: string }).header).includes('demo'), dv)
 const dp = await call('POST', '/demo/prepare', { action: 'protect' }, demo)
 await new Promise(r => setTimeout(r, 1300))
 const dc = await call('POST', '/demo/commit', { intentId: dp.j.intentId }, demo)

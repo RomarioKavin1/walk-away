@@ -11,7 +11,7 @@
       "name": "network",
       "desc": "Reads your positions from, and sends hold confirmations to, your own Walk-Away server.",
       "whitelist": [
-        "https://walkaway.example.com"
+        "https://129-159-20-231.sslip.io"
       ]
     }
   ],

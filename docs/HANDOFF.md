@@ -61,6 +61,8 @@ Written 2026-11-26 (~20:30 IST) when the session moved from the laptop to `OCI_A
 4. **Website address:** keep `walkaway-g2.vercel.app` or use a custom domain. `WALKAWAY_SITE` in `/etc/walkaway/env` must equal it exactly, because it is the SIWE domain.
 5. ~~On this box: `gh auth login`, `vercel login`, Claude Code login~~ (done 2026-11-26).
 
+**API ADDRESS DECISION (2026-11-26):** the user has no domain, so the Cloudflare tunnel is NOT used (`walkaway-tunnel` disabled; its token stays in /etc/walkaway). Instead **Caddy** on OCI_AMD_1 serves `https://129-159-20-231.sslip.io` (Let's Encrypt via TLS-ALPN, port 443 open in iptables + OCI; port 80 closed). `deploy/Caddyfile` overwrites `CF-Connecting-IP` with the real peer, so `clientIp()` in multi.ts is unchanged (spoofing verified to not bypass limits). Telegram bot @EvenWalkawayBot is live. Website deployed to https://walkaway-g2.vercel.app with a strict CSP (verified in headless Chromium: no CSP errors, demo hold works). **Vercel deploys from a git checkout are blocked** (commit author email not on the Vercel account): deploy from a copy of `web/` outside git (tar excluding node_modules/dist, with `.vercel/`). Cloudflare API token (tunnel edit, IP-locked to OCI_ARM_1) at `~/.config/walkaway/cloudflare.token`; unused now.
+
 **Done since handoff (2026-11-26, OCI_ARM_1):** README rewritten for the hosted product and Fable-reviewed; store icon + listing in `app/store/`; web lens uses classes (no inline styles), so the CSP can be strict.
 
 **Open from the README review:** the site doesn't show the agent address before the wallet prompt (plan M6); the site's "ask for an invite" link points at `REPO#beta` in a **private** repo.
