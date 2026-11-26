@@ -59,7 +59,11 @@ Written 2026-11-26 (~20:30 IST) when the session moved from the laptop to `OCI_A
 2. **Telegram bot** from @BotFather: `sudo install -m600 /dev/stdin /etc/walkaway/telegram.token` on AMD, then `sudo systemctl restart walkaway`.
 3. **`npx evenhub login`** for the `.ehpk` upload (private build, then Beta).
 4. **Website address:** keep `walkaway-g2.vercel.app` or use a custom domain. `WALKAWAY_SITE` in `/etc/walkaway/env` must equal it exactly, because it is the SIWE domain.
-5. **On this box:** `gh auth login` (to push), `vercel login` (to deploy), and Claude Code login.
+5. ~~On this box: `gh auth login`, `vercel login`, Claude Code login~~ (done 2026-11-26).
+
+**Done since handoff (2026-11-26, OCI_ARM_1):** README rewritten for the hosted product and Fable-reviewed; store icon + listing in `app/store/`; web lens uses classes (no inline styles), so the CSP can be strict.
+
+**Open from the README review:** the site doesn't show the agent address before the wallet prompt (plan M6); the site's "ask for an invite" link points at `REPO#beta` in a **private** repo.
 
 ## Next steps once the hostname exists
 1. AMD:
