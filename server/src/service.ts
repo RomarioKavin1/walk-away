@@ -290,7 +290,9 @@ export class Service {
     return {
       serverNow: this.clock(),
       venueTime: s?.venueTime ?? null,
-      fetchedAt: s?.fetchedAt ?? null,
+      // The lens shows the age of the prices. Orders refresh less often in multi-user mode; every hold refetches
+      // both before sending (gate rule 9 uses the oldest), so a stale order list can never cause a wrong order.
+      fetchedAt: s ? (s.positionsAt ?? s.fetchedAt) : null,
       readOnly,
       view: s ? this.screenFor(s, readOnly) : null,
       ...(pairing ? { pair: pairView(pairing.code, pairing.bot, this.venue.label ?? 'testnet') } : {}),

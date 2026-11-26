@@ -31,6 +31,8 @@ export interface OpenOrder {
 
 export interface VenueState {
   /** Server clock (ms) when this snapshot was fetched from the venue. */
+  /** When positions and marks were fetched (the lens's "live Ns"). Orders may be older; `fetchedAt` is the oldest. */
+  positionsAt?: number
   fetchedAt: number
   /** Venue's own timestamp (ms) on the snapshot. */
   venueTime: number

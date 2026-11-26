@@ -109,6 +109,7 @@ export class Hyperliquid {
     return {
       // Age of the oldest data shown: coverage comes from the orders, so their age counts too.
       fetchedAt: Math.min(fetchedAt, this.ordersFetchedAt || fetchedAt),
+      positionsAt: fetchedAt,
       venueTime: ch.time,
       positions,
       openOrders: this.lastOrders ?? [],
