@@ -56,7 +56,7 @@ function landing() {
     <section class="hero">
       <div class="hero-copy">
         <h1>One hold puts a stop on everything.</h1>
-        <p class="lede">Walk-Away lives on your Even G2 glasses. Before you step away from the desk, it shows which Hyperliquid positions have no stop and what leaving would cost. Hold the ring for 1.5 seconds and reduce-only stop-losses are on the exchange.</p>
+        <p class="lede">Walk-Away lives on your Even G2 glasses. Before you step away from the desk, it shows which Hyperliquid positions have no stop and what leaving would cost. Hold for 1.5 seconds and reduce-only stop-losses are on the exchange.</p>
         <div class="cta-row">
           <a href="/start" data-nav class="btn">Set up Walk-Away</a>
           <a href="#demo" class="btn ghost">Try the lens</a>
@@ -69,6 +69,7 @@ function landing() {
           <button class="btn" data-hold>Hold 1.5 s</button>
           <button class="btn ghost" data-tap>Tap</button>
           <button class="btn ghost" data-move>Price moves +2%</button>
+          <button class="link" data-reset>Reset demo</button>
         </div>
         <p class="hint" data-hint>Loading the demo…</p>
         <p class="fine">Demo: the real Walk-Away server and screens, on a simulated account. Nothing touches an exchange.</p>
@@ -78,7 +79,7 @@ function landing() {
     <section class="promises">
       <div><h3>It can't take your money</h3><p>Walk-Away's key is a Hyperliquid API wallet. The exchange lets it place and cancel orders, never withdraw or transfer. It expires on its own after 170 days.</p></div>
       <div><h3>It only makes you safer</h3><p>Every order passes a 12-rule gate: reduce-only stop-losses on the losing side, never anything that adds risk. Releasing early sends nothing.</p></div>
-      <div><h3>You can see every order</h3><p>Stops appear in your normal Hyperliquid order book. Telegram tells you when stops are placed or fill, and asks if you leave something uncovered.</p></div>
+      <div><h3>You can see every order</h3><p>Stops appear in your open orders on Hyperliquid. Telegram tells you when stops are placed or fill, and asks if you leave something uncovered.</p></div>
     </section>
 
     <section class="how">
@@ -122,7 +123,12 @@ async function startPage(linkOnly: boolean) {
   let msg: { kind: 'err' | 'ok'; text: string } | null = null
   let address = await wallet.resume().catch(() => null)
   let wallets: wallet.WalletInfo[] = []
-  const codeFromUrl = new URLSearchParams(location.search).get('code') ?? ''
+  // The link form's inputs live here so re-renders (busy, errors) never wipe them (UX review #1). No ?code= prefill:
+  // a pre-filled code is a phishing aid (security review M3).
+  let codeDraft = ''
+  let mineDraft = false
+  let noWallet = false
+  let shownStep = false
 
   const load = async () => {
     if (!session()) return void (m = null)
@@ -142,7 +148,17 @@ async function startPage(linkOnly: boolean) {
 
   const render = () => {
     const step = stepFor(m, skippedTelegram, linkOnly)
-    if (step === 'done') return go('/app', true)
+    if (step === 'done') {
+      if (shownStep) {
+        try {
+          sessionStorage.setItem('wa.welcome', '1')
+        } catch {
+          /* ignore */
+        }
+      }
+      return go('/app', true)
+    }
+    shownStep = true
     const idx = STEPS.findIndex(([s]) => s === step)
     app.innerHTML = `${nav(!!m)}
     <main class="wizard">
@@ -163,7 +179,11 @@ async function startPage(linkOnly: boolean) {
             wallets.length
               ? wallets.map((w, i) => `<button class="wallet" data-wallet="${i}">${w.icon ? `<img src="${esc(w.icon)}" alt="">` : ''}${esc(w.name)}</button>`).join('')
               : `<button class="btn" data-discover>Find my wallet</button>`
-          }</div>`
+          }</div>${
+            noWallet
+              ? `<p class="fine">On a phone: <a href="https://metamask.app.link/dapp/${location.host}${location.pathname}">open this page in MetaMask</a>, or use your wallet app's built-in browser. No wallet? <a href="/#demo" data-nav>Try the demo</a>.</p>`
+              : ''
+          }`
         return `<h2>Sign in</h2>
           <p>Connected: <code>${short(address)}</code>. Sign a short message to prove it's you. <b>Signing in does not authorize any trade.</b></p>
           <button class="btn" data-signin ${busy ? 'disabled' : ''}>${busy ? 'Check your wallet…' : 'Sign in'}</button>
@@ -191,20 +211,20 @@ async function startPage(linkOnly: boolean) {
       case 'glasses':
         return `<h2>Link your glasses</h2>
           <ol class="plain">
-            <li>Install <b>Walk-Away</b> from Even Hub in the Even Realities app. During the beta, <a href="${REPO}#beta" target="_blank" rel="noopener">ask for an invite</a>.</li>
+            <li>Install <b>Walk-Away</b> from Even Hub in the Even Realities app. During the beta, ask us for an invite (contact on our DoraHacks page).</li>
             <li>Open it on your glasses. They show a 6-character code.</li>
           </ol>
-          <label class="field">Code on your glasses<input data-code maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M 2QX" value="${esc(codeFromUrl)}"></label>
-          <label class="check"><input type="checkbox" data-mine> This code is on <b>my</b> glasses right now</label>
+          <label class="field">Code on your glasses<input data-code maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M 2QX" value="${esc(codeDraft)}"></label>
+          <label class="check"><input type="checkbox" data-mine ${mineDraft ? 'checked' : ''}><span>This code is on <b>my</b> glasses right now</span></label>
           <button class="btn" data-link ${busy ? 'disabled' : ''}>Link glasses</button>
           ${m!.devices.length ? `<button class="link" data-skip-glasses>Done linking</button>` : `<button class="link" data-later>I'll link my glasses later</button>`}
           <p class="fine">Only type a code you're reading off your own glasses. Anyone who gave you a code could watch your positions.</p>`
       case 'telegram':
         return `<h2>Link Telegram</h2>
           <p>Get a message when stops are placed or fill, and a question if you leave positions uncovered. Answering it takes two taps.</p>
-          <button class="btn" data-telegram>Open Telegram</button>
+          <button class="btn" data-telegram ${busy ? 'disabled' : ''}>${busy ? 'Waiting for Telegram…' : 'Open Telegram'}</button>
           <button class="link" data-skip-telegram>Skip for now</button>
-          <p class="fine" data-tg-wait hidden>Waiting for you to press <b>Start</b> in Telegram…</p>`
+          ${busy ? '<p class="fine">Waiting for you to press <b>Start</b> in Telegram… If nothing opened, allow pop-ups and try again.</p>' : ''}`
       default:
         return ''
     }
@@ -228,7 +248,8 @@ async function startPage(linkOnly: boolean) {
     const q = <T extends HTMLElement>(s: string) => app.querySelector<T>(s)
     q('[data-discover]')?.addEventListener('click', async () => {
       wallets = await wallet.discover()
-      if (!wallets.length) msg = { kind: 'err', text: 'No browser wallet found. Install MetaMask or Rabby, or open this page in your wallet app.' }
+      noWallet = !wallets.length
+      if (noWallet) msg = { kind: 'err', text: 'No browser wallet found. Install MetaMask or Rabby, or open this page in your wallet app.' }
       render()
     })
     app.querySelectorAll<HTMLButtonElement>('[data-wallet]').forEach(b =>
@@ -248,7 +269,14 @@ async function startPage(linkOnly: boolean) {
         await load()
       }),
     )
-    q('[data-recheck]')?.addEventListener('click', () => act(load))
+    q('[data-recheck]')?.addEventListener('click', () =>
+      act(async () => {
+        await load()
+        if (stepFor(m, skippedTelegram, linkOnly) === 'fund') msg = { kind: 'err', text: 'Still empty. Hyperliquid can take a few seconds to show new funds; check again in a moment.' }
+      }),
+    )
+    q<HTMLInputElement>('[data-code]')?.addEventListener('input', e => (codeDraft = (e.target as HTMLInputElement).value))
+    q<HTMLInputElement>('[data-mine]')?.addEventListener('change', e => (mineDraft = (e.target as HTMLInputElement).checked))
     q('[data-authorize]')?.addEventListener('click', () =>
       act(async () => {
         if (!wallet.current()) address = await wallet.resume() // reconnect if the page was reloaded
@@ -263,9 +291,11 @@ async function startPage(linkOnly: boolean) {
     )
     q('[data-link]')?.addEventListener('click', () =>
       act(async () => {
-        const code = q<HTMLInputElement>('[data-code]')!.value
-        if (!q<HTMLInputElement>('[data-mine]')!.checked) throw new Error('Tick the box to confirm the code is on your own glasses.')
-        await call('POST', '/devices/link', { code, name: 'Even G2' })
+        if (!codeDraft.trim()) throw new Error('Type the code shown on your glasses.')
+        if (!mineDraft) throw new Error('Tick the box to confirm the code is on your own glasses.')
+        await call('POST', '/devices/link', { code: codeDraft, name: 'Even G2' })
+        codeDraft = ''
+        mineDraft = false
         msg = { kind: 'ok', text: 'Glasses linked. They switch to your positions within a few seconds.' }
         linkOnly = false
         await load()
@@ -293,7 +323,7 @@ async function startPage(linkOnly: boolean) {
 
 /** HL / server messages → what a person should do. The original text stays visible. */
 function friendly(t: string): string {
-  if (/Must deposit before performing actions/i.test(t)) return `${t} · Claim testnet USDC from the faucet first (step 2).`
+  if (/Must deposit before performing actions/i.test(t)) return `${t} · Claim testnet USDC from the faucet first (the Testnet account step).`
   if (/full during the beta/i.test(t)) return t
   return t
 }
@@ -309,6 +339,13 @@ async function dashboard() {
     return go('/start', true)
   }
   if (!m.agent) return go('/start', true)
+  let welcome = false
+  try {
+    welcome = sessionStorage.getItem('wa.welcome') === '1'
+    sessionStorage.removeItem('wa.welcome')
+  } catch {
+    /* ignore */
+  }
   const render = (note = '') => {
     app.innerHTML = `${nav(true)}
     <main class="dash">
@@ -364,8 +401,16 @@ async function dashboard() {
     })
     app.querySelector('[data-tg-link]')?.addEventListener('click', async () => {
       const win = window.open('about:blank', '_blank')
-      const { url } = await call<{ url: string }>('POST', '/telegram/start')
+      let url: string
+      try {
+        url = (await call<{ url: string }>('POST', '/telegram/start')).url
+      } catch (e) {
+        win?.close()
+        return render((e as Error).message)
+      }
       if (win) win.location.href = url
+      else location.href = url
+      render('Waiting for you to press Start in Telegram…')
       for (let i = 0; i < 60 && !m.telegram.linked; i++) {
         await new Promise(r => setTimeout(r, 3000))
         m = await me()
@@ -385,7 +430,7 @@ async function dashboard() {
       app.innerHTML = `${nav(false)}<main class="wizard"><section class="card"><h2>Disconnected</h2><p>Walk-Away's key, your glasses link and Telegram link are deleted from our server. Stops already on Hyperliquid stay in place.</p><p>To revoke the key on Hyperliquid itself before ${until}, remove the <code>walkaway</code> API wallet on <a href="https://app.hyperliquid-testnet.xyz/API" target="_blank" rel="noopener">app.hyperliquid-testnet.xyz/API</a>.</p><a href="/" data-nav class="btn">Back home</a></section></main>${footer}`
     })
   }
-  render()
+  render(welcome ? "All set. Open Walk-Away on your glasses; if anything has no stop, hold for 1.5 seconds." : '')
 }
 
 void route()

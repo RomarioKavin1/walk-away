@@ -48,6 +48,7 @@ export function mountDemo(root: HTMLElement) {
   const tapBtn = root.querySelector<HTMLButtonElement>('[data-tap]')!
   const moveBtn = root.querySelector<HTMLButtonElement>('[data-move]')!
   const hint = root.querySelector<HTMLElement>('[data-hint]')!
+  const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset]')
   let id = ''
   try {
     id = sessionStorage.getItem('wa.demo') ?? ''
@@ -63,6 +64,7 @@ export function mountDemo(root: HTMLElement) {
     }
   }
   const H = { 'x-demo': id }
+  let cardSeen = false // the "lock it in" card was shown: after it resolves, the loop is complete
   let view: View | null = null
   let receipt: string[] | undefined
   let receiptUntil = 0
@@ -71,7 +73,14 @@ export function mountDemo(root: HTMLElement) {
   const refresh = async () => {
     try {
       view = (await call<ViewResponse>('GET', '/demo/view', undefined, H)).view
-      hint.textContent = view?.hold ? 'Press and hold the button for 1.5 s.' : view?.tap ? 'Hold moves the stop to entry. Tap leaves it.' : 'All covered. Try "Price moves +2%".'
+      if (view?.tap) cardSeen = true
+      hint.textContent = view?.tap
+        ? 'Hold moves the stop to entry. Tap leaves it.'
+        : view?.hold
+          ? 'Press and hold the button for 1.5 s.'
+          : cardSeen
+            ? 'That\'s the whole loop. Press "Reset demo" to start again.'
+            : 'All covered. Try "Price moves +2%".'
     } catch (e) {
       hint.textContent = (e as Error).message
     }
@@ -136,6 +145,20 @@ export function mountDemo(root: HTMLElement) {
     await call('POST', '/demo/dismiss', { coin: view.tap.coin }, H).catch(() => {})
     receipt = ['left it · nothing sent']
     receiptUntil = Date.now() + 3000
+    await refresh()
+  })
+  resetBtn?.addEventListener('click', async () => {
+    id = 'd' + crypto.randomUUID().replace(/-/g, '')
+    try {
+      sessionStorage.setItem('wa.demo', id)
+    } catch {
+      /* ignore */
+    }
+    H['x-demo'] = id
+    cardSeen = false
+    receipt = undefined
+    view = null
+    draw()
     await refresh()
   })
   moveBtn.addEventListener('click', async () => {
