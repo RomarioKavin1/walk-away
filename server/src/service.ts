@@ -19,7 +19,16 @@ export interface VenuePort {
   /** Header label: "testnet", or "FIXTURE" for the dev fixture. */
   readonly label?: string
   /** Live fills (never the initial snapshot). Used to detect stop fills while the lens is closed. */
-  watchFills?(cb: (fills: Fill[]) => void): Promise<void>
+  watchFills?(cb: (fills: Fill[]) => void): Promise<boolean | void>
+  unwatchFills?(): Promise<void>
+}
+
+/** Polling cadence. Single-user defaults are the original ones; multi-user mode passes cheaper ones (plan B1). */
+export interface ServiceOptions {
+  tickMs?: number
+  /** Refetch open orders (weight 20) every Nth tick. */
+  ordersEvery?: number
+  backgroundMs?: number
 }
 
 export interface ViewResponse {
@@ -84,12 +93,21 @@ export class Service {
   /** Whether the "left uncovered" question was already considered for the current absence. */
   private leftChecked = true
 
+  private disposed = false
+  private readonly tickMs: number
+  private readonly ordersEvery: number
+  private readonly backgroundMs: number
+
   constructor(
     private readonly venue: VenuePort,
     private readonly clock: () => number = Date.now,
     private readonly notifier: Notifier = nullNotifier,
     private readonly store: Store = new Store(null),
+    opts: ServiceOptions = {},
   ) {
+    this.tickMs = opts.tickMs ?? TICK_MS
+    this.ordersEvery = opts.ordersEvery ?? ORDERS_EVERY
+    this.backgroundMs = opts.backgroundMs ?? BACKGROUND_MS
     this.gate = new Gate(venue.sender)
     this.stopWatch = new StopWatch(s => {
       this.since.record('filled', clock())
@@ -108,7 +126,13 @@ export class Service {
    * Never blocks boot: a WebSocket outage must not take CHECK and hold-to-protect down with it (review S2).
    */
   startBackground(): void {
-    this.venue.watchFills?.(fills => this.stopWatch.ingest(fills)).catch(e => console.warn('[fills] watcher not started:', (e as Error).message))
+    if (this.background) return
+    this.venue
+      .watchFills?.(fills => this.stopWatch.ingest(fills))
+      .then(ok => {
+        if (ok === false) console.warn('[fills] WebSocket user cap reached: no fill alerts for this account')
+      })
+      .catch(e => console.warn('[fills] watcher not started:', (e as Error).message))
     void this.refresh(true)
     this.background = setInterval(() => {
       if (!this.timer && !this.committing) {
@@ -116,12 +140,25 @@ export class Service {
           .then(() => this.checkLeftUncovered())
           .catch(e => console.warn('[background]', (e as Error).message))
       }
-    }, BACKGROUND_MS)
+    }, this.backgroundMs)
   }
 
   stopBackground(): void {
     if (this.background) clearInterval(this.background)
     this.background = null
+    void this.venue.unwatchFills?.().catch(() => {})
+  }
+
+  get backgroundRunning(): boolean {
+    return this.background !== null
+  }
+
+  /** Stops every timer (tenant torn down). */
+  dispose(): void {
+    this.disposed = true
+    this.stopBackground()
+    if (this.timer) clearTimeout(this.timer)
+    this.timer = null
   }
 
   /** Polls only while a lens is asking for views, so an idle server costs nothing. */
@@ -138,8 +175,8 @@ export class Service {
         return
       }
       // Never race the commit's own refreshes (review N3).
-      if (!this.committing) await this.refresh(this.tick++ % ORDERS_EVERY === 0)
-      this.timer = setTimeout(loop, TICK_MS)
+      if (!this.committing) await this.refresh(this.tick++ % this.ordersEvery === 0)
+      this.timer = this.disposed ? null : setTimeout(loop, this.tickMs)
     }
     this.timer = setTimeout(loop, 0)
   }

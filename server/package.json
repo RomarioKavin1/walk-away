@@ -11,7 +11,10 @@
     "demo:open": "node --env-file=.env --import tsx scripts/demo-open.ts",
     "spike:watch": "node --env-file=.env --import tsx scripts/watch-oid.ts",
     "demo:gate": "node --env-file=.env --import tsx scripts/demo-gate.ts",
-    "spike:approve": "node --import tsx scripts/spike-approve.ts"
+    "spike:approve": "node --import tsx scripts/spike-approve.ts",
+    "smoke:multi": "node --import tsx scripts/smoke-multi.ts",
+    "multi": "node --env-file-if-exists=.env.multi --import tsx src/multi.ts",
+    "bundle": "esbuild src/multi.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/walkaway.mjs --log-level=warning --banner:js=\"import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\""
   },
   "type": "module",
   "dependencies": {

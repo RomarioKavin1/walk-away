@@ -16,7 +16,7 @@ export interface Row {
 export type HoldAction = { kind: 'protect' } | { kind: 'move_to_entry'; coin: string }
 
 export interface View {
-  screen: 'check-uncovered' | 'check-covered' | 'flat' | 'pair' | 'card'
+  screen: 'check-uncovered' | 'check-covered' | 'flat' | 'pair' | 'card' | 'link' | 'setup'
   /** Header text; the client appends `· HH:MM:SS · live Ns`. */
   header: string
   /** Rows 1..7. */
@@ -181,6 +181,47 @@ export function pairView(code: string, bot: string, venue = 'testnet'): View {
         { text: `to ${bot}`.slice(0, MAX_COLS), level: 3 },
         { text: '', level: 1 },
         { text: 'waiting… · tap = skip for now', level: 1 },
+      ],
+      7,
+    ),
+  }
+}
+
+/** Multi-user: glasses not linked yet. `site` is the short web address, e.g. "walkaway.app/link". */
+export function linkView(code: string, site: string): View {
+  const spaced = `${code.slice(0, 3)} ${code.slice(3)}`
+  return {
+    screen: 'link',
+    header: 'WALK-AWAY · setup',
+    rows: pad(
+      [
+        { text: 'Link these glasses to your account', level: 2 },
+        { text: '', level: 1 },
+        { text: `Go to  ${site}`.slice(0, MAX_COLS), level: 3 },
+        { text: `Code   ${spaced}`, level: 4 },
+        { text: '', level: 1 },
+        { text: 'waiting… · code changes every 10 min', level: 1 },
+        { text: 'double-tap exits', level: 1 },
+      ],
+      7,
+    ),
+  }
+}
+
+/** Multi-user: linked glasses, but the account has no active Walk-Away key (expired, disconnected). */
+export function setupView(site: string, why: string): View {
+  return {
+    screen: 'setup',
+    header: 'WALK-AWAY · setup',
+    rows: pad(
+      [
+        { text: why.slice(0, MAX_COLS), level: 3 },
+        { text: '', level: 1 },
+        { text: 'Finish setup on the website:', level: 2 },
+        { text: site.slice(0, MAX_COLS), level: 4 },
+        { text: '', level: 1 },
+        { text: 'nothing can be sent until then', level: 1 },
+        { text: 'double-tap exits', level: 1 },
       ],
       7,
     ),

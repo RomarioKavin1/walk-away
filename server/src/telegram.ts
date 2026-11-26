@@ -72,6 +72,8 @@ interface Ask {
 interface Stored {
   chatId: number | null
   code: string
+  /** Multi-user mode: the Telegram user who paired via the website link becomes the owner. */
+  ownerId?: number | null
 }
 
 export interface MessageMeta {
@@ -111,8 +113,35 @@ export class TelegramLink implements Notifier {
     private readonly retryDelayMs = 1_000,
     private readonly extras: TelegramExtras | null = null,
     private readonly clock: () => number = Date.now,
+    /** False in multi-user mode: pairing happens on the website, never on the lens. */
+    private readonly lensPairing = true,
   ) {
     this.stored = this.load()
+  }
+
+  /** The fixed owner (single-user env) or the one recorded at pairing (multi-user). */
+  private get owner(): number | null {
+    return this.ownerId ?? this.stored.ownerId ?? null
+  }
+
+  /** Multi-user pairing from a one-time website link: this chat and this Telegram user become the owner. */
+  async pairWith(chatId: number, userId: number): Promise<void> {
+    this.ask = null
+    this.stored = { chatId, code: this.stored.code, ownerId: userId }
+    this.save()
+    await this.deliver(chatId, `Linked to Walk-Away (${this.venueLabel}). I'll message you when stops are placed or filled, and if you leave positions without a stop.`)
+  }
+
+  /** Website "Unlink Telegram", or another account took this chat. */
+  unpair(note?: string): void {
+    const chat = this.stored.chatId
+    this.reset()
+    if (chat !== null && note) void this.send(chat, note).catch(() => {})
+  }
+
+  /** Free-form notice to the paired chat (e.g. "new glasses linked"). */
+  notifyText(text: string): void {
+    this.notify(text)
   }
 
   private load(): Stored {
@@ -146,7 +175,7 @@ export class TelegramLink implements Notifier {
   }
 
   pairing() {
-    return this.stored.chatId === null ? { code: this.stored.code, bot: this.botName } : null
+    return this.lensPairing && this.stored.chatId === null ? { code: this.stored.code, bot: this.botName } : null
   }
 
   /**
@@ -157,7 +186,7 @@ export class TelegramLink implements Notifier {
     const paired = this.stored.chatId
     if (paired !== null && paired !== chatId) return null
     if (!meta.isPrivate) return null
-    if (this.ownerId !== null && meta.userId !== this.ownerId) return null
+    if (this.owner !== null && meta.userId !== this.owner) return null
     if ((this.wrongByChat.get(chatId) ?? 0) >= MAX_WRONG_PER_CHAT) return null
 
     // The lens shows the code spaced ("K7M 2QX"), so the argument is everything after the command.
@@ -170,7 +199,7 @@ export class TelegramLink implements Notifier {
     if (paired === chatId) {
       if (cmd === '/unpair') {
         this.reset()
-        reply = 'Unpaired. A new code is on your glasses.'
+        reply = this.lensPairing ? 'Unpaired. A new code is on your glasses.' : 'Unlinked. You can link again from the Walk-Away website.'
       } else reply = 'Walk-Away is watching. Open it on your glasses to check your stops. /unpair to disconnect.'
     } else if (cmd === '/pair' && normalise(arg) === this.stored.code) {
       this.stored.chatId = chatId
@@ -235,7 +264,7 @@ export class TelegramLink implements Notifier {
     const stops = `${n} stop${n === 1 ? '' : 's'}`
     const head = `⚠️ You left with ${n} position${n === 1 ? '' : 's'} without a stop (${this.venueLabel})\n${coins.join(', ')} · worst case ${worst}`
     // Answering here places orders, so it needs a known owner (review S8). Without one: inform only.
-    if (this.ownerId === null) {
+    if (this.owner === null) {
       void this.deliver(chatId, `${head}\nOpen Walk-Away on your glasses to place stops. (Set TELEGRAM_OWNER_ID to answer here.)`)
       return
     }
@@ -263,7 +292,7 @@ export class TelegramLink implements Notifier {
    */
   async onCallback(chatId: number, data: string, userId?: number): Promise<string> {
     if (this.stored.chatId === null || chatId !== this.stored.chatId) return ''
-    if (this.ownerId !== null && userId !== this.ownerId) return ''
+    if (this.owner !== null && userId !== this.owner) return ''
     const [, verb, nonce] = data.split(':')
     const a = this.ask
     if (!a || a.nonce !== nonce || !this.extras) return 'This question has expired.'
