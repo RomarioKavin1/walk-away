@@ -42,7 +42,7 @@ Written 2026-11-26 (~20:30 IST) when the session moved from the laptop to `OCI_A
 
 ## Verified
 - 171 server tests (`cd server && npx vitest run`).
-- `npm run smoke:multi` (18 HTTP checks) passes against production over an SSH tunnel: `ssh -f -N -L 18790:127.0.0.1:8790 OCI_AMD_1`, then `BASE=http://127.0.0.1:18790 npm run smoke:multi`.
+- `npm run smoke:multi` (17 HTTP checks) passes against production over an SSH tunnel: `ssh -f -N -L 18790:127.0.0.1:8790 OCI_AMD_1`, then `BASE=http://127.0.0.1:18790 npm run smoke:multi`.
 - **S6:** one-signature approve with the user's real wallet. Hyperliquid listed the key.
 - **Glasses, on the laptop simulator against a local multi server:**
   - unlinked → link screen with a code;

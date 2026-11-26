@@ -64,7 +64,13 @@ export class AgentFlow {
     for (const [k, v] of this.pending) if (v.expires < now) this.pending.delete(k)
   }
 
+  /** Invite-only beta: when set, only these (lowercased) addresses may authorize (security review M1). */
+  allowlist: Set<string> | null = null
+
   private checkCapacity(address: string) {
+    if (this.allowlist && !this.allowlist.has(address.toLowerCase())) {
+      throw new AuthError(403, 'Walk-Away is invite-only during the beta. Ask us for an invite with this wallet address.')
+    }
     const u = this.users.get(address)
     const alreadyActive = u?.agent?.status === 'active' && u.agent.validUntil > this.clock()
     if (!alreadyActive && this.users.activeCount() >= this.maxUsers) {

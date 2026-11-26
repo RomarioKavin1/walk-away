@@ -55,6 +55,9 @@ const auth = new Auth({ domain: SITE_HOST, uri: SITE }, `${DATA}/sessions.json`)
 auth.onOrphan = (address, id) => void users.removeDevice(address, id)
 const io = hlAgentIo(shared)
 const agents = new AgentFlow(users, io.post, io.extraAgents, MAX_USERS)
+const ALLOW = (env.WALKAWAY_ALLOWLIST ?? '').split(/[\s,]+/).filter(Boolean).map(x => x.toLowerCase())
+if (ALLOW.some(x => !/^0x[0-9a-f]{40}$/.test(x))) fail('[boot] WALKAWAY_ALLOWLIST must be comma-separated 0x addresses')
+if (ALLOW.length) agents.allowlist = new Set(ALLOW)
 
 // Telegram is optional; the router is created after tenants exist (it needs their links).
 let router: TelegramRouter | null = null
@@ -379,7 +382,7 @@ app.post<{ Body: { coin?: string } }>('/demo/dismiss', async req => {
 })
 
 await app.listen({ port: PORT, host: HOST })
-console.log(`walk-away multi-user on ${HOST}:${PORT} · site ${SITE} · max ${MAX_USERS} users · ${users.activeCount()} active · telegram ${bot ? '@' + bot.username : 'off'}`)
+console.log(`walk-away multi-user on ${HOST}:${PORT} · site ${SITE} · max ${MAX_USERS} users${ALLOW.length ? ` · invite-only (${ALLOW.length})` : ''} · ${users.activeCount()} active · telegram ${bot ? '@' + bot.username : 'off'}`)
 
 const shutdown = () => {
   tenants.stop()

@@ -188,6 +188,13 @@ describe('agent: one-signature authorization', () => {
     expect(users.get(a)?.agent?.status).toBe('active')
     expect(users.agentKey(a)).toMatch(/^0x[0-9a-f]{64}$/)
   })
+  it('invite-only: an address off the allowlist cannot prepare (review M1)', async () => {
+    const { flow } = setup()
+    const invited = wallet().address
+    flow.allowlist = new Set([invited.toLowerCase()])
+    expect(() => flow.prepare(wallet().address.toLowerCase(), 1)).toThrow(/invite-only/)
+    expect(flow.prepare(invited.toLowerCase(), 1).typedData.message.hyperliquidChain).toBe('Testnet')
+  })
   it('refuses a signature from a different wallet', async () => {
     const { flow, post } = setup()
     const a = wallet().address.toLowerCase()
@@ -270,6 +277,14 @@ describe('telegram router (one bot, many accounts)', () => {
     expect(linkFor('0xb').pairedChat).toBe(500)
     await r.onMessage(-100, `/start ${r.startLink('0xc').split('start=')[1]}`, false, 77)
     expect(linkFor('0xc').pairedChat).toBeNull()
+  })
+  it('re-linking an account to a new chat warns the old chat (review L1)', async () => {
+    const { r, linkFor, sent } = mk()
+    await r.onMessage(500, `/start ${r.startLink('0xa').split('start=')[1]}`, true, 77)
+    await r.onMessage(600, `/start ${r.startLink('0xa').split('start=')[1]}`, true, 88)
+    await new Promise(res => setTimeout(res, 0))
+    expect(linkFor('0xa').pairedChat).toBe(600)
+    expect(sent.some(([c, t]) => c === 500 && /different Telegram chat/.test(t))).toBe(true)
   })
   it('strangers get one pointer per 10 minutes, nothing else', async () => {
     const { r, sent, tick } = mk()

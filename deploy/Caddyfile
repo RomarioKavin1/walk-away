@@ -4,6 +4,15 @@
 {
 	auto_https disable_redirects
 	admin off
+	servers {
+		# Slow-client protection on a 1 GB box (security review L8).
+		timeouts {
+			read_header 10s
+			read_body 15s
+			write 30s
+			idle 2m
+		}
+	}
 }
 
 129-159-20-231.sslip.io {
@@ -16,7 +25,13 @@
 		header_up CF-Connecting-IP {remote_host}
 		header_up -X-Forwarded-For
 	}
-	header -Server
+	header {
+		-Server
+		-Via
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
 	log {
 		output discard
 	}

@@ -128,6 +128,11 @@ export class TelegramLink implements Notifier {
   /** Multi-user pairing from a one-time website link: this chat and this Telegram user become the owner. */
   async pairWith(chatId: number, userId: number, account = ''): Promise<void> {
     this.ask = null
+    const previous = this.stored.chatId
+    // Re-linking moves alerts and Place → Confirm to the new chat: tell the old one (security review L1).
+    if (previous !== null && previous !== chatId) {
+      void this.send(previous, 'This Walk-Away account was just linked to a different Telegram chat. If that was not you, sign in on the website and press Disconnect.').catch(() => {})
+    }
     this.stored = { chatId, code: this.stored.code, ownerId: userId }
     this.save()
     const who = account ? ` account ${account.slice(0, 6)}…${account.slice(-4)}` : ''
