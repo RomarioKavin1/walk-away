@@ -3,7 +3,7 @@
 **Promise:** One hold puts a stop on everything.
 **Rule:** Hold means safer. Tap never sends an order. On your face you can only get safer.
 
-Full UX, mockups and demo: `research/council/r9-ux-simplify.md`. User-test critique: `research/council/r9-user-test.md`.
+The UX, mockups and user-test critique came from pre-kickoff research that isn't in this repo.
 This replaces the R3 spec's screen set and R8's Eyes-Off loop. The safety gate (`server/src/gate.ts`) is unchanged.
 
 ## User story

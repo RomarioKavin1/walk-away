@@ -185,7 +185,7 @@ evenhub-simulator http://localhost:5173 --automation-port 9898
 Everything in the first commit (`da4fef4`, committed just after kickoff to start the repo) was written before the hackathon:
 - `app/` started as the official Even Hub `minimal` template.
 - `tools/smoke.sh` is a simulator test driver.
-- `research/` holds the ecosystem analysis and the idea council.
+- Pre-kickoff idea research (ecosystem notes, an idea council) also existed. It isn't part of the build and is left out of this public repo.
 - `docs/HACKATHON.md` and the first plan.
 
 All later commits are hackathon work. Design reviews from each build step are in `docs/reviews/`.
@@ -197,7 +197,6 @@ app/        glasses client (Vite + TS)
 web/        website: landing, demo mode, onboarding wizard, dashboard (Vite + TS, Vercel)
 server/     Walk-Away server (Fastify, gate, risk, auth, tenants, Telegram) + tests + scripts
 deploy/     deploy.sh, systemd units, Caddyfile (HTTPS front)
-docs/       PLAN, PRODUCT-PLAN, HANDOFF, SPIKES (simulator findings), reviews/, screens/
-research/   pre-kickoff research and idea council
+docs/       PLAN, PRODUCT-PLAN, SPIKES (simulator findings), reviews/, screens/
 tools/      smoke.sh (simulator automation)
 ```
