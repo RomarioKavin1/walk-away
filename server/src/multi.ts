@@ -67,7 +67,17 @@ const credDir = env.CREDENTIALS_DIRECTORY
 const tgToken = env.TELEGRAM_BOT_TOKEN || (credDir ? await readFile(`${credDir}/telegram`, 'utf8').then(s => s.trim(), () => '') : '')
 if (tgToken) {
   try {
-    bot = await startGrammy(tgToken, () => router!)
+    // A Telegram blip at boot must not leave the bot off until the next restart (ops review #5).
+    for (let attempt = 1; ; attempt++) {
+      try {
+        bot = await startGrammy(tgToken, () => router!)
+        break
+      } catch (e) {
+        if (attempt >= 4) throw e
+        console.warn(`[telegram] start attempt ${attempt} failed: ${(e as Error).message}; retrying`)
+        await new Promise(r => setTimeout(r, 1_000 * 2 ** (attempt - 1)))
+      }
+    }
   } catch (e) {
     const err = e as Error & { error?: unknown }
     const cause = err.error instanceof Error ? (err.error as Error & { cause?: unknown }).cause ?? err.error : err.error
@@ -82,7 +92,7 @@ tenants.start()
 const demos = new Map<string, { svc: Service; venue: FixtureVenue; expires: number; ip: string }>()
 const DEMO_TTL_MS = 15 * 60 * 1000
 const DEMO_MAX = 200
-const DEMO_PER_IP = 3
+const DEMO_PER_IP = 30 // a venue's shared WiFi is one IP: room for a table of judges (ops review)
 let demoIp = ''
 function demoFor(id: string): Service {
   return demoEntry(id).svc
@@ -177,15 +187,15 @@ const healthDetails = () => ({
 
 // ---- website: sign-in
 app.post<{ Body: { address?: string; chainId?: number } }>('/auth/challenge', async req => {
-  limit(`auth:${clientIp(req)}`, 20)
+  limit(`auth:${clientIp(req)}`, 60)
   return auth.challenge(str(req.body?.address, 42), Number(req.body?.chainId))
 })
 app.post<{ Body: { message?: string; signature?: string } }>('/auth/verify', async req => {
-  limit(`auth:${clientIp(req)}`, 20)
+  limit(`auth:${clientIp(req)}`, 60)
   return auth.verify(str(req.body?.message, 2000), str(req.body?.signature, 200))
 })
 app.post('/auth/signout', async req => {
-  limit(`auth:${clientIp(req)}`, 20)
+  limit(`auth:${clientIp(req)}`, 60)
   const t = bearer(req)
   if (t) auth.signOut(t)
   return { ok: true }
@@ -288,7 +298,7 @@ app.post('/account/disconnect', async req => {
 
 // ---- lens: linking
 app.post('/api/link/start', async req => {
-  limit(`link:${clientIp(req)}`, 6)
+  limit(`link:${clientIp(req)}`, 30)
   const r = auth.startDevice()
   return { ...r, view: linkView(r.code, `${SITE_HOST}/link`) }
 })
@@ -354,7 +364,7 @@ const demoId = (req: FastifyRequest) => {
   const id = req.headers['x-demo']
   if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{16,64}$/.test(id)) throw new AuthError(400, 'missing demo id')
   demoIp = clientIp(req)
-  limit(`demo:${demoIp}`, 240)
+  limit(`demo:${demoIp}`, 1_500)
   return id
 }
 app.get('/demo/view', async req => demoFor(demoId(req)).view())

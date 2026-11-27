@@ -1,0 +1,6 @@
+[Unit]
+Description=Walk-Away nightly data backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/walkaway-backup

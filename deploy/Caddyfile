@@ -5,6 +5,7 @@
 	auto_https disable_redirects
 	admin off
 	servers {
+		protocols h1 h2
 		# Slow-client protection on a 1 GB box (security review L8).
 		timeouts {
 			read_header 10s

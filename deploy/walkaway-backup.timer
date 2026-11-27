@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly Walk-Away data backup (cron is not installed on the host)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

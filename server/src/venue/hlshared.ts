@@ -1,6 +1,6 @@
 // Everything about Hyperliquid that is per server IP, shared by all tenants (product plan B1):
 // one HTTP transport + InfoClient, one meta cache, one WebSocket for fills, and one weight budget.
-// HL limits per IP: 1,200 info weight/min, at most 10 unique users across user-specific WS subscriptions.
+// HL limits per IP: 1,200 info weight/min (we budget 1,000), at most 10 unique users across user-specific WS subscriptions.
 
 import { HttpTransport, InfoClient, SubscriptionClient, WebSocketTransport } from '@nktkas/hyperliquid'
 import { assertTestnetUrl, TESTNET_API } from '../config.ts'

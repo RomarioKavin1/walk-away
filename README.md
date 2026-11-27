@@ -2,8 +2,9 @@
 
 **One hold puts a stop on everything.**
 
-**Use it:** https://walkaway-g2.vercel.app. Sign in with your wallet, authorize with one signature, and link your glasses with a code. Without funds or glasses, the site's **demo mode** runs the real lens against a simulated account. The glasses app is in Even Hub beta: see [Beta](#beta).
-**Demo video (2 min):** [`docs/demo/walkaway-demo.mp4`](docs/demo/walkaway-demo.mp4) (the single-user build; a new video of the hosted product follows).
+**Try the lens, no wallet needed:** https://walkaway-g2.vercel.app. The page runs the real Walk-Away server and lens screens on a simulated account: hold, release early, move the price, lock in profit.
+**Use it on your own account:** the same site. Sign in with your wallet, authorize with one signature, and link your glasses with the code they show. See [Use it](#use-it).
+**Demo video:** [`docs/demo/walkaway-demo.mp4`](docs/demo/walkaway-demo.mp4).
 
 Walk-Away is an app for the [Even Realities G2](https://www.evenrealities.com/) smart glasses. It reads your Hyperliquid account. The only thing it can ever sign is less risk.
 
@@ -16,7 +17,7 @@ Walk-Away is an app for the [Even Realities G2](https://www.evenrealities.com/) 
 On your phone you can do anything. On your face you can only get safer.
 
 - **Hackathon:** Heads Up, Even Realities × TVM Ventures × Daos Hub.
-- **Track:** 2, Crypto & DeFi (Hyperliquid **testnet**). Telegram is the second app in the same flow.
+- **Track:** 2, Crypto & DeFi (Hyperliquid **testnet**), and Best Telegram integration: Telegram is the doorbell, the receipt and the only other place an order can be confirmed.
 
 ---
 
@@ -83,7 +84,7 @@ Below the gate sit two venue-side layers:
 - The signing key is a **Hyperliquid agent wallet**: it can trade and **cannot withdraw**. Hyperliquid itself enforces that. The reduce-only rule above is Walk-Away's server policy, not a protocol guarantee.
 - Hyperliquid itself rejects a TP/SL order that is not reduce-only.
 
-Every rule above is covered by tests: [`gate.test.ts`](server/test/gate.test.ts) for rules 1–7, 9 and 12, `intents.test.ts` for rule 8, and `ask.test.ts`, `telegram.test.ts` and `tgrouter.test.ts` for rules 10–11. There are 171 server tests in all.
+Every rule above is covered by tests: [`gate.test.ts`](server/test/gate.test.ts) for rules 1–7, 9 and 12, `intents.test.ts` for rule 8, and `ask.test.ts`, `telegram.test.ts` and `tgrouter.test.ts` for rules 10–11. There are 173 server tests in all.
 
 ### Accounts, keys and sign-in
 
@@ -141,7 +142,7 @@ G2 lens ⇄ Even app (app/)┘                         └── Telegram Bot AP
 
 ```bash
 # server (multi-user)
-cd server && npm install && npm test        # 171 tests
+cd server && npm install && npm test        # 173 tests
 WALKAWAY_MASTER_KEY=$(openssl rand -hex 32) WALKAWAY_DATA_DIR=/tmp/wa \
   WALKAWAY_SITE=http://localhost:5174 npm run multi          # 127.0.0.1:8790
 # website
@@ -163,7 +164,7 @@ evenhub-simulator http://localhost:5173 --automation-port 9898
 
 - **Testnet only.** Thin testnet books can fill a stop-market past its trigger; the app says "≈" for that reason.
 - **Foreground-only.** The lens cannot be woken by the server, so Telegram is the wake-up channel. A glasses app cannot see phone notifications.
-- **10 accounts per server.** Hyperliquid allows 10 users per IP on user WebSocket subscriptions, so the hosted service caps authorized accounts at 10 (anyone can sign in and try the demo). More users need more egress IPs.
+- **Beta cap of 10 accounts per server.** Hyperliquid allows 10 users per IP on user WebSocket subscriptions. Growing past it means more egress IPs, for example one small worker per 10 accounts (not built yet). Anyone can try the demo without an account.
 - **Revocation lag.** If you revoke the agent on Hyperliquid's site instead of pressing Disconnect, holds fail until you Disconnect and authorize again.
 - **Not yet tested on G2 hardware.** Everything has been verified in `evenhub-simulator` 0.9.5. The CHECK, hold and covered screenshots above are **live Hyperliquid testnet**: a real position protected by a real hold (see `docs/SPIKES.md`). The CARD and pairing screenshots come from the dev fixture, because a 1% move can't be forced on testnet. Simulator quirks are recorded in `docs/SPIKES.md`:
   - timers stall during a held press;
