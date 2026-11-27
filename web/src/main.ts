@@ -8,7 +8,19 @@ const app = document.getElementById('app')!
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
 const date = (ms: number) => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-const usd = (n: number) => `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
+// Authored pictogram (safe-condition sign family): a figure leaving through a doorway. White on the green tile.
+const PICTO = `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M31 41V7h11v34" stroke-width="3.2"/>
+  <circle cx="17.5" cy="9.5" r="3.9" fill="#fff" stroke="none"/>
+  <path d="M15.5 15.5l4.5 11.5" stroke-width="5.2"/>
+  <path d="M16.5 17l6.5 3 4.5-3.5M15.5 17l-5.5 4.5-3.5-1.5" stroke-width="3.4"/>
+  <path d="M20 27l6 4.5v8M20 27l-5.5 6.5-6 1" stroke-width="3.8"/>
+</svg>`
+const ARROW = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>`
+const SAFE_ICON = `<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="6" fill="#0a7440"/><path d="M12 22.5l7 7 13-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+const NO_ICON = `<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18.5" fill="#fff" stroke="#b3141f" stroke-width="5"/><path d="M9 9l26 26" stroke="#b3141f" stroke-width="5"/></svg>`
 
 let cleanup: (() => void) | null = null
 function go(path: string, replace = false) {
@@ -26,17 +38,17 @@ document.addEventListener('click', e => {
 })
 
 const nav = (signedIn: boolean) => `
-  <header class="top">
-    <a href="/" data-nav class="brand"><span class="dot"></span>Walk-Away</a>
-    <span class="pill">Hyperliquid testnet · beta</span>
-    <nav>${signedIn ? `<a href="/app" data-nav>Dashboard</a>` : `<a href="/start" data-nav class="btn small">Get started</a>`}</nav>
-  </header>`
+  <div class="wrap"><header class="top">
+    <a href="/" data-nav class="brand"><span class="picto">${PICTO}</span>Walk-Away</a>
+    <span class="net">Hyperliquid testnet · beta</span>
+    <nav>${signedIn ? `<a href="/app" data-nav>Dashboard</a>` : `<a href="/start" data-nav>Sign in</a>`}</nav>
+  </header></div>`
 
 const footer = `
-  <footer>
+  <footer><div class="wrap">
     <span>Walk-Away runs on Hyperliquid <b>testnet</b> only. Not financial advice. Its key can place and cancel orders; it can never withdraw or transfer.</span>
     <a href="${REPO}" target="_blank" rel="noopener">Source on GitHub</a>
-  </footer>`
+  </div></footer>`
 
 async function route() {
   cleanup?.()
@@ -52,45 +64,74 @@ async function route() {
 function landing() {
   document.title = 'Walk-Away · one hold puts a stop on everything'
   app.innerHTML = `${nav(!!session())}
-  <main class="landing">
-    <section class="hero">
-      <div class="hero-copy">
-        <h1>One hold puts a stop on everything.</h1>
-        <p class="lede">Walk-Away lives on your Even G2 glasses. Before you step away from the desk, it shows which Hyperliquid positions have no stop and what leaving would cost. Hold for 1.5 seconds and reduce-only stop-losses are on the exchange.</p>
-        <div class="cta-row">
-          <a href="/start" data-nav class="btn">Set up Walk-Away</a>
-          <a href="#demo" class="btn ghost">Try the lens</a>
+  <main>
+    <section class="sign">
+      <div class="wrap sign-inner">
+        <span class="picto">${PICTO}</span>
+        <div>
+          <h1>One hold puts a stop on everything.</h1>
+          <p class="lede">Walk-Away lives on your Even G2 glasses. Before you step away from the desk, it shows which Hyperliquid positions have no stop and what leaving would cost. Hold for 1.5 seconds and reduce-only stop-losses are on the exchange.</p>
         </div>
-        <p class="fine">Free during the testnet beta · works with MetaMask, Rabby and other browser wallets.</p>
+        <div class="sign-go">
+          <a href="/start" data-nav class="btn">Set up Walk-Away ${ARROW}</a>
+          <small>Free during the testnet beta. Works with MetaMask, Rabby and other browser wallets.</small>
+        </div>
       </div>
-      <div class="hero-lens" id="demo">
-        <div class="glasses"><div class="lens" aria-live="polite"></div></div>
-        <div class="demo-controls">
-          <button class="btn" data-hold>Hold 1.5 s</button>
-          <button class="btn ghost" data-tap>Tap</button>
-          <button class="btn ghost" data-move>Price moves +2%</button>
+      <div class="sign-strip"><div class="wrap"><span>Can't withdraw</span><span>Reduce-only</span><span>Release early, nothing sent</span><span>Testnet only</span></div></div>
+    </section>
+
+    <div class="wrap">
+      <section class="demo" id="demo" aria-label="Try the lens">
+        <div>
+          <div class="mount"><div class="glasses"><div class="lens" aria-live="polite"></div></div></div>
+          <button class="pushbar" data-hold><span data-hold-label>Press and hold · 1.5 s</span></button>
+        </div>
+        <div class="demo-side">
+          <h3>Try the lens</h3>
+          <p class="hint" data-hint>Loading the demo…</p>
+          <div class="demo-controls">
+            <button class="btn line small" data-tap>Tap</button>
+            <button class="btn line small" data-move>Price moves +2%</button>
+          </div>
           <button class="link" data-reset>Reset demo</button>
+          <p class="fine">The real Walk-Away server and screens, on a simulated account. Nothing touches an exchange.</p>
         </div>
-        <p class="hint" data-hint>Loading the demo…</p>
-        <p class="fine">Demo: the real Walk-Away server and screens, on a simulated account. Nothing touches an exchange.</p>
-      </div>
-    </section>
+      </section>
 
-    <section class="promises">
-      <div><h3>It can't take your money</h3><p>Walk-Away's key is a Hyperliquid API wallet. The exchange lets it place and cancel orders, never withdraw or transfer. It expires on its own after 170 days.</p></div>
-      <div><h3>It only makes you safer</h3><p>Every order passes a 12-rule gate: reduce-only stop-losses on the losing side, never anything that adds risk. Releasing early sends nothing.</p></div>
-      <div><h3>You can see every order</h3><p>Stops appear in your open orders on Hyperliquid. Telegram tells you when stops are placed or fill, and asks if you leave something uncovered.</p></div>
-    </section>
+      <section class="section" aria-label="What Walk-Away's key can and can't do">
+        <div class="notice">
+          <div class="can">
+            <header>${SAFE_ICON}<h2>Walk-Away can</h2></header>
+            <ul>
+              <li><b>Place reduce-only stop-losses</b> on the losing side of a position, before liquidation.</li>
+              <li><b>Move a stop to your entry</b> when a position is in profit and you hold to accept.</li>
+              <li><b>Cancel orders that add risk</b>, and stops it placed itself.</li>
+              <li><b>Message you on Telegram</b> when stops are placed or fill, and when you leave something uncovered.</li>
+            </ul>
+          </div>
+          <div class="cant">
+            <header>${NO_ICON}<h2>It can't</h2></header>
+            <ul>
+              <li><b>Withdraw or transfer</b> anything. Hyperliquid enforces this for API wallets.</li>
+              <li><b>Open or grow a position</b>, or touch your own stops and take-profits.</li>
+              <li><b>Send anything on a tap.</b> On the glasses only a full 1.5-second hold sends; release early and nothing goes.</li>
+              <li><b>Act after 170 days.</b> The key expires on its own. Disconnect deletes it sooner.</li>
+            </ul>
+          </div>
+          <p class="notice-foot">Every order passes a 12-rule gate on the server before it is signed. The rules and their tests are in the source.</p>
+        </div>
+      </section>
 
-    <section class="how">
-      <h2>Set up in three minutes</h2>
-      <ol>
-        <li><b>Connect your wallet</b> and sign in. Signing in doesn't authorize anything.</li>
-        <li><b>Authorize Walk-Away</b> with one signature. No keys to copy, no files to edit.</li>
-        <li><b>Link your glasses</b> by typing the code they show, then link Telegram with one tap.</li>
-      </ol>
-      <a href="/start" data-nav class="btn">Get started</a>
-    </section>
+      <section class="section">
+        <h2>Set up in three minutes</h2>
+        <ol class="route">
+          <li><b>Connect your wallet</b>Sign in with a free signature. Signing in doesn't authorize anything.</li>
+          <li><b>Authorize Walk-Away</b>One more signature. No keys to copy, no files to edit.</li>
+          <li><b>Link your glasses</b>Type the code they show, then link Telegram with one tap.</li>
+        </ol>
+        <a href="/start" data-nav class="btn">Set up Walk-Away ${ARROW}</a>
+      </section>
+    </div>
   </main>${footer}`
   const demo = document.getElementById('demo')!
   cleanup = mountDemo(demo)
@@ -162,11 +203,12 @@ async function startPage(linkOnly: boolean) {
     const idx = STEPS.findIndex(([s]) => s === step)
     app.innerHTML = `${nav(!!m)}
     <main class="wizard">
-      <ol class="stepper">${STEPS.map(([s, label], i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}"><span>${i < idx ? '✓' : i + 1}</span>${label}</li>`).join('')}</ol>
-      <section class="card">${panel(step)}</section>
+      <ol class="steps" aria-label="Setup progress">${STEPS.map(([s, label], i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}"${i === idx ? ' aria-current="step"' : ''}><span class="step-no">${i < idx ? 'Done' : `Step ${i + 1}`}</span>${label}</li>`).join('')}</ol>
+      <section class="panel">${panel(step)}</section>
       ${msg ? `<p class="msg ${msg.kind}">${esc(msg.text)}</p>` : ''}
     </main>${footer}`
     wire(step)
+    if (msg) app.querySelector('.msg')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }
 
   const panel = (step: Step): string => {
@@ -200,11 +242,11 @@ async function startPage(linkOnly: boolean) {
         return `<h2>Authorize Walk-Away</h2>
           <p>One signature lets Walk-Away place stop-losses for you. Here's exactly what you're approving:</p>
           <ul class="facts">
-            <li><span>What</span>A new Hyperliquid API wallet named <code>walkaway</code>, created for you</li>
-            <li><span>Network</span>Hyperliquid <b>Testnet</b></li>
-            <li><span>Can</span>Place and cancel orders. Walk-Away itself only ever sends reduce-only stop-losses.</li>
-            <li><span>Can't</span>Withdraw, transfer or move funds. Hyperliquid enforces this.</li>
-            <li><span>Expires</span>After 170 days, on its own</li>
+            <li><span>What</span><div>A new Hyperliquid API wallet named <code>walkaway</code>, created for you</div></li>
+            <li><span>Network</span><div>Hyperliquid <b>Testnet</b></div></li>
+            <li class="yes"><span>Can</span><div>Place and cancel orders. Walk-Away itself only ever sends reduce-only stop-losses.</div></li>
+            <li class="no"><span>Can't</span><div>Withdraw, transfer or move funds. Hyperliquid enforces this.</div></li>
+            <li><span>Expires</span><div>After 170 days, on its own</div></li>
           </ul>
           <p class="fine">Your wallet shows "HyperliquidTransaction:ApproveAgent". It's a signature, not a transaction: no gas, no funds move.</p>
           <button class="btn" data-authorize ${busy ? 'disabled' : ''}>${busy ? 'Check your wallet…' : 'Authorize with one signature'}</button>`
@@ -351,36 +393,45 @@ async function dashboard() {
     <main class="dash">
       <h1>Your Walk-Away</h1>
       ${note ? `<p class="msg ok">${esc(note)}</p>` : ''}
-      <section class="grid">
-        <div class="card">
+      <section class="board" aria-label="Status">
+        <div class="board-row">
           <h3>Account</h3>
-          <p><code>${short(m.address)}</code> · Hyperliquid testnet</p>
-          ${m.account ? `<p class="big">${usd(m.account.accountValue)}</p><p>${m.account.positions} open position${m.account.positions === 1 ? '' : 's'}</p>` : '<p>Account data unavailable right now.</p>'}
-          <a href="https://app.hyperliquid-testnet.xyz/trade" target="_blank" rel="noopener">Open Hyperliquid testnet ↗</a>
+          <div>
+            ${m.account ? `<p class="big">${usd(m.account.accountValue)}</p><p>${m.account.positions} open position${m.account.positions === 1 ? '' : 's'} · <code>${short(m.address)}</code> · Hyperliquid testnet</p>` : `<p>Account data unavailable right now.</p><p><code>${short(m.address)}</code></p>`}
+          </div>
+          <div class="act"><a href="https://app.hyperliquid-testnet.xyz/trade" target="_blank" rel="noopener">Open Hyperliquid</a></div>
         </div>
-        <div class="card">
+        <div class="board-row">
           <h3>Walk-Away key</h3>
-          <p>API wallet <code>${short(m.agent!.address)}</code></p>
-          <p>Expires ${date(m.agent!.validUntil)}</p>
-          <p class="fine">Can place and cancel orders. Can never withdraw or transfer.</p>
+          <div>
+            <p><span class="status on">Active</span></p>
+            <p>API wallet <code>${short(m.agent!.address)}</code> · expires ${date(m.agent!.validUntil)}</p>
+            <p class="fine">Can place and cancel orders. Can never withdraw or transfer.</p>
+          </div>
+          <div class="act"></div>
         </div>
-        <div class="card">
+        <div class="board-row">
           <h3>Glasses</h3>
-          ${m.devices.length ? `<ul class="list">${m.devices.map(d => `<li><span>${esc(d.name)} · linked ${date(d.createdAt)}</span><button class="link danger" data-remove="${esc(d.id)}">Remove</button></li>`).join('')}</ul>` : '<p>No glasses linked yet.</p>'}
-          <a href="/link" data-nav class="btn small">Link glasses</a>
+          <div>
+            ${m.devices.length ? `<ul class="list">${m.devices.map(d => `<li><span>${esc(d.name)} · linked ${date(d.createdAt)}</span><button class="link danger" data-remove="${esc(d.id)}">Remove</button></li>`).join('')}</ul>` : '<p><span class="status off">None linked</span></p><p>Open Walk-Away on your glasses to get a code.</p>'}
+          </div>
+          <div class="act"><a href="/link" data-nav class="btn line small">${m.devices.length ? 'Link another pair' : 'Link glasses'}</a></div>
         </div>
-        <div class="card">
+        <div class="board-row">
           <h3>Telegram</h3>
-          ${
-            !m.telegram.available
-              ? '<p>Telegram alerts are not available on this server.</p>'
-              : m.telegram.linked
-                ? `<p>Linked to ${esc(m.telegram.bot ?? '')}. You get receipts, fill alerts and the "left uncovered" question.</p><button class="link danger" data-tg-unlink>Unlink</button>`
-                : `<p>Not linked.</p><button class="btn small" data-tg-link>Link Telegram</button>`
-          }
+          <div>
+            ${
+              !m.telegram.available
+                ? '<p>Telegram alerts are not available on this server.</p>'
+                : m.telegram.linked
+                  ? `<p><span class="status on">Linked</span></p><p>${esc(m.telegram.bot ?? '')} sends receipts, fill alerts and the "left uncovered" question.</p>`
+                  : '<p><span class="status off">Not linked</span></p><p>Get receipts, fill alerts and a question when you leave positions uncovered.</p>'
+            }
+          </div>
+          <div class="act">${m.telegram.available ? (m.telegram.linked ? '<button class="link danger" data-tg-unlink>Unlink</button>' : '<button class="btn line small" data-tg-link>Link Telegram</button>') : ''}</div>
         </div>
       </section>
-      <section class="card danger-zone">
+      <section class="danger-zone">
         <h3>Disconnect</h3>
         <p>Deletes Walk-Away's key, your linked glasses, Telegram link and all stored state from our server. Stops already on Hyperliquid stay where they are.</p>
         <button class="btn danger" data-disconnect>Disconnect Walk-Away</button>
@@ -427,7 +478,7 @@ async function dashboard() {
       if (!confirm(`Disconnect Walk-Away?\n\nThis deletes the key from our server right away. To also revoke it on Hyperliquid before ${until}, remove the "walkaway" API wallet on app.hyperliquid-testnet.xyz/API.`)) return
       await call('POST', '/account/disconnect')
       saveSession(null)
-      app.innerHTML = `${nav(false)}<main class="wizard"><section class="card"><h2>Disconnected</h2><p>Walk-Away's key, your glasses link and Telegram link are deleted from our server. Stops already on Hyperliquid stay in place.</p><p>To revoke the key on Hyperliquid itself before ${until}, remove the <code>walkaway</code> API wallet on <a href="https://app.hyperliquid-testnet.xyz/API" target="_blank" rel="noopener">app.hyperliquid-testnet.xyz/API</a>.</p><a href="/" data-nav class="btn">Back home</a></section></main>${footer}`
+      app.innerHTML = `${nav(false)}<main class="wizard"><section class="panel"><h2>Disconnected</h2><p>Walk-Away's key, your glasses link and Telegram link are deleted from our server. Stops already on Hyperliquid stay in place.</p><p>To revoke the key on Hyperliquid itself before ${until}, remove the <code>walkaway</code> API wallet on <a href="https://app.hyperliquid-testnet.xyz/API" target="_blank" rel="noopener">app.hyperliquid-testnet.xyz/API</a>.</p><a href="/" data-nav class="btn">Back home</a></section></main>${footer}`
     })
   }
   render(welcome ? "All set. Open Walk-Away on your glasses; if anything has no stop, hold for 1.5 seconds." : '')

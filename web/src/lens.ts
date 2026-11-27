@@ -49,6 +49,9 @@ export function mountDemo(root: HTMLElement) {
   const moveBtn = root.querySelector<HTMLButtonElement>('[data-move]')!
   const hint = root.querySelector<HTMLElement>('[data-hint]')!
   const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset]')
+  const holdLabel = root.querySelector<HTMLElement>('[data-hold-label]')
+  // The push bar fills with the hold (CSSOM custom property: allowed under the CSP, unlike inline style attributes).
+  const fill = (p: number) => holdBtn.style.setProperty('--p', String(p))
   let id = ''
   try {
     id = sessionStorage.getItem('wa.demo') ?? ''
@@ -64,6 +67,7 @@ export function mountDemo(root: HTMLElement) {
     }
   }
   const H = { 'x-demo': id }
+  let holding: { intent: Promise<string | null>; start: number; raf: number } | null = null
   let cardSeen = false // the "lock it in" card was shown: after it resolves, the loop is complete
   let view: View | null = null
   let receipt: string[] | undefined
@@ -86,6 +90,10 @@ export function mountDemo(root: HTMLElement) {
     }
     holdBtn.disabled = !view?.hold
     tapBtn.disabled = !view?.tap
+    const covered = !!view && !view.hold && !view.tap
+    holdBtn.classList.toggle('covered', covered)
+    if (!holding) fill(covered ? 1 : 0)
+    if (holdLabel && !holding) holdLabel.textContent = view?.tap ? 'Hold · move the stop to entry' : view?.hold ? 'Press and hold · 1.5 s' : 'All covered'
     draw()
   }
   let timer = 0
@@ -96,7 +104,6 @@ export function mountDemo(root: HTMLElement) {
   loop()
 
   // Hold: prepare → 1.5 s bar → commit; releasing early aborts (nothing sent), exactly like the ring.
-  let holding: { intent: Promise<string | null>; start: number; raf: number } | null = null
   const begin = (ev: Event) => {
     ev.preventDefault()
     if (!view?.hold || holding) return
@@ -106,9 +113,11 @@ export function mountDemo(root: HTMLElement) {
       .catch(() => null)
     const h = { intent, start: performance.now(), raf: 0 }
     holding = h
+    if (holdLabel) holdLabel.textContent = 'Keep holding…'
     const tick = () => {
       if (holding !== h) return
       bar = Math.min(1, (performance.now() - h.start) / 1500)
+      fill(bar)
       draw()
       if (bar >= 1) return void finish(true)
       h.raf = requestAnimationFrame(tick)
@@ -121,6 +130,7 @@ export function mountDemo(root: HTMLElement) {
     holding = null
     cancelAnimationFrame(h.raf)
     bar = undefined
+    fill(0)
     const intentId = await h.intent
     if (!intentId) return draw()
     if (!complete) {
