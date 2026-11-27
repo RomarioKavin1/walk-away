@@ -23,6 +23,8 @@ const SAFE_ICON = `<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" 
 const NO_ICON = `<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18.5" fill="#fff" stroke="#b3141f" stroke-width="5"/><path d="M9 9l26 26" stroke="#b3141f" stroke-width="5"/></svg>`
 
 let cleanup: (() => void) | null = null
+/** Bumped on every navigation: long-running loops (Telegram wait) stop when the page they belong to is gone. */
+let routeGen = 0
 function go(path: string, replace = false) {
   if (replace) history.replaceState(null, '', path)
   else history.pushState(null, '', path)
@@ -51,6 +53,7 @@ const footer = `
   </div></footer>`
 
 async function route() {
+  routeGen++
   cleanup?.()
   cleanup = null
   window.scrollTo(0, 0)
@@ -149,7 +152,7 @@ const STEPS: [Step, string][] = [
 
 function stepFor(m: Me | null, skippedTelegram: boolean, linkOnly: boolean): Step {
   if (!m) return 'connect'
-  if (!m.agent && (!m.account || m.account.accountValue <= 0)) return 'fund'
+  if (!m.agent && m.account && m.account.accountValue <= 0) return 'fund' // null = couldn't read it: let Authorize try
   if (!m.agent) return 'authorize'
   if (linkOnly || m.devices.length === 0) return 'glasses'
   if (m.telegram.available && !m.telegram.linked && !skippedTelegram) return 'telegram'
@@ -274,14 +277,19 @@ async function startPage(linkOnly: boolean) {
 
   const act = async (fn: () => Promise<void>) => {
     if (busy) return
+    const gen = routeGen
     busy = true
     msg = null
     render()
     try {
       await fn()
     } catch (e) {
-      msg = { kind: 'err', text: e instanceof ApiError ? friendly(e.message) : wallet.walletError(e) }
+      if (e instanceof ApiError && e.status === 401) {
+        m = null // the session is gone: back to Connect & sign in instead of failing every click (correctness review #4)
+        msg = { kind: 'err', text: 'Your session expired. Sign in again to continue.' }
+      } else msg = { kind: 'err', text: e instanceof ApiError ? friendly(e.message) : wallet.walletError(e) }
     }
+    if (gen !== routeGen) return // the user navigated away mid-action: don't paint the wizard over the new page
     busy = false
     render()
   }
@@ -348,14 +356,22 @@ async function startPage(linkOnly: boolean) {
     q('[data-skip-telegram]')?.addEventListener('click', () => ((skippedTelegram = true), render()))
     q('[data-telegram]')?.addEventListener('click', () =>
       act(async () => {
+        const gen = routeGen
         const win = window.open('about:blank', '_blank')
-        const { url } = await call<{ url: string }>('POST', '/telegram/start')
+        let url: string
+        try {
+          url = (await call<{ url: string }>('POST', '/telegram/start')).url
+        } catch (e) {
+          win?.close()
+          throw e
+        }
         if (win) win.location.href = url
         else location.href = url
-        for (let i = 0; i < 60 && !m?.telegram.linked; i++) {
+        for (let i = 0; i < 60 && !m?.telegram.linked && gen === routeGen; i++) {
           await new Promise(r => setTimeout(r, 3000))
-          await load()
+          if (gen === routeGen) await load()
         }
+        if (gen !== routeGen) throw new Error('left the page') // act() would re-render a page we already left
       }),
     )
     if (step === 'connect' && !address && !wallets.length) void wallet.discover().then(w => ((wallets = w), w.length && render()))
@@ -388,11 +404,23 @@ async function dashboard() {
   } catch {
     /* ignore */
   }
-  const render = (note = '') => {
+  const gen = routeGen
+  /** Runs a dashboard action; failures are shown instead of swallowed, and an expired session returns to sign-in. */
+  const guard = (fn: () => Promise<void>) => async () => {
+    try {
+      await fn()
+    } catch (e) {
+      if (gen !== routeGen) return
+      if (e instanceof ApiError && e.status === 401) return go('/start')
+      render((e as Error).message || 'Something went wrong. Try again.', 'err')
+    }
+  }
+  const render = (note = '', kind: 'ok' | 'err' = 'ok') => {
+    if (gen !== routeGen) return // a late loop must not paint over the page the user moved to
     app.innerHTML = `${nav(true)}
     <main class="dash">
       <h1>Your Walk-Away</h1>
-      ${note ? `<p class="msg ok">${esc(note)}</p>` : ''}
+      ${note ? `<p class="msg ${kind}">${esc(note)}</p>` : ''}
       <section class="board" aria-label="Status">
         <div class="board-row">
           <h3>Account</h3>
@@ -439,47 +467,47 @@ async function dashboard() {
       </section>
     </main>${footer}`
     app.querySelectorAll<HTMLButtonElement>('[data-remove]').forEach(b =>
-      b.addEventListener('click', async () => {
+      b.addEventListener('click', guard(async () => {
         await call('DELETE', `/devices/${b.dataset.remove}`)
         m = await me()
         render('Glasses removed. They need a new code to connect again.')
-      }),
+      })),
     )
-    app.querySelector('[data-tg-unlink]')?.addEventListener('click', async () => {
+    app.querySelector('[data-tg-unlink]')?.addEventListener('click', guard(async () => {
       await call('POST', '/telegram/unlink')
       m = await me()
       render('Telegram unlinked.')
-    })
-    app.querySelector('[data-tg-link]')?.addEventListener('click', async () => {
+    }))
+    app.querySelector('[data-tg-link]')?.addEventListener('click', guard(async () => {
       const win = window.open('about:blank', '_blank')
       let url: string
       try {
         url = (await call<{ url: string }>('POST', '/telegram/start')).url
       } catch (e) {
         win?.close()
-        return render((e as Error).message)
+        throw e
       }
       if (win) win.location.href = url
       else location.href = url
       render('Waiting for you to press Start in Telegram…')
-      for (let i = 0; i < 60 && !m.telegram.linked; i++) {
+      for (let i = 0; i < 60 && !m.telegram.linked && gen === routeGen; i++) {
         await new Promise(r => setTimeout(r, 3000))
-        m = await me()
+        if (gen === routeGen) m = await me()
       }
       render(m.telegram.linked ? 'Telegram linked.' : '')
-    })
+    }))
     app.querySelector('[data-signout]')?.addEventListener('click', async () => {
       await call('POST', '/auth/signout').catch(() => {})
       saveSession(null)
       go('/')
     })
-    app.querySelector('[data-disconnect]')?.addEventListener('click', async () => {
+    app.querySelector('[data-disconnect]')?.addEventListener('click', guard(async () => {
       const until = date(m.agent!.validUntil)
       if (!confirm(`Disconnect Walk-Away?\n\nThis deletes the key from our server right away. To also revoke it on Hyperliquid before ${until}, remove the "walkaway" API wallet on app.hyperliquid-testnet.xyz/API.`)) return
       await call('POST', '/account/disconnect')
       saveSession(null)
       app.innerHTML = `${nav(false)}<main class="wizard"><section class="panel"><h2>Disconnected</h2><p>Walk-Away's key, your glasses link and Telegram link are deleted from our server. Stops already on Hyperliquid stay in place.</p><p>To revoke the key on Hyperliquid itself before ${until}, remove the <code>walkaway</code> API wallet on <a href="https://app.hyperliquid-testnet.xyz/API" target="_blank" rel="noopener">app.hyperliquid-testnet.xyz/API</a>.</p><a href="/" data-nav class="btn">Back home</a></section></main>${footer}`
-    })
+    }))
   }
   render(welcome ? "All set. Open Walk-Away on your glasses; if anything has no stop, hold for 1.5 seconds." : '')
 }

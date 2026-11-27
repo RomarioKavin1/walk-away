@@ -75,6 +75,8 @@ interface PendingDevice {
   expires: number
   /** Set when a signed-in user confirmed this code. The raw device token is handed to the lens ONCE. */
   token?: string
+  /** The lens received the token at least once (polls stay idempotent until the code expires). */
+  collected?: boolean
   address?: string
   deviceId?: string
 }
@@ -181,7 +183,7 @@ export class Auth {
     for (const [k, v] of this.devices) {
       if (v.expires >= now) continue
       this.devices.delete(k)
-      if (v.token && v.address && v.deviceId) this.onOrphan(v.address, v.deviceId)
+      if (v.token && !v.collected && v.address && v.deviceId) this.onOrphan(v.address, v.deviceId)
     }
   }
 
@@ -215,7 +217,9 @@ export class Auth {
         return { status: 'expired' }
       }
       if (d.token) {
-        this.devices.delete(code)
+        // Keep the entry until it expires: if this response is lost, the lens's next poll gets the same token
+        // instead of "expired" and a dead device slot (correctness review #3).
+        d.collected = true
         return { status: 'linked', token: d.token }
       }
       return { status: 'pending' }

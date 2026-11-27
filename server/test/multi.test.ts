@@ -96,7 +96,7 @@ describe('auth: glasses device-code flow', () => {
     expect(auth.pollDevice(pollSecret).status).toBe('pending')
     auth.confirmDevice('session-1', '0xabc', code.slice(0, 3) + ' ' + code.slice(3).toLowerCase(), () => ({ id: 'd1', token: 'TOKEN' }))
     expect(auth.pollDevice(pollSecret)).toEqual({ status: 'linked', token: 'TOKEN' })
-    expect(auth.pollDevice(pollSecret).status).toBe('expired')
+    expect(auth.pollDevice(pollSecret)).toEqual({ status: 'linked', token: 'TOKEN' }) // idempotent: a lost response can be re-polled
     expect(() => auth.confirmDevice('session-1', '0xabc', code, () => ({ id: 'd2', token: 'T2' }))).toThrow(/no glasses/) // used
   })
   it('caps wrong codes per session (review M1)', () => {

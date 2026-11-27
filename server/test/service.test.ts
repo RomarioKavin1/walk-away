@@ -128,6 +128,16 @@ describe('service: hold → stops', () => {
     }
     expect(sent).toHaveLength(24)
   })
+  it("never says ALL COVERED while a position is still uncovered (correctness review #1)", async () => {
+    // Telegram asked about SOL; by Confirm only ETH is open and uncovered.
+    const { venue, sent } = fakeVenue(() => state({ positions: [eth], openOrders: [] }))
+    const svc = new Service(venue, () => clock.now)
+    const r = await svc.protectRemote('telegram', ['SOL'])
+    expect(r.ok).toBe(false)
+    expect(r.lines[0]).not.toMatch(/ALL COVERED/)
+    expect(r.lines.join(' ')).toMatch(/nothing sent/)
+    expect(sent).toHaveLength(0)
+  })
   it('a seventh hold inside a minute sends nothing', async () => {
     const { venue, sent } = fakeVenue(() => state({ positions: [eth], openOrders: [] }))
     const svc = new Service(venue, () => clock.now)
@@ -333,6 +343,6 @@ describe('service: hold → stops', () => {
     await svc.commit('lens', intentId)
     const v = (await svc.view()).view!
     expect(v.screen).toBe('check-covered')
-    expect(v.rows.some(r => /^since \d\d:\d\d · 1 stop placed · 0 filled$/.test(r.text))).toBe(true)
+    expect(v.rows.some(r => /^since \d\d:\d\d · 1 stop placed$/.test(r.text))).toBe(true) // no fill count: fills are not watched without Telegram
   })
 })

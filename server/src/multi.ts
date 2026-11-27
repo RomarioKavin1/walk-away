@@ -215,13 +215,16 @@ type Account = { exists: boolean; accountValue: number; positions: number }
 const accountCache = new Map<string, { at: number; v: Promise<Account | null> }>()
 function accountOf(address: string): Promise<Account | null> {
   const c = accountCache.get(address)
-  if (c && Date.now() - c.at < 15_000) return c.v // single-flight + 15 s cache (errors cached too)
+  if (c && Date.now() - c.at < 15_000) return c.v // single-flight + 15 s cache
   if (accountCache.size > 2_000) accountCache.clear()
   const v = (async () => {
     await webBucket.take(2)
     const ch = await shared.info.clearinghouseState({ user: address as `0x${string}` })
     return { exists: true, accountValue: Number(ch.marginSummary.accountValue), positions: ch.assetPositions.filter(p => Number(p.position.szi) !== 0).length }
-  })().catch(() => null)
+  })().catch(() => {
+    accountCache.delete(address) // a failed read is "unknown", not "empty": retry on the next request (correctness review #6)
+    return null
+  })
   accountCache.set(address, { at: Date.now(), v })
   return v
 }

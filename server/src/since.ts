@@ -41,21 +41,22 @@ export class Since {
   }
 
   /** The line for the lens, or '' before Walk-Away has placed anything. `fmt` turns a timestamp into HH:MM. */
-  line(fmt: (t: number) => string): string {
+  /** `fillsWatched`: without the fills watcher (no Telegram link) a fill count would always read 0, so omit it. */
+  line(fmt: (t: number) => string, fillsWatched = true): string {
     const last = this.data.last
     if (!last) return ''
     const f = this.data.fills.length
     const head = `since ${fmt(last.t)} · `
-    const tail = `${f} filled`
+    const tail = fillsWatched ? ` · ${f} filled` : ''
     const what =
       last.kind === 'placed'
         ? [`${last.n} stop${last.n === 1 ? '' : 's'} placed`, `${last.n} placed`]
         : [last.n === 1 ? 'stop moved to entry' : `${last.n} stops moved to entry`, `${last.n} moved`]
     for (const w of what) {
-      const line = `${head}${w} · ${tail}`
+      const line = `${head}${w}${tail}`
       if (line.length <= MAX_COLS) return line
     }
-    return `${head}${what[1]} · ${f} filled`.slice(0, MAX_COLS)
+    return `${head}${what[1]}${tail}`.slice(0, MAX_COLS)
   }
 }
 

@@ -303,7 +303,7 @@ export class Service {
   /** Uncovered risk first; then a pending CARD (if signing is possible); then CHECK. */
   private screenFor(s: VenueState, readOnly: boolean): View {
     const venue = this.venue.label ?? 'testnet'
-    const check = checkView(assess(s), { venue, readOnly, since: this.since.line(hhmm), sinceFilled: this.since.filled > 0 })
+    const check = checkView(assess(s), { venue, readOnly, since: this.since.line(hhmm, this.backgroundRunning), sinceFilled: this.since.filled > 0 })
     if (check.screen === 'check-uncovered' || readOnly) return check
     const offer = this.pendingOffer(s)
     return offer ? cardView(offer, venue) : check
@@ -350,8 +350,16 @@ export class Service {
   private async protect(ticket: HoldTicket, onlyCoins?: string[]): Promise<Receipt> {
     let fresh = await this.refresh(true)
     if (!fresh) return { ok: false, lines: ["can't reach the exchange", 'nothing sent'] }
-    const todo = assess(fresh).positions.filter(r => !r.covered && r.planned && (!onlyCoins || onlyCoins.includes(r.pos.coin)))
-    if (todo.length === 0) return { ok: true, lines: ['ALL COVERED · nothing to do'] }
+    const rows = assess(fresh).positions
+    const todo = rows.filter(r => !r.covered && r.planned && (!onlyCoins || onlyCoins.includes(r.pos.coin)))
+    if (todo.length === 0) {
+      // Nothing to send. Say ALL COVERED only when it is true (correctness review #1).
+      const uncovered = rows.filter(r => !r.covered)
+      if (uncovered.length === 0) return { ok: true, lines: ['ALL COVERED · nothing to do'] }
+      const unsized = uncovered.filter(r => !r.planned)
+      if (unsized.length) return { ok: false, lines: [`${unsized.map(r => r.pos.coin).join(' ')} can't be sized · use the exchange`, 'nothing sent'] }
+      return { ok: false, lines: [`positions changed · ${uncovered.length} without a stop`, 'nothing sent · open the lens'] }
+    }
 
     // One action per position: one bad price can't block the other stops (pre-validation fails a whole batch).
     const placed: string[] = []
